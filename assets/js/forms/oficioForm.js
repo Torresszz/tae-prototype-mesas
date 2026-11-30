@@ -16,6 +16,10 @@ import { createId, escapeHTML } from "../utils.js";
 
 import { getData, saveData } from "../storage.js";
 
+import { guardarArchivoOficio } from "../storageFiles.js";
+
+import { registrarAvisoOficioTcc } from "../modules/amparosDirectos/avisosEnviosTcc.js";
+
 // Contexto con el que se abrió el formulario (p. ej. "Anexar oficio"
 // desde Amparos). null = oficio normal.
 let oficioContext = null;
@@ -167,6 +171,28 @@ export function openOficioForm(context = null) {
           }),
         ],
       }),
+
+      formSection({
+        number: 4,
+        title: "Documento escaneado",
+        description:
+          "Adjunta el oficio recibido, si cuentas con su versión digital.",
+        fields: [
+          `
+    <div class="tf-field tf-full">
+      <label for="archivoOficio">Archivo PDF o DOCX</label>
+      <input
+        id="archivoOficio"
+        type="file"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      >
+      <small>
+        El archivo es opcional. Puedes registrar el oficio sin adjuntarlo.
+      </small>
+    </div>
+    `,
+        ],
+      }),
     ],
   });
 
@@ -265,30 +291,50 @@ function applyOficioContext() {
   );
 }
 
-function saveOficio(event) {
+async function saveOficio(event) {
   event.preventDefault();
 
   const procedenciaSel =
     document.getElementById("procedenciaOficio")?.value || "";
+
   const procedencia =
     procedenciaSel === "Otro"
       ? document.getElementById("procedenciaOtroOficio")?.value.trim() || "Otro"
       : procedenciaSel;
-  const destinoSel = document.getElementById("destinoOficio")?.value || "Administrativo";
+
+  const destinoSel =
+    document.getElementById("destinoOficio")?.value || "Administrativo";
+
   const destinoOtro =
     destinoSel === "Otro"
       ? document.getElementById("destinoOtroOficio")?.value.trim() || ""
       : "";
+
   const oficios = getData("oficios", []);
+
   const estadoVal =
     document.getElementById("estadoOficio")?.value || "Pendiente";
+
   const esRecibido = estadoVal === "Recibido";
+
   const recibidoPor =
     document.getElementById("recibidoPorOficio")?.value.trim() || "";
 
   if (esRecibido && !recibidoPor) {
     document.getElementById("recibidoPorOficio")?.focus();
     return;
+  }
+
+  const archivo = document.getElementById("archivoOficio")?.files?.[0] || null;
+
+  // Validar tipo de archivo
+  if (archivo) {
+    const extension = archivo.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "docx"].includes(extension)) {
+      alert("Solo se permiten archivos PDF o DOCX.");
+      return;
+    }
   }
 
   const nuevoOficio = {
@@ -300,13 +346,12 @@ function saveOficio(event) {
 
     fecha: document.getElementById("fechaOficio")?.value || "",
 
-    procedencia: procedencia,
+    procedencia,
 
     asunto: document.getElementById("asuntoOficio")?.value || "",
 
     estado: estadoVal,
 
-    // A dónde se envía el oficio desde el Resumen histórico
     destino: destinoSel,
 
     destinoOtro,
@@ -318,13 +363,28 @@ function saveOficio(event) {
     creadoEn: new Date().toISOString(),
   };
 
-  // Vínculo con el amparo (si se abrió con "Anexar oficio")
+  // Vincular con el amparo si se abrió desde "Anexar oficio".
   if (oficioContext) {
     nuevoOficio.origen = "amparo";
-
     nuevoOficio.amparoId = oficioContext.amparoId;
-
     nuevoOficio.expedienteAmparo = oficioContext.expedienteAmparo || "";
+  }
+
+  // Guardar archivo en IndexedDB antes de registrar el oficio.
+  if (archivo) {
+    try {
+      // const { guardarArchivoOficio } = await import("../storageFiles.js");
+
+      await guardarArchivoOficio(nuevoOficio.id, archivo);
+
+      nuevoOficio.documentoId = nuevoOficio.id;
+      nuevoOficio.documentoNombre = archivo.name;
+      nuevoOficio.documentoTipo = archivo.type || "";
+    } catch (error) {
+      console.error("Error guardando documento del oficio:", error);
+      alert("No se pudo guardar el archivo. El oficio no fue registrado.");
+      return;
+    }
   }
 
   oficios.unshift(nuevoOficio);
@@ -332,6 +392,9 @@ function saveOficio(event) {
   saveData("oficios", oficios);
 
   linkOficioToAmparo(nuevoOficio);
+
+  // Notificación para Envíos del TCC, si corresponde.
+  registrarAvisoOficioTcc(nuevoOficio);
 
   oficioContext = null;
 
