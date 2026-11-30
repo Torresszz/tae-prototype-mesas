@@ -190,7 +190,7 @@ export function htmlEncabezadoTabla() {
 export function htmlCeldasDatos({ amparo, seg }) {
   return `
       <td>
-        <strong>Amparo ${escapeHTML(amparo.id)}</strong>
+        <strong><Amparo ${escapeHTML(identificadorAmparo(amparo, seg))}></strong>
         <small class="mampd-pend-sub">${escapeHTML(amparo.actoReclamado || "—")}</small>
       </td>
       <td><strong class="mesas-expediente-number">${escapeHTML(amparo.expediente || "—")}</strong></td>

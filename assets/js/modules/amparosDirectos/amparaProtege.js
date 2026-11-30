@@ -59,27 +59,29 @@ const EFECTOS = [
   { clave: "sin-efecto-caducidad", etiqueta: "Dejar sin efecto caducidad" },
 ];
 
-// Etapa desde la que se retoma un amparo en reposición
-const ETAPAS_REPOSICION = [
-  { clave: "pendientes", etiqueta: "Amparos pendientes de realizar" },
-  { clave: "tcc", etiqueta: "Pendiente de enviar al TCC" },
-];
+// // Etapa desde la que se retoma un amparo en reposición
+// const ETAPAS_REPOSICION = [
+//   { clave: "pendientes", etiqueta: "Amparos pendientes de realizar" },
+//   { clave: "tcc", etiqueta: "Pendiente de enviar al TCC" },
+// ];
 
 // Módulos a los que puede ir un expediente al dejar sin efecto la caducidad
-const MODULOS_DESTINO = [
-  "Expedientes",
-  "Demandas",
-  "Amparos",
-  "Exhortos",
-  "Promociones",
-  "Registral",
-  "Oficios",
-  "Mesas",
-  "Amparos Indirectos",
+// Departamentos a los que puede devolverse un amparo
+const DEPARTAMENTOS_DESTINO = [
+  "Oficialía de Partes",
+  "Mesa de Acuerdos",
+  "Presidencia",
+  "Actuaría",
+  "Archivo",
 ];
 
 let aviso = null; // { tipo: "ok" | "error", texto }
-let borrador = { id: "", efecto: "", destino: "" }; // formulario de «Acordar»
+let borrador = {
+  id: "",
+  efecto: "",
+  destino: "",
+  comentarios: "",
+}; // formulario de «Acordar»
 
 // ------------------------------------------------------------
 // DATOS
@@ -567,7 +569,12 @@ function abrirAcordar(id, refrescar) {
   if (!datos) return;
   const { amparo, seg } = datos;
   if (borrador.id !== String(id)) {
-    borrador = { id: String(id), efecto: "", destino: "" };
+    borrador = {
+      id: String(id),
+      efecto: "",
+      destino: "",
+      comentarios: "",
+    };
   }
 
   const bloqueDoc = (seccion, clave, titulo, categoria) => {
@@ -614,17 +621,52 @@ function abrirAcordar(id, refrescar) {
           ).join("")}
         </select>
 
-        <div id="apDestinoBox" ${borrador.efecto === "reposicion" ? "" : "hidden"}>
-          <label for="apDestino"><strong>Retomar el proceso desde</strong></label>
-          <select id="apDestino" class="mampd-envio-input">
-            <option value="">Selecciona la etapa...</option>
-            ${ETAPAS_REPOSICION.map(
-              (e) =>
-                `<option value="${e.clave}" ${e.clave === borrador.destino ? "selected" : ""}>${e.etiqueta}</option>`,
-            ).join("")}
-          </select>
-          <p class="mamp-note">El amparo se marca «En reposición» hasta que vuelva a quedar concedido en Envíos del TCC.</p>
-        </div>
+          <div
+              id="apDestinoBox"
+              ${
+                ["reposicion", "sin-efecto-caducidad"].includes(borrador.efecto)
+                  ? ""
+                  : "hidden"
+              }
+          >
+              <label for="apDestino">
+                  <strong>Departamento al que se devuelve</strong>
+              </label>
+
+              <select id="apDestino" class="mampd-envio-input">
+                  <option value="">Selecciona un departamento...</option>
+
+                  ${DEPARTAMENTOS_DESTINO.map(
+                    (departamento) => `
+                          <option
+                              value="${escapeHTML(departamento)}"
+                              ${departamento === borrador.destino ? "selected" : ""}
+                          >
+                              ${escapeHTML(departamento)}
+                          </option>
+                      `,
+                  ).join("")}
+              </select>
+
+              <p class="mamp-note">
+                  El amparo será enviado al departamento seleccionado.
+                  Los comentarios servirán como referencia para dar seguimiento.
+              </p>
+          </div>
+
+          <div id="apComentariosReposicionBox" hidden>
+    <label for="apComentariosEfecto">
+        <strong>Comentarios / Motivo de la reposición</strong>
+        <span class="mamp-note">(Opcional)</span>
+    </label>
+
+    <textarea
+        id="apComentariosEfecto"
+        class="mampd-envio-input"
+        rows="3"
+        placeholder="Describe el motivo de la reposición o las instrucciones para el departamento..."
+    >${escapeHTML(borrador.comentarios || "")}</textarea>
+</div>
 
         ${bloqueDoc(SECCION_ACUERDO, "acuerdo", "Acuerdo", "ampara-y-protege")}
         ${bloqueDoc(SECCION_OFICIO, "oficio", "Oficio para el TCC", "oficios")}
@@ -657,13 +699,23 @@ function abrirAcordar(id, refrescar) {
 
   modal.querySelector("#apEfecto").onchange = (e) => {
     borrador.efecto = e.target.value;
-    modal.querySelector("#apDestinoBox").hidden =
+
+    const requiereDestino = ["reposicion", "sin-efecto-caducidad"].includes(
+      borrador.efecto,
+    );
+
+    modal.querySelector("#apComentariosReposicionBox").hidden =
       borrador.efecto !== "reposicion";
+    modal.querySelector("#apDestinoBox").hidden = !requiereDestino;
   };
+
   modal.querySelector("#apDestino").onchange = (e) => {
     borrador.destino = e.target.value;
   };
 
+  modal.querySelector("#apComentariosEfecto").oninput = (e) => {
+    borrador.comentarios = e.target.value;
+  };
   modal.addEventListener("click", (evento) => {
     const boton = evento.target.closest("[data-ap-plantillas]");
     if (!boton) return;
@@ -683,6 +735,10 @@ function abrirAcordar(id, refrescar) {
     abrirAcordar(id, refrescar); // repinta con la vista previa
   });
 
+  modal.querySelector("#apComentariosEfecto").oninput = (e) => {
+    borrador.comentarios = e.target.value;
+  };
+
   modal.querySelector("#apCancelar").onclick = () => {
     closeForm();
     refrescar();
@@ -692,8 +748,12 @@ function abrirAcordar(id, refrescar) {
     const fresco = obtenerAmparo(id)?.seg;
     if (!fresco) return;
     if (!borrador.efecto) return error("Selecciona el efecto a desarrollar.");
-    if (borrador.efecto === "reposicion" && !borrador.destino) {
-      return error("Indica desde qué etapa se retoma el proceso.");
+    const requiereDestino = ["reposicion", "sin-efecto-caducidad"].includes(
+      borrador.efecto,
+    );
+
+    if (requiereDestino && !borrador.destino) {
+      return error("Selecciona el departamento al que se devolverá el amparo.");
     }
     if (!docNuevo(fresco, SECCION_ACUERDO, "acuerdo")) {
       return error("Sube el archivo del acuerdo.");
@@ -702,8 +762,17 @@ function abrirAcordar(id, refrescar) {
       return error("Sube el archivo del oficio que se enviará al TCC.");
     }
     const efecto = borrador.efecto;
-    aplicarEfecto(id, efecto, borrador.destino);
-    borrador = { id: "", efecto: "", destino: "" };
+    const destino = borrador.destino;
+    const comentarios = borrador.comentarios.trim();
+
+    aplicarEfecto(id, efecto, destino, comentarios);
+
+    borrador = {
+      id: "",
+      efecto: "",
+      destino: "",
+      comentarios: "",
+    };
     closeForm();
     aviso = {
       tipo: "ok",
@@ -713,58 +782,80 @@ function abrirAcordar(id, refrescar) {
   };
 }
 
-function aplicarEfecto(id, efecto, destino) {
+function aplicarEfecto(id, efecto, destino, comentarios = "") {
   const ahora = ahoraISO();
+
   actualizarSeg(id, (s) => {
     const a = apDe(s);
     const docs = s.cuadernillo?.docs || {};
+
     a.ultimosDocs = {
       acuerdo: docs[SECCION_ACUERDO]?.documentoId || "",
       oficio: docs[SECCION_OFICIO]?.documentoId || "",
     };
+
     a.efecto = efecto;
     a.acordadoEn = ahora;
     a.acordadoPor = nombreUsuario();
 
+    // Historial de devoluciones
+    if (!Array.isArray(a.devoluciones)) {
+      a.devoluciones = [];
+    }
+
+    const requiereDestino = ["reposicion", "sin-efecto-caducidad"].includes(
+      efecto,
+    );
+
+    if (requiereDestino) {
+      a.devoluciones.push({
+        id: createId(),
+        efecto,
+        departamento: destino,
+        comentarios,
+        fecha: ahora,
+        usuario: nombreUsuario(),
+      });
+
+      // Registrar destino y motivo del efecto
+      a.destino = destino;
+      a.comentariosEfecto = comentarios;
+      a.enviadoModuloEn = ahora;
+      s.ubicacion = destino;
+      s.desde = ahora;
+    }
+
     if (efecto === "reposicion") {
       a.fase = "reposicion";
       a.enReposicion = true;
-      a.reposicion = { destino, desde: ahora, por: nombreUsuario() };
-      s.actuaria = null;
+
+      a.reposicion = {
+        destino,
+        comentarios,
+        desde: ahora,
+        por: nombreUsuario(),
+      };
+
+      // Se devuelve al departamento elegido.
+      s.ubicacion = destino;
       s.desde = ahora;
-      if (destino === "pendientes") {
-        // Vuelve a «Amparos pendientes de realizar»
-        s.etapa = "acuerdo";
-        s.categoria = CATEGORIA_LISTA;
-        if (s.radicacion) {
-          s.radicacion.enviadaActuaria = false;
-          delete s.radicacion.enviadaActuariaEn;
-        }
-      } else {
-        // Vuelve a «Pendiente de enviar al TCC»
-        s.etapa = "informe";
-        if (s.informe) {
-          s.informe.enviado = false;
-          delete s.informe.enviadoEn;
-        }
-        s.tcc = {
-          ...(s.tcc || {}),
-          llegadaEn: ahora,
-          alerta: { activa: true },
-        };
-      }
     } else if (efecto === "sin-efecto-caducidad") {
-      a.fase = "acuerdo";
+      a.fase = "finalizado";
+      a.finalizado = true;
+
+      // Se conserva el efecto y el destino en Ampara y Protege.
+      // El expediente se considera terminado en este módulo.
+      s.etapa = "archivo";
     } else {
-      a.fase = "laudo"; // nuevo laudo / caducar
+      // Nuevo Laudo / Caducar mantienen su comportamiento actual
+      a.fase = "laudo";
     }
+
     logSeg(
       s,
       `Ampara y protege: efecto «${etiquetaEfecto(efecto)}»${
-        efecto === "reposicion"
-          ? ` (se retoma desde ${ETAPAS_REPOSICION.find((e) => e.clave === destino)?.etiqueta})`
-          : ""
-      }`,
+        requiereDestino ? ` · Devuelto a ${destino}` : ""
+      }${comentarios ? ` · Comentarios: ${comentarios}` : ""}`,
     );
   });
 }
@@ -971,14 +1062,41 @@ function abrirEnviarModulo(id, refrescar) {
         </div>
       </header>
       <div class="mesas-modal-body">
-        <label for="apModulo"><strong>Módulo de destino</strong></label>
-        <select id="apModulo" class="mampd-envio-input">
-          <option value="">Selecciona un módulo...</option>
-          ${MODULOS_DESTINO.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("")}
-        </select>
-        <p class="mamp-note">Al enviarlo, el expediente se procesa en ese módulo y se da por finalizado en Amparos Directos.</p>
-        <p class="mesas-form-error" id="apModuloError" hidden></p>
-      </div>
+    <label for="apModulo">
+        <strong>Departamento de destino</strong>
+    </label>
+
+    <select id="apModulo" class="mampd-envio-input">
+        <option value="">Selecciona un departamento...</option>
+
+        ${DEPARTAMENTOS_DESTINO.map(
+          (departamento) => `
+                <option value="${escapeHTML(departamento)}">
+                    ${escapeHTML(departamento)}
+                </option>
+            `,
+        ).join("")}
+    </select>
+
+    <label for="apModuloComentarios">
+        <strong>Comentarios / Motivo</strong>
+        <span class="mamp-note">(Opcional)</span>
+    </label>
+
+    <textarea
+        id="apModuloComentarios"
+        class="mampd-envio-input"
+        rows="4"
+        placeholder="Indica por qué se devuelve el expediente o alguna instrucción para el departamento..."
+    ></textarea>
+
+    <p class="mamp-note">
+        El amparo será transferido al departamento seleccionado
+        y finalizará su seguimiento en Ampara y Protege.
+    </p>
+
+    <p class="mesas-form-error" id="apModuloError" hidden></p>
+</div>
       <footer class="mesas-modal-footer">
         <button type="button" class="mesas-modal-cancel" id="apModuloCancelar">Cancelar</button>
         <button type="button" class="mesas-modal-confirm" id="apModuloGuardar">
@@ -992,29 +1110,61 @@ function abrirEnviarModulo(id, refrescar) {
   modal.querySelector("#apModuloCancelar").onclick = closeForm;
   modal.querySelector("#apModuloGuardar").onclick = () => {
     const modulo = modal.querySelector("#apModulo").value;
+    const comentarios = modal
+      .querySelector("#apModuloComentarios")
+      .value.trim();
+
+    const caja = modal.querySelector("#apModuloError");
+
     if (!modulo) {
-      const caja = modal.querySelector("#apModuloError");
-      caja.textContent = "Selecciona el módulo de destino.";
+      caja.textContent = "Selecciona el departamento de destino.";
       caja.hidden = false;
       return;
     }
+
     actualizarSeg(id, (s) => {
       const ahora = ahoraISO();
       const a = apDe(s);
+
       a.destino = modulo;
+      a.comentariosEfecto = comentarios;
       a.enviadoModuloEn = ahora;
       a.finalizado = true;
       a.fase = "finalizado";
-      s.etapa = "archivo"; // fin del flujo en Amparos Directos
+
+      // Historial de devoluciones
+      if (!Array.isArray(a.devoluciones)) {
+        a.devoluciones = [];
+      }
+
+      a.devoluciones.push({
+        id: createId(),
+        efecto: "sin-efecto-caducidad",
+        departamento: modulo,
+        comentarios,
+        fecha: ahora,
+        usuario: nombreUsuario(),
+      });
+
+      s.etapa = "archivo";
       s.ubicacion = modulo;
       s.desde = ahora;
+
       logSeg(
         s,
-        `Ampara y protege: caducidad sin efecto; enviado a ${modulo} (finaliza en Amparos Directos)`,
+        `Ampara y protege: caducidad sin efecto; enviado a ${modulo}${
+          comentarios ? ` · Motivo: ${comentarios}` : ""
+        }`,
       );
     });
+
     closeForm();
-    aviso = { tipo: "ok", texto: `El expediente se envió a ${modulo}.` };
+
+    aviso = {
+      tipo: "ok",
+      texto: `El expediente se envió a ${modulo}.`,
+    };
+
     refrescar();
   };
 }

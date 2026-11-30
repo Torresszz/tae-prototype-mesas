@@ -905,3 +905,125 @@
     display: none;
   }
 }
+
+/* =====================================================
+   ENVÍOS DEL TCC - OFICIOS Y NOTIFICACIONES
+===================================================== */
+
+.mampd-envios-avisos {
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #dce3ea);
+  border-radius: 12px;
+  background: var(--card-bg, #fff);
+}
+
+.mampd-envios-avisos h3 {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mampd-envio-aviso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border-color, #e4e8ed);
+}
+
+.mampd-envio-aviso-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mampd-envio-aviso-info strong {
+  font-size: 14px;
+}
+
+.mampd-envio-aviso-info span {
+  font-size: 13px;
+}
+
+.mampd-envio-aviso-info small {
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
+}
+
+.mampd-oficios-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mampd-oficio-card {
+  padding: 15px;
+  border: 1px solid var(--border-color, #dce3ea);
+  border-radius: 10px;
+  background: var(--card-bg, #fff);
+}
+
+.mampd-oficio-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mampd-oficio-card-header span {
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
+}
+
+.mampd-oficio-card p {
+  margin: 7px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mampd-oficio-card button {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .mampd-envio-aviso {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mampd-oficio-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Devoluciones a departamentos */
+#apDestinoBox,
+#apComentariosReposicionBox {
+  margin-top: 16px;
+}
+
+#apDestinoBox label,
+#apComentariosReposicionBox label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+#apComentariosReposicionBox textarea,
+#apModuloComentarios {
+  width: 100%;
+  resize: vertical;
+  min-height: 85px;
+  box-sizing: border-box;
+}
+
+#apDestinoBox .mamp-note,
+#apComentariosReposicionBox .mamp-note {
+  margin-left: 5px;
+}

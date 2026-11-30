@@ -254,7 +254,10 @@ export function renderTccDirectos(host, deps = {}) {
 
         if (campo) {
           campo.value = fechaLocalISO(
-            sumarDias(new Date(), Math.max(1, Math.round(Number(boton.dataset.horas) / 24))),
+            sumarDias(
+              new Date(),
+              Math.max(1, Math.round(Number(boton.dataset.horas) / 24)),
+            ),
           );
           campo.dispatchEvent(new Event("change", { bubbles: true }));
         }
@@ -271,25 +274,6 @@ export function renderTccDirectos(host, deps = {}) {
           ? {
               tipo: "ok",
               texto: `Aviso pospuesto hasta el ${fechaCorta(fecha)} (sin fecha confirmada).`,
-            }
-          : { tipo: "error", texto: resultado.error };
-
-        refrescar();
-
-        break;
-      }
-
-      // Fecha confirmada: se agrega a la Agenda de Amparos Directos.
-      case "agendar": {
-        const { fecha, hora } = leerCalendario(boton);
-        const resultado = agendarAviso(id, { fecha, hora });
-
-        if (resultado.ok) mostrarMesDe(fecha);
-
-        aviso = resultado.ok
-          ? {
-              tipo: "ok",
-              texto: `Agendado el ${fechaCorta(fecha)} a las ${hora}. Ya aparece en la Agenda.`,
             }
           : { tipo: "error", texto: resultado.error };
 
@@ -382,7 +366,10 @@ function htmlEstadoAviso(seg) {
     return `<small class="mampd-pend-sub" data-tcc-pospuesto>
       <i class="fa-regular fa-clock"></i>
       Aviso pospuesto hasta el ${escapeHTML(
-        fechaCorta(alerta.pospuestaFecha || fechaLocalISO(new Date(alerta.pospuestaHasta))),
+        fechaCorta(
+          alerta.pospuestaFecha ||
+            fechaLocalISO(new Date(alerta.pospuestaHasta)),
+        ),
       )} (sin fecha confirmada)
     </small>`;
   }
@@ -491,19 +478,6 @@ function htmlAlerta({ amparo, seg }) {
           </button>`,
           ).join("")}
         </div>
-        <div class="mampd-tcc-alerta-botones">
-          <button type="button" class="mesas-secondary-btn" data-tcc-action="posponer" data-amparo-id="${id}"
-            title="Aún no hay fecha asignada: solo se pospone el aviso hasta el día elegido">
-            <i class="fa-regular fa-clock"></i> Posponer
-          </button>
-          <button type="button" class="mesas-primary-btn" data-tcc-action="agendar" data-amparo-id="${id}"
-            title="La fecha ya está confirmada: se agrega a la Agenda">
-            <i class="fa-regular fa-calendar-plus"></i> Agendar
-          </button>
-        </div>
-        <small class="mampd-tcc-alerta-ayuda">
-          Posponer: sin fecha asignada. Agendar: fecha confirmada (queda en la Agenda).
-        </small>
         <button type="button" class="mesas-secondary-btn mampd-tcc-desactivar" data-tcc-action="desactivar" data-amparo-id="${id}">
           <i class="fa-solid fa-bell-slash"></i> Desactivar alerta
         </button>

@@ -1,49 +1,49 @@
 /* Badges estáticos de estado en la tabla */
 .status-badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status-pendiente {
-    background-color: #fff8e6;
-    color: #b7791f;
-    border: 1px solid #fbd38d;
+  background-color: #fff8e6;
+  color: #b7791f;
+  border: 1px solid #fbd38d;
 }
 
 .status-recibido {
-    background-color: #e6fffa;
-    color: #234e52;
-    border: 1px solid #81e6d9;
+  background-color: #e6fffa;
+  color: #234e52;
+  border: 1px solid #81e6d9;
 }
 
 .user-badge {
-    font-size: 13px;
-    color: #102b45;
-    font-weight: 500;
+  font-size: 13px;
+  color: #102b45;
+  font-weight: 500;
 }
 
 /* Cuadro dinámico en el formulario al marcar Recibido */
 .info-box-recibido {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #22c55e;
-    padding: 12px 16px;
-    border-radius: 6px;
-    margin-top: 8px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #22c55e;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-top: 8px;
 }
 
 .info-box-recibido p {
-    margin: 0;
-    color: #15803d;
-    font-size: 14px;
+  margin: 0;
+  color: #15803d;
+  font-size: 14px;
 }
 
 .info-box-recibido small {
-    color: #166534;
-    font-size: 12px;
+  color: #166534;
+  font-size: 12px;
 }
 
 .recepcion-subtext {
@@ -62,4 +62,99 @@
 .recepcion-subtext .value-recibido {
   color: #334155;
   font-weight: 600;
+}
+
+/* =====================================================
+   OFICIALÍA - ASIGNACIÓN DE NÚMERO DE AMPARO DIRECTO
+===================================================== */
+
+.oficios-asignacion-ad-card {
+  margin-bottom: 24px;
+  padding: 22px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e1e7ed);
+  border-radius: 12px;
+}
+
+.oficios-asignacion-ad-header {
+  margin-bottom: 18px;
+}
+
+.oficios-asignacion-ad-header h2 {
+  margin: 6px 0;
+}
+
+.oficios-asignacion-ad-header p {
+  margin: 0;
+  color: var(--text-muted, #718096);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.oficios-asignacion-ad-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.oficios-asignacion-ad-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.oficios-asignacion-ad-form label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.oficios-asignacion-ad-form input,
+.oficios-asignacion-ad-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #dce3ea);
+  border-radius: 8px;
+  background: var(--input-bg, #fff);
+  color: var(--text-color, #263445);
+}
+
+.oficios-asignacion-ad-form button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+.oficios-asignacion-ad-pendientes {
+  margin-top: 16px;
+  color: var(--text-muted, #64748b);
+  font-size: 13px;
+}
+
+.oficios-asignacion-ad-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.oficios-asignacion-ad-vacio {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #21845a;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .oficios-asignacion-ad-form {
+    grid-template-columns: 1fr;
+  }
+
+  .oficios-asignacion-ad-form button {
+    width: 100%;
+  }
 }

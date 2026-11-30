@@ -1,69 +1,65 @@
 <div class="page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow"> Oficios y promociones </span>
 
-    <div class="page-heading">
+      <h1>Oficios</h1>
 
-        <div>
-
-            <span class="eyebrow">
-                Oficios y promociones
-            </span>
-
-            <h1>
-                Oficios
-            </h1>
-
-            <p>
-                Consulta y registra los oficios relacionados con los expedientes.
-            </p>
-
-        </div>
-
-
-        <button class="primary-btn" data-action="new-oficio">
-            + Nuevo oficio
-        </button>
-
+      <p>Consulta y registra los oficios relacionados con los expedientes.</p>
     </div>
 
+    <button class="primary-btn" data-action="new-oficio">+ Nuevo oficio</button>
+  </div>
 
-    <div class="toolbar">
+  <!-- =====================================================
+     ASIGNACIÓN DE NÚMERO DE AMPARO DIRECTO
+===================================================== -->
 
-        <div class="toolbar-search">
-
-            <i class="fa-solid fa-magnifying-glass"></i>
-
-            <input type="search" id="oficiosSearch" placeholder="Buscar oficio, expediente o asunto..." autocomplete="off">
-
-        </div>
-
+  <section class="oficios-asignacion-ad-card">
+    <div class="oficios-asignacion-ad-header">
+      <div>
+        <span class="eyebrow">Oficialía de Partes</span>
+        <h2>Asignación de Amparo Directo</h2>
+        <p>
+          Registra los números de Amparo Directo comunicados por el Tribunal
+          Colegiado y vincúlalos con su expediente.
+        </p>
+      </div>
     </div>
 
+    <div id="oficiosAsignacionAmparoDirecto"></div>
+  </section>
 
-    <div class="table-container">
+  <div class="toolbar">
+    <div class="toolbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
 
-        <table>
-
-<thead>
-    <tr>
-        <th>No. oficio</th>
-        <th>Expediente</th>
-        <th>Fecha</th>
-        <th>Procedencia</th>
-        <th>Asunto</th>
-        <th>Destino</th>
-        <th>Estado</th>
-        <th>Recibido por</th>
-        <th>Acción</th>
-    </tr>
-</thead>
-
-
-            <tbody id="oficiosTable">
-
-            </tbody>
-
-        </table>
-
+      <input
+        type="search"
+        id="oficiosSearch"
+        placeholder="Buscar oficio, expediente o asunto..."
+        autocomplete="off"
+      />
     </div>
+  </div>
 
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>No. oficio</th>
+          <th>Expediente</th>
+          <th>Fecha</th>
+          <th>Procedencia</th>
+          <th>Asunto</th>
+          <th>Destino</th>
+          <th>Estado</th>
+          <th>Recibido por</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody id="oficiosTable"></tbody>
+    </table>
+  </div>
 </div>
