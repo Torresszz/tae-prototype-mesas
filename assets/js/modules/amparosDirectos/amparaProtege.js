@@ -19,6 +19,7 @@
 // ============================================================
 import { createId, escapeHTML } from "../../utils.js";
 import { showModal, closeForm } from "../../forms/formHelper.js";
+import { abrirOficiosDeAmparo, oficiosDeAmparo } from "./enviosTcc.js";
 import {
   amparosDirectos,
   obtenerAmparo,
@@ -230,7 +231,7 @@ export function renderAmparaProtege(host, deps = {}) {
             <thead>
               <tr>
                 <th>Amparo</th><th>Expediente</th><th>Quejoso</th><th>Oficio</th>
-                <th>Acuerdo</th><th>Documentación</th><th>Comentarios</th><th>Acciones</th>
+                <th>Acuerdo</th><th>Oficios</th><th>Documentación</th><th>Comentarios</th><th>Acciones</th>
               </tr>
             </thead>
             <tbody>${filas.map(htmlFila).join("")}</tbody>
@@ -259,6 +260,10 @@ export function renderAmparaProtege(host, deps = {}) {
     switch (boton.dataset.apAccion) {
       case "acordar":
         abrirAcordar(id, refrescar);
+        break;
+
+      case "oficios":
+        abrirOficiosDeAmparo(id);
         break;
 
       case "comentario":
@@ -461,6 +466,13 @@ function htmlFila({ amparo, seg }) {
       <td>${escapeHTML(quejosoDe(amparo, seg))}</td>
       <td>${htmlDoc(seg, SECCION_OFICIO)}</td>
       <td>${htmlDoc(seg, SECCION_ACUERDO)}</td>
+      <td>
+        <button type="button" class="mesas-secondary-btn" data-ap-accion="oficios"
+          data-amparo-id="${id}">
+          <i class="fa-solid fa-folder-open"></i>
+          Ver oficios (${oficiosDeAmparo(amparo.id).length})
+        </button>
+      </td>
       <td>
         <button type="button" class="mampd-doc-link" data-ap-accion="cuadernillo"
           data-amparo-id="${id}" title="Abrir el cuadernillo de este amparo">

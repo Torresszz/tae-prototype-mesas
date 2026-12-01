@@ -185,6 +185,10 @@ export function htmlResumenCuadernillo(seg, { conBoton = true } = {}) {
 //           { soloSeccion } (opcional) id de una sección: el modal muestra
 // solo esa (p. ej. "informe-justificado" desde "Pendiente de enviar al
 // TCC"). Es el mismo dato del cuadernillo: lo subido aquí cuenta allá.
+//           { secciones, titulo } (opcional) varias secciones a la vez
+// (p. ej. Certificación + Informe Justificado). Se ve igual que el
+// cuadernillo completo (Plantillas, Ver, Descargar, Quitar y avance)
+// pero solo con esas secciones y sin observaciones.
 // ------------------------------------------------------------
 export function abrirCuadernillo(id, opciones = {}) {
   const datos = obtenerAmparo(id);
@@ -199,13 +203,28 @@ export function abrirCuadernillo(id, opciones = {}) {
 
   const progreso = progresoCuadernillo(seg);
 
-  const porcentaje = Math.round((progreso.cargados / progreso.total) * 100);
-
   const solo = opciones.soloSeccion || "";
 
-  const secciones = solo
-    ? docsAmparo.filter((doc) => doc.id === solo)
-    : docsAmparo;
+  const grupo = Array.isArray(opciones.secciones) ? opciones.secciones : null;
+
+  const secciones = grupo
+    ? docsAmparo.filter((doc) => grupo.includes(doc.id))
+    : solo
+      ? docsAmparo.filter((doc) => doc.id === solo)
+      : docsAmparo;
+
+  // Avance: del grupo si lo hay; si no, del cuadernillo completo.
+  const avance = grupo
+    ? {
+        cargados: secciones.filter((doc) => seccionCumplida(seg, doc.id))
+          .length,
+        total: secciones.length,
+      }
+    : progreso;
+
+  avance.completo = avance.cargados === avance.total;
+
+  const porcentaje = Math.round((avance.cargados / (avance.total || 1)) * 100);
 
   const filas = secciones
     .map((doc) => {
@@ -222,7 +241,7 @@ export function abrirCuadernillo(id, opciones = {}) {
             <i class="fa-solid ${cumplida ? "fa-check" : "fa-minus"}"></i>
           </span>
           <div>
-            <strong>${solo ? "" : `${indice + 1}. `}${escapeHTML(doc.texto)}</strong>
+            <strong>${solo ? "" : `${grupo ? secciones.indexOf(doc) + 1 : indice + 1}. `}${escapeHTML(doc.texto)}</strong>
             <small>
               ${
                 cumplida
@@ -270,7 +289,7 @@ export function abrirCuadernillo(id, opciones = {}) {
       <header class="mesas-modal-header">
         <div class="mesas-modal-step"><i class="fa-solid fa-folder-open"></i></div>
         <div class="mesas-modal-header-text">
-          <h2>${solo ? escapeHTML(secciones[0]?.texto || "Sección") : "Cuadernillo"} · Amparo ${escapeHTML(amparo.id)}</h2>
+          <h2>${grupo ? escapeHTML(opciones.titulo || secciones.map((d) => d.texto).join(" e ")) : solo ? escapeHTML(secciones[0]?.texto || "Sección") : "Cuadernillo"} · Amparo ${escapeHTML(amparo.id)}</h2>
           <p>Expediente ${escapeHTML(amparo.expediente || "—")} · ${escapeHTML(quejosoDe(amparo, seg))}</p>
         </div>
       </header>
@@ -281,7 +300,7 @@ export function abrirCuadernillo(id, opciones = {}) {
             solo
               ? `Sube el documento (.pdf o .docx, máx. ${DOCUMENTO_MAX_MB} MB). También se cuenta en el cuadernillo del amparo.`
               : `Sube un documento en cada sección (.pdf o .docx, máx. ${DOCUMENTO_MAX_MB} MB).
-          Una sección se marca como cumplida solo cuando tiene su archivo.`
+          Una sección se marca como cumplida solo cuando tiene su archivo.${grupo ? " También se cuentan en el cuadernillo del amparo." : ""}`
           }
         </p>
 
@@ -290,8 +309,8 @@ export function abrirCuadernillo(id, opciones = {}) {
             ? ""
             : `<div class="mampd-progreso" aria-label="Avance del cuadernillo">
           <div class="mampd-progreso-texto">
-            <strong>${progreso.cargados} de ${progreso.total}</strong> documentos cargados
-            ${progreso.completo ? " · <b>cuadernillo completo</b>" : ""}
+            <strong>${avance.cargados} de ${avance.total}</strong> documentos cargados
+            ${avance.completo ? (grupo ? " · <b>completo</b>" : " · <b>cuadernillo completo</b>") : ""}
           </div>
           <div class="mampd-progreso-barra"><span style="width:${porcentaje}%"></span></div>
         </div>`
@@ -309,7 +328,7 @@ export function abrirCuadernillo(id, opciones = {}) {
         }        
 
         ${
-          solo
+          solo || grupo
             ? ""
             : `        <section class="mampd-obs">
           <label for="mampdCuadObs">

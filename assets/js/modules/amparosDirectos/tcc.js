@@ -10,11 +10,10 @@
 //
 //   - Misma tabla que "Amparos pendientes de realizar" (tablaAmparos.js);
 //     solo cambian las acciones.
-//   - "Gestionar informe justificado" abre el modal donde se sube el
-//     documento del Informe Justificado (la misma sección del
-//     cuadernillo: lo subido aquí cuenta allá).
-//   - "Enviar al TCC" se habilita con el documento del informe subido y
-//     lo pasa a la etapa de Resolución (Tribunal Colegiado).
+//   - "Gestionar" abre un solo apartado (igual al del cuadernillo) con
+//     Certificación e Informe Justificado: lo subido aquí cuenta allá.
+//   - "Enviar al TCC" va solo en la columna Acciones, siempre habilitado:
+//     ya no se exige subir documentos. Pasa el amparo a Resolución.
 //   - Al llegar se avisa que hay 3 DÍAS HÁBILES para presentar el informe.
 //     Cada aviso trae un calendario (fecha y hora) y dos botones:
 //       · "Posponer": NO hay fecha asignada; solo se oculta el aviso
@@ -144,23 +143,9 @@ export function renderTccDirectos(host, deps = {}) {
     <section class="mesas-fase4-section">
       <div class="mesas-fase4-header">
         <div>
-          <span class="mesas-mini-eyebrow">Actuaría</span>
           <h2>Pendiente de enviar al TCC</h2>
-          <p>
-            Documentos que regresan de Actuaría. Tienes ${DIAS_INFORME_TCC} días hábiles para
-            presentar el informe justificado al Tribunal Colegiado.
-          </p>
         </div>
-        <div class="mesas-actions">
-          <button type="button" class="mesas-secondary-btn" data-tcc-action="simular"
-            ${simulables ? "" : "disabled"}
-            title="${simulables ? "Prueba: trae aquí lo que se envió a Actuaría" : "No hay amparos enviados a Actuaría desde Pendientes de realizar"}">
-            <i class="fa-solid fa-flask"></i> Simular llegada desde Actuaría${simulables ? ` (${simulables})` : ""}
-          </button>
-          <button type="button" class="mesas-secondary-btn" data-tcc-action="demo">
-            <i class="fa-solid fa-flask"></i> Cargar datos de prueba
-          </button>
-        </div>
+
       </div>
 
       ${
@@ -190,7 +175,7 @@ export function renderTccDirectos(host, deps = {}) {
             ? `
         <div class="mesas-table-wrapper">
           <table class="mesas-secretaria-table mampd-pend-table">
-            ${htmlEncabezadoTabla()}
+            ${htmlEncabezadoTabla(["Gestionar", "Acciones"])}
             <tbody>${filas.map(htmlFila).join("")}</tbody>
           </table>
         </div>`
@@ -214,19 +199,14 @@ export function renderTccDirectos(host, deps = {}) {
     const id = boton.dataset.amparoId;
 
     switch (boton.dataset.tccAction) {
+      // Un solo apartado con Certificación e Informe Justificado.
       case "gestionar":
         abrirCuadernillo(id, {
-          soloSeccion: SECCION_INFORME,
+          secciones: [SECCION_CERTIFICACION, SECCION_INFORME],
+          titulo: "Certificación e Informe Justificado",
           alCambiar: refrescar,
         });
 
-        break;
-
-      case "gestionar-certificacion":
-        abrirCuadernillo(id, {
-          soloSeccion: SECCION_CERTIFICACION,
-          alCambiar: refrescar,
-        });
         break;
 
       case "enviar-tcc": {
@@ -234,14 +214,11 @@ export function renderTccDirectos(host, deps = {}) {
         aviso = resultado.ok
           ? {
               tipo: "ok",
-              texto: resultado.informePendiente
-                ? `Amparo ${id} enviado al TCC. El informe justificado quedó pendiente.`
-                : `Amparo ${id} enviado al Tribunal Colegiado con su informe.`,
+              texto: resultado.pendientes.length
+                ? `Amparo ${id} enviado al TCC. Quedó pendiente: ${resultado.pendientes.join(" y ")}.`
+                : `Amparo ${id} enviado al Tribunal Colegiado con su certificación e informe.`,
             }
-          : {
-              tipo: "error",
-              texto: "Sube primero la certificación para enviarlo al TCC.",
-            };
+          : { tipo: "error", texto: "No se pudo enviar el amparo al TCC." };
         refrescar();
         break;
       }
@@ -380,48 +357,33 @@ function htmlEstadoAviso(seg) {
 function htmlFila({ amparo, seg }) {
   const id = escapeHTML(amparo.id);
   const desactivada = seg.tcc?.alerta?.activa === false;
-  const informeListo = seccionCumplida(seg, SECCION_INFORME);
-  const certificacionLista = seccionCumplida(seg, SECCION_CERTIFICACION);
+  const subidos = [SECCION_CERTIFICACION, SECCION_INFORME].filter((seccion) =>
+    seccionCumplida(seg, seccion),
+  ).length;
 
   return `
     <tr>
       ${htmlCeldasDatos({ amparo, seg })}
       <td>
         <div class="mesas-actions mampd-pend-actions">
-          <button type="button" class="mesas-secondary-btn" data-tcc-action="gestionar-certificacion" data-amparo-id="${id}">
-            <i class="fa-solid fa-stamp"></i> ${certificacionLista ? "Ver certificación" : "Subir certificación"}
+          <button type="button" class="mampd-doc-link" data-tcc-action="gestionar" data-amparo-id="${id}"
+            title="Gestionar certificación e informe justificado">
+            <span class="mesas-stage-badge ${subidos === 2 ? "mamp-ok" : "acuerdo"}">${subidos}/2</span>
           </button>
-          <button type="button" class="mesas-primary-btn" data-tcc-action="gestionar" data-amparo-id="${id}">
-            <i class="fa-solid fa-file-lines"></i> Gestionar informe justificado
-          </button>
+          ${htmlEstadoAviso(seg)}
+        </div>
+      </td>
+      <td>
+        <div class="mesas-actions mampd-pend-actions">
           <button type="button" class="mesas-primary-btn" data-tcc-action="enviar-tcc" data-amparo-id="${id}"
-            ${certificacionLista ? "" : "disabled"}
-            title="${
-              certificacionLista
-                ? informeListo
-                  ? "Enviar al Tribunal Colegiado"
-                  : "Se enviará con el informe justificado pendiente"
-                : "Primero sube la certificación"
-            }">
+            title="Enviar al Tribunal Colegiado">
             <i class="fa-solid fa-paper-plane"></i> Enviar al TCC
           </button>
-          ${
-            certificacionLista && !informeListo
-              ? `<small class="mampd-pend-sub">Informe justificado pendiente</small>`
-              : ""
-          }
-          ${htmlEstadoAviso(seg)}
-          ${
-            desactivada
-              ? `<button type="button" class="mesas-secondary-btn" data-tcc-action="reactivar" data-amparo-id="${id}">
-                 <i class="fa-regular fa-bell"></i> Reactivar alerta
-               </button>`
-              : ""
-          }
         </div>
       </td>
     </tr>`;
 }
+
 // Notificación de los 3 días hábiles (tarjeta del panel izquierdo).
 function htmlAlerta({ amparo, seg }) {
   const id = escapeHTML(amparo.id);
@@ -490,10 +452,14 @@ function htmlAlerta({ amparo, seg }) {
 function enviarAlTcc(id) {
   const datos = obtenerAmparo(id);
 
-  // Candado real, no solo el botón deshabilitado
-  if (!datos || !seccionCumplida(datos.seg, SECCION_CERTIFICACION)) {
-    return { ok: false };
-  }
+  if (!datos) return { ok: false };
+
+  // Ya no es obligatorio subir documentos: lo que falte queda pendiente.
+  const pendientes = [];
+  if (!seccionCumplida(datos.seg, SECCION_CERTIFICACION))
+    pendientes.push("la certificación");
+  if (!seccionCumplida(datos.seg, SECCION_INFORME))
+    pendientes.push("el informe justificado");
 
   const informePendiente = !seccionCumplida(datos.seg, SECCION_INFORME);
 
@@ -507,18 +473,19 @@ function enviarAlTcc(id) {
 
     seg.tcc = seg.tcc && typeof seg.tcc === "object" ? seg.tcc : {};
     seg.tcc.informePendiente = informePendiente;
+    seg.tcc.certificacionPendiente = pendientes.includes("la certificación");
     seg.etapa = "resolucion";
     seg.desde = ahora;
 
     logSeg(
       seg,
-      informePendiente
-        ? "Enviado al Tribunal Colegiado con certificación; informe justificado pendiente"
+      pendientes.length
+        ? `Enviado al Tribunal Colegiado; pendiente: ${pendientes.join(" y ")}`
         : "Certificación e Informe Justificado enviados al Tribunal Colegiado de Circuito",
     );
   });
 
-  return { ok: true, informePendiente };
+  return { ok: true, informePendiente, pendientes };
 }
 
 function cambiarAlerta(id, fn) {
