@@ -169,7 +169,8 @@ function htmlInforme(seg) {
   return seg.informe?.numero ? `Oficio ${escapeHTML(seg.informe.numero)}` : "—";
 }
 
-export function htmlEncabezadoTabla() {
+// `ultimas`: encabezados finales (por defecto una sola columna «Acciones»).
+export function htmlEncabezadoTabla(ultimas = ["Acciones"]) {
   return `
     <thead>
       <tr>
@@ -179,9 +180,8 @@ export function htmlEncabezadoTabla() {
         <th>Recibido</th>
         <th>Radicación</th>
         <th>Firma / lista</th>
-        <th>Informe</th>
         <th>Ubicación</th>
-        <th>Acciones</th>
+        ${ultimas.map((titulo) => `<th>${escapeHTML(titulo)}</th>`).join("")}
       </tr>
     </thead>`;
 }
@@ -198,6 +198,5 @@ export function htmlCeldasDatos({ amparo, seg }) {
       <td>${escapeHTML(formatFecha(amparo.dia))}</td>
       <td>${htmlRadicacion(seg)}</td>
       <td>${seg ? escapeHTML(estadoFirma(seg)) : "—"}</td>
-      <td>${htmlInforme(seg)}</td>
       <td><span class="mesas-stage-badge">${escapeHTML(ubicacionDe(seg))}</span></td>`;
 }

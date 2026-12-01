@@ -425,129 +425,392 @@ function abrirCategorizar({ amparo, seg, oficio }, resultado, refrescar) {
   modal.querySelector("#mampdEnvioCancelar").onclick = closeForm;
 }
 
-function abrirOficiosAmparo({ amparo, oficios = [] }) {
-  const lista = oficios.length
-    ? oficios
-        .map(
-          (oficio) => `
-        <article class="mampd-oficio-card">
-          <header class="mampd-oficio-card-header">
-            <strong>
-              ${escapeHTML(oficio.numero || "Oficio sin número")}
-            </strong>
-            <span>${escapeHTML(formatFecha(oficio.fecha))}</span>
-          </header>
+// Oficios ligados a un amparo, del más reciente al más antiguo.
+export function oficiosDeAmparo(amparoId) {
+  const oficios = getData("oficios", []);
 
-          <p>
-            <strong>Procedencia:</strong>
-            ${escapeHTML(oficio.procedencia || "—")}
-          </p>
+  return (Array.isArray(oficios) ? oficios : [])
+    .filter((o) => String(o.amparoId) === String(amparoId))
+    .sort((a, b) =>
+      String(b.fecha || b.creadoEn || "").localeCompare(
+        String(a.fecha || a.creadoEn || ""),
+      ),
+    );
+}
 
-          <p>
-            <strong>Asunto:</strong>
-            ${escapeHTML(oficio.asunto || "—")}
-          </p>
+// Abre el detalle de oficios desde cualquier tabla (p. ej. Ampara y Protege).
+export function abrirOficiosDeAmparo(amparoId) {
+  const datos = obtenerAmparo(amparoId);
+  if (!datos) return;
 
-          ${
-            oficio.documentoId
-              ? `
-                <button
-                  type="button"
-                  class="mesas-secondary-btn"
-                  data-oficio-archivo="${escapeHTML(oficio.documentoId)}"
-                >
-                  <i class="fa-solid fa-file-arrow-down"></i>
-                  Abrir documento
-                </button>
-                <small class="mampd-pend-sub">
-                  ${escapeHTML(oficio.documentoNombre || "Archivo adjunto")}
-                </small>
-              `
-              : `
-                <small class="mampd-pend-sub">
-                  No hay documento escaneado adjunto.
-                </small>
-              `
-          }
-        </article>
+  abrirOficiosAmparo({
+    amparo: datos.amparo,
+    seg: datos.seg,
+    oficios: oficiosDeAmparo(amparoId),
+  });
+}
+
+// Detalle de oficios del amparo: misma estructura que el detalle de
+// "Expedientes" (encabezado, secciones, lista con iconos e histórico).
+function abrirOficiosAmparo(ctx) {
+  const { amparo, seg, oficios = [] } = ctx;
+  const documentosHTML = oficios
+    .map(
+      (oficio) => `
+        <div
+          class="expediente-doc-item${tieneDocumento(oficio) ? " mampd-oficio-clicable" : ""}"
+          ${tieneDocumento(oficio) ? `data-oficio-ver="${escapeHTML(oficio.id)}" role="button" tabindex="0" title="Ver documento"` : ""}
+        >
+          <div class="expediente-history-icon">
+            <i class="fa-solid fa-file-lines"></i>
+          </div>
+          <div class="expediente-doc-content">
+            <div class="expediente-history-heading">
+              <strong>Oficio ${escapeHTML(oficio.numero || "sin número")}</strong>
+              <span class="expediente-doc-type">${
+                esOficioDelTcc(oficio) ? "TCC" : "Oficio"
+              }</span>
+            </div>
+            <p>${escapeHTML(
+              [
+                oficio.procedencia && `Procedencia: ${oficio.procedencia}`,
+                oficio.asunto,
+              ]
+                .filter(Boolean)
+                .join(" · ") || "—",
+            )}</p>
+            <small>
+              ${escapeHTML(formatOficioFechaHora(oficio.creadoEn || oficio.fecha))}${
+                oficio.estado ? ` · ${escapeHTML(oficio.estado)}` : ""
+              }
+            </small>
+            ${
+              tieneDocumento(oficio)
+                ? `<span class="mampd-oficio-ver">
+                    <i class="fa-solid fa-eye"></i> Ver documento
+                    · ${escapeHTML(nombreDocumento(oficio))}
+                  </span>`
+                : `<small>Sin documento escaneado adjunto.</small>`
+            }
+          </div>
+        </div>
       `,
-        )
-        .join("")
-    : `
-      <div class="mesas-empty-state">
-        <strong>No hay oficios vinculados a este amparo.</strong>
-        <span>Los oficios registrados desde Oficialía aparecerán aquí.</span>
-      </div>
-    `;
+    )
+    .join("");
+
+  const movimientos = oficios
+    .map((oficio) => ({
+      fecha: oficio.creadoEn || oficio.fecha || "",
+      titulo: `Oficio ${oficio.numero || "registrado"}`,
+      detalle:
+        oficio.asunto ||
+        `Oficio vinculado al amparo · ${oficio.estado || "Registrado"}`,
+      icono: "fa-file-lines",
+    }))
+    .concat(
+      seg?.envioTcc?.categorizadoEn
+        ? [
+            {
+              fecha: seg.envioTcc.categorizadoEn,
+              titulo: "Amparo categorizado",
+              detalle:
+                seg.envioTcc.resultado === "negado"
+                  ? "Amparo negado."
+                  : "Amparo concedido.",
+              icono: "fa-pen-to-square",
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => tiempoOficio(b.fecha) - tiempoOficio(a.fecha));
+
+  const historicoHTML = movimientos
+    .map(
+      (m) => `
+        <div class="expediente-history-item">
+          <div class="expediente-history-icon">
+            <i class="fa-solid ${m.icono}"></i>
+          </div>
+          <div class="expediente-history-content">
+            <div class="expediente-history-heading">
+              <strong>${escapeHTML(m.titulo)}</strong>
+              <span>${escapeHTML(formatOficioFechaHora(m.fecha))}</span>
+            </div>
+            <p>${escapeHTML(m.detalle || "—")}</p>
+          </div>
+        </div>
+      `,
+    )
+    .join("");
+
+  const campo = (label, valor) => `
+    <div class="expediente-detail-field">
+      <span>${escapeHTML(label)}</span>
+      <strong>${escapeHTML(valor || "—")}</strong>
+    </div>`;
 
   showModal(`
-    <div class="mesas-modal-shell" id="mampdOficiosModal">
-      <header class="mesas-modal-header">
-        <div class="mesas-modal-step">
-          <i class="fa-solid fa-folder-open"></i>
-        </div>
-
-        <div class="mesas-modal-header-text">
-          <h2>Oficios del amparo</h2>
-          <p>
-            Expediente ${escapeHTML(amparo.expediente || "—")}
-          </p>
-        </div>
+    <div class="expediente-detail-shell" id="mampdOficiosModal">
+      <header class="expediente-detail-header">
+        <span class="expediente-detail-eyebrow">OFICIOS</span>
+        <h2>Oficios del amparo · Expediente ${escapeHTML(amparo.expediente || "—")}</h2>
+        <p>Información general, oficios e histórico de movimientos vinculados.</p>
       </header>
 
-      <div class="mesas-modal-body">
-        <div class="mampd-oficios-lista">
-          ${lista}
-        </div>
-      </div>
+      <div class="expediente-detail-content">
+        <section class="expediente-detail-section">
+          <div class="expediente-detail-section-title">
+            <div>
+              <h3>Información del amparo</h3>
+              <p>Amparo directo al que pertenecen los oficios.</p>
+            </div>
+          </div>
+          <div class="expediente-detail-grid">
+            ${campo("Amparo", identificadorAmparo(amparo, seg))}
+            ${campo("Expediente", amparo.expediente)}
+            ${campo("Quejoso", quejosoDe(amparo, seg))}
+            ${campo(
+              "Resultado",
+              seg?.envioTcc?.resultado
+                ? seg.envioTcc.resultado === "negado"
+                  ? "Amparo negado"
+                  : "Amparo concedido"
+                : "Por categorizar",
+            )}
+          </div>
+        </section>
 
-      <footer class="mesas-modal-footer">
-        <button
-          type="button"
-          class="mesas-modal-cancel"
-          id="mampdOficiosCerrar"
-        >
-          Cerrar
-        </button>
-      </footer>
+        <section class="expediente-detail-section">
+          <div class="expediente-detail-section-title">
+            <div>
+              <h3>Oficios</h3>
+              <p>${oficios.length} oficio(s) registrados para este amparo.</p>
+            </div>
+          </div>
+          <div class="expediente-doc-list">
+            ${documentosHTML || '<p class="expediente-history-empty">No hay oficios vinculados a este amparo. Los registrados desde Oficialía aparecerán aquí.</p>'}
+          </div>
+        </section>
+
+        <section class="expediente-detail-section">
+          <div class="expediente-detail-section-title">
+            <div>
+              <h3>Histórico de actualizaciones</h3>
+              <p>Movimientos registrados de los oficios de este amparo.</p>
+            </div>
+          </div>
+          <div class="expediente-history-list">
+            ${historicoHTML || '<p class="expediente-history-empty">No hay movimientos vinculados.</p>'}
+          </div>
+        </section>
+      </div>
     </div>
   `);
 
   const modal = document.getElementById("mampdOficiosModal");
 
-  modal.querySelector("#mampdOficiosCerrar").onclick = closeForm;
+  modal.querySelectorAll("[data-oficio-ver]").forEach((item) => {
+    const abrir = () => {
+      const oficio = oficios.find(
+        (o) => String(o.id) === item.dataset.oficioVer,
+      );
+      if (oficio) abrirDocumentoOficio(oficio, ctx);
+    };
 
-  modal.querySelectorAll("[data-oficio-archivo]").forEach((boton) => {
-    boton.onclick = async () => {
-      const id = boton.dataset.oficioArchivo;
-
-      try {
-        const registro = await obtenerArchivoOficio(id);
-
-        if (!registro?.blob) {
-          alert("No se encontró el archivo guardado.");
-          return;
-        }
-
-        const url = URL.createObjectURL(registro.blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = registro.nombre || "oficio";
-        link.target = "_blank";
-        link.rel = "noopener";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        // Se conserva la URL unos segundos para permitir que el navegador
-        // inicie la descarga/apertura.
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      } catch (error) {
-        console.error("Error al abrir documento:", error);
-        alert("No se pudo abrir el documento.");
+    item.onclick = abrir;
+    item.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        abrir();
       }
     };
+  });
+}
+
+// ---------------------------------------------------------------
+// Documento del oficio
+// Los oficios de prueba (id "demo-...") no traen archivo porque en
+// Amparos Directos no se suben; se les genera un PDF de demostración.
+// ---------------------------------------------------------------
+function esOficioDemo(oficio) {
+  return String(oficio?.id || "").startsWith("demo-");
+}
+
+function tieneDocumento(oficio) {
+  return Boolean(oficio?.documentoId) || esOficioDemo(oficio);
+}
+
+function nombreDocumento(oficio) {
+  if (oficio.documentoNombre) return oficio.documentoNombre;
+  return esOficioDemo(oficio)
+    ? `oficio-${String(oficio.numero || "demo").replace(/[^\w-]+/g, "-")}-prueba.pdf`
+    : "Archivo adjunto";
+}
+
+async function obtenerDocumentoOficio(oficio) {
+  if (oficio.documentoId) {
+    const registro = await obtenerArchivoOficio(oficio.documentoId);
+    if (registro?.blob) {
+      return {
+        blob: registro.blob,
+        nombre: registro.nombre || nombreDocumento(oficio),
+      };
+    }
+  }
+
+  if (esOficioDemo(oficio)) {
+    return {
+      blob: new Blob([crearPdfDemo(oficio)], { type: "application/pdf" }),
+      nombre: nombreDocumento(oficio),
+      demo: true,
+    };
+  }
+
+  return null;
+}
+
+async function abrirDocumentoOficio(oficio, ctx) {
+  let doc = null;
+
+  try {
+    doc = await obtenerDocumentoOficio(oficio);
+  } catch (error) {
+    console.error("Error al abrir documento:", error);
+  }
+
+  if (!doc?.blob) {
+    alert("No se encontró el archivo guardado.");
+    return;
+  }
+
+  const url = URL.createObjectURL(doc.blob);
+  const tipo = doc.blob.type || "";
+  const nombre = doc.nombre || "oficio";
+  const esPdf = /pdf/i.test(tipo) || /\.pdf$/i.test(nombre);
+  const esImagen = /^image\//i.test(tipo);
+
+  const visor = esPdf
+    ? `<iframe class="mampd-oficio-visor" src="${url}" title="${escapeHTML(nombre)}"></iframe>`
+    : esImagen
+      ? `<img class="mampd-oficio-visor-img" src="${url}" alt="${escapeHTML(nombre)}" />`
+      : `<p class="expediente-history-empty">Este tipo de archivo no tiene vista previa. Usa "Descargar".</p>`;
+
+  showModal(`
+    <div class="expediente-detail-shell" id="mampdOficioDocModal">
+      <header class="expediente-detail-header">
+        <span class="expediente-detail-eyebrow">OFICIOS</span>
+        <h2>Oficio ${escapeHTML(oficio.numero || "sin número")}</h2>
+        <p>
+          ${escapeHTML(nombre)}${doc.demo ? " · Documento de prueba" : ""}
+        </p>
+      </header>
+
+      <div class="expediente-detail-content">
+        <section class="expediente-detail-section">
+          ${visor}
+        </section>
+      </div>
+
+      <footer class="mampd-oficio-doc-footer">
+        <button type="button" class="mesas-secondary-btn" id="mampdOficioDocVolver">
+          <i class="fa-solid fa-arrow-left"></i> Volver a oficios
+        </button>
+        <button type="button" class="mesas-primary-btn" id="mampdOficioDocDescargar">
+          <i class="fa-solid fa-file-arrow-down"></i> Descargar
+        </button>
+      </footer>
+    </div>
+  `);
+
+  const modal = document.getElementById("mampdOficioDocModal");
+
+  modal.querySelector("#mampdOficioDocVolver").onclick = () => {
+    URL.revokeObjectURL(url);
+    abrirOficiosAmparo(ctx);
+  };
+
+  modal.querySelector("#mampdOficioDocDescargar").onclick = () => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = nombre;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+}
+
+// PDF de una página, sin dependencias, con los datos del oficio.
+function crearPdfDemo(oficio) {
+  // Solo ASCII: acentos/ñ como escapes octales (Latin-1 = WinAnsi).
+  const esc = (t) =>
+    String(t ?? "")
+      .replace(/[\\()]/g, "\\$&")
+      .replace(/[^\x20-\x7e]/g, (c) => {
+        const n = c.charCodeAt(0);
+        return n < 256 ? `\\${n.toString(8).padStart(3, "0")}` : "?";
+      });
+
+  const lineas = [
+    [20, `Oficio ${oficio.numero || "sin numero"}`],
+    [12, `Fecha: ${formatFecha(oficio.fecha)}`],
+    [12, `Procedencia: ${oficio.procedencia || "-"}`],
+    [12, `Expediente: ${oficio.expediente || "-"}`],
+    [12, `Asunto: ${oficio.asunto || "-"}`],
+    [12, ""],
+    [11, "Documento de prueba generado para demostracion."],
+    [11, "En Amparos Directos los oficios no se suben; este archivo"],
+    [11, "solo sirve para probar la vista del documento."],
+  ];
+
+  let y = 720;
+  const texto = lineas
+    .map(([size, t]) => {
+      const out = `BT /F1 ${size} Tf 60 ${y} Td (${esc(t)}) Tj ET`;
+      y -= size + 12;
+      return out;
+    })
+    .join("\n");
+
+  const objetos = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${texto.length} >>\nstream\n${texto}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+  ];
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+
+  objetos.forEach((o, i) => {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objetos.length + 1}\n0000000000 65535 f \n`;
+  offsets.forEach((off) => {
+    pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
+  });
+  pdf += `trailer\n<< /Size ${objetos.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+  return pdf;
+}
+
+function tiempoOficio(valor) {
+  const t = new Date(valor).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+function formatOficioFechaHora(valor) {
+  if (!valor) return "—";
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return String(valor);
+  return fecha.toLocaleString("es-MX", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }

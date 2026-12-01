@@ -295,11 +295,6 @@ export function renderPendientesDirectos(host, deps = {}) {
 
         break;
 
-      case "ver-radicacion":
-        verDocumentoRadicacion(boton.dataset.docId, id);
-
-        break;
-
       case "firma": {
         const rad = filas.find((f) => String(f.amparo.id) === String(id))?.seg
           ?.radicacion;
@@ -342,15 +337,8 @@ function htmlFila({ amparo, seg }, puedeActuar) {
           puedeActuar
             ? `<div class="mesas-actions mampd-pend-actions">
                 <button type="button" class="mesas-primary-btn" data-pend-action="radicacion" data-amparo-id="${id}">
-                  <i class="fa-solid fa-file-signature"></i> ${rad?.tipo ? "Radicación" : "Generar radicación"}
+                  <i class="fa-solid fa-file-signature"></i> Gestionar
                 </button>
-                ${
-                  rad?.documentoId
-                    ? `<button type="button" class="mesas-secondary-btn" data-pend-action="ver-radicacion" data-amparo-id="${id}" data-doc-id="${escapeHTML(rad.documentoId)}">
-                         <i class="fa-regular fa-eye"></i> Ver documento
-                       </button>`
-                    : ""
-                }
                 <button type="button" class="mesas-secondary-btn" data-pend-action="firma" data-amparo-id="${id}"
                   ${radicada && !enFirma ? "" : "disabled"}
                   title="${radicada ? (enFirma ? "Ya hay un documento esperando la firma de la Magistrada" : "Enviar documento a firma de la Magistrada") : "Primero genera la radicación y sube su documento"}">
@@ -441,14 +429,19 @@ function abrirRadicacion({ id, filas, deps, refrescar }) {
           </p>
           <input type="file" id="mampdRadArchivo" accept=".pdf,.docx">
         </section>
-                ${
-                  previa?.documentoId
-                    ? `<section class="mampd-rad-seccion">
+        ${
+          previa?.documentoId
+            ? `<section class="mampd-rad-seccion">
           <strong>Documento subido</strong>
-          ${htmlVistaPreviaDocumento({ documentoId: previa.documentoId })}
+          <div class="mampd-rad-doc-fila">
+            <span><i class="fa-regular fa-file-lines"></i> ${escapeHTML(previa.archivo || "Documento de la radicación")}</span>
+            <button type="button" class="mesas-secondary-btn" id="mampdRadVerDoc">
+              <i class="fa-regular fa-eye"></i> Ver documento
+            </button>
+          </div>
         </section>`
-                    : ""
-                }
+            : ""
+        }
 
         <p class="mesas-fase6-error" id="mampdRadError" hidden></p>
       </div>
@@ -463,7 +456,15 @@ function abrirRadicacion({ id, filas, deps, refrescar }) {
   `);
 
   const $ = (idElemento) => document.getElementById(idElemento);
-  activarVistasPreviasDocumento(document.getElementById("modalContent"));
+
+  // La vista previa solo se abre al pulsar «Ver documento».
+  const verDoc = $("mampdRadVerDoc");
+  if (verDoc) {
+    verDoc.onclick = () =>
+      verDocumentoRadicacion(previa.documentoId, id, () =>
+        abrirRadicacion({ id, filas, deps, refrescar }),
+      );
+  }
 
   const error = (texto) => {
     $("mampdRadError").textContent = texto;
@@ -889,7 +890,7 @@ export function cargarDatosPruebaPendientes(deps) {
 // ------------------------------------------------------------
 // VER DOCUMENTO de la radicación (vista previa; trae su botón Descargar)
 // ------------------------------------------------------------
-function verDocumentoRadicacion(documentoId, amparoId) {
+function verDocumentoRadicacion(documentoId, amparoId, alVolver = null) {
   showModal(`
     <div class="mesas-modal-shell mesas-plantilla-preview-shell">
       <header class="mesas-modal-header">
@@ -903,12 +904,12 @@ function verDocumentoRadicacion(documentoId, amparoId) {
         ${htmlVistaPreviaDocumento({ documentoId })}
       </div>
       <footer class="mesas-modal-footer">
-        <button type="button" class="mesas-modal-cancel" id="mampdVerRadCerrar">Cerrar</button>
+        <button type="button" class="mesas-modal-cancel" id="mampdVerRadCerrar">${alVolver ? "Volver a la radicación" : "Cerrar"}</button>
       </footer>
     </div>
   `);
 
-  document.getElementById("mampdVerRadCerrar").onclick = closeForm;
+  document.getElementById("mampdVerRadCerrar").onclick = alVolver || closeForm;
 
   activarVistasPreviasDocumento(document.getElementById("modalContent"));
 }
