@@ -1,1528 +1,2265 @@
 /* =========================================================
-   AMPAROS INDIRECTOS - INICIO
+   AMPAROS INDIRECTOS
    assets/css/mesasAmparosIndirectos.css
 ========================================================= */
 
+/* 01. VARIABLES GENERALES */
 
-/* =========================================================
-   CONTENEDOR GENERAL
-========================================================= */
+#aiPage,
+#aiRecepcionModal,
+#aiInformeModal,
+.mamp-receive-modal:has(#aiRecepcionForm) {
+  --ai-primary: #1768cf;
+  --ai-primary-dark: #124d9c;
+  --ai-primary-soft: #edf5ff;
 
-#mampPage {
-  padding-bottom: 40px;
+  --ai-text: #18354e;
+  --ai-text-secondary: #64788d;
+
+  --ai-border: #dce5ef;
+  --ai-background: #f5f7fa;
+  --ai-white: #ffffff;
+
+  --ai-success: #16794d;
+  --ai-success-bg: #eaf7ef;
+
+  --ai-warning: #a66b08;
+  --ai-warning-bg: #fff5df;
+
+  --ai-danger: #c03932;
+  --ai-danger-bg: #fff0ef;
+
+  --ai-radius: 9px;
+  --ai-shadow: 0 2px 8px rgba(16, 43, 69, 0.03);
+
+  color: var(--ai-text);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-
-/* =========================================================
-   BLOQUE SUPERIOR
-========================================================= */
-
-.mamp-home-top {
-  padding: 0;
-  overflow: hidden;
-  margin-bottom: 22px;
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiInformeModal,
+  .mamp-receive-modal:has(#aiRecepcionForm)
+) * {
+  box-sizing: border-box;
 }
 
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiInformeModal,
+  #aiRecepcionForm
+) [hidden] {
+  display: none !important;
+}
 
-/* =========================================================
-   RECEPCIÓN
-========================================================= */
+#aiPage {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 20px;
+}
 
-.mamp-home-reception {
+/* 02. ENCABEZADO GENERAL */
+
+#aiPage .mesas-page-header {
+  margin: 0 0 18px;
+}
+
+#aiPage .mesas-page-header h1 {
+  margin: 4px 0 5px;
+  color: var(--ai-text);
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+#aiPage .mesas-page-header p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#aiPage .eyebrow,
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  .mamp-receive-modal:has(#aiRecepcionForm)
+) .mesas-mini-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ai-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Ocultar encabezado duplicado dentro del detalle */
+
+#aiPage:has(.ai-detail) > .mesas-page-header {
+  display: none;
+}
+
+/* 03. MENÚ LATERAL DE AMPAROS INDIRECTOS */
+
+.sidebar .amparos-indirectos-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar .amparos-indirectos-nav .nav-group-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-
-  padding: 24px 26px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff 0%,
-      #f7faff 100%
-    );
-
-  border-bottom: 1px solid #e3eaf2;
-}
-
-
-.mamp-home-reception h2 {
-  margin: 4px 0 6px;
-
-  font-size: 20px;
+  gap: 8px;
+  padding: 12px 14px 7px;
+  color: #b8cddd;
+  font-size: 10px;
   font-weight: 700;
-
-  color: #102a43;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
+/* 04. BOTONES GENERALES */
 
-.mamp-home-reception p {
-  margin: 0;
-
-  font-size: 14px;
-  line-height: 1.5;
-
-  color: #6b7c93;
-}
-
-
-#mampReceiveBtn {
-  flex-shrink: 0;
-
-  min-width: 125px;
-
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(
+  .mesas-primary-btn,
+  .mesas-secondary-btn,
+  .mesas-modal-confirm,
+  .mesas-modal-cancel
+) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-}
+  gap: 7px;
 
+  min-height: 34px;
+  padding: 8px 13px;
 
-/* =========================================================
-   PLAZOS
-========================================================= */
-
-.mamp-deadline-section {
-  padding: 20px 24px 24px;
-}
-
-
-.mamp-deadline-title {
-  margin-bottom: 14px;
-}
-
-
-.mamp-deadline-title span {
-  font-size: 13px;
-  font-weight: 700;
-
-  color: #425466;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.04em;
-}
-
-
-.mamp-deadline-grid {
-  display: grid;
-
-  grid-template-columns:
-    repeat(6, minmax(90px, 1fr));
-
-  gap: 12px;
-}
-
-
-.mamp-deadline-card {
-  position: relative;
-
-  min-height: 95px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  padding: 12px;
-
-  border: 1px solid #dce6f1;
-  border-radius: 12px;
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
 
   background: #ffffff;
+  color: var(--ai-primary);
 
-  color: #16324f;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
 
+  white-space: nowrap;
   cursor: pointer;
 
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-
-
-.mamp-deadline-card:hover {
-  transform: translateY(-2px);
-
-  border-color: #9fc4f7;
-
-  background: #f8fbff;
-
-  box-shadow:
-    0 8px 20px
-    rgba(15, 56, 95, 0.08);
-}
-
-
-.mamp-deadline-card strong {
-  font-size: 24px;
-  line-height: 1;
-
-  color: #1769d2;
-}
-
-
-.mamp-deadline-card span {
-  margin-top: 5px;
-
-  font-size: 12px;
-  font-weight: 600;
-
-  color: #52667a;
-}
-
-
-.mamp-deadline-card small {
-  position: absolute;
-
-  top: 9px;
-  right: 9px;
-
-  min-width: 22px;
-  height: 22px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0 6px;
-
-  border-radius: 999px;
-
-  background: #edf5ff;
-
-  font-size: 11px;
-  font-weight: 700;
-
-  color: #1769d2;
-}
-
-
-/* =========================================================
-   TARJETA AMPAROS RECIBIDOS
-========================================================= */
-
-.mamp-received-card {
-  padding: 0;
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-
-
-.mamp-section-header {
-  padding: 22px 24px 18px;
-
-  border-bottom: 1px solid #e7edf4;
-
-  background: #ffffff;
-}
-
-
-.mamp-section-header h2 {
-  margin: 4px 0 5px;
-
-  font-size: 20px;
-  font-weight: 700;
-
-  color: #102a43;
-}
-
-
-.mamp-section-header p {
-  margin: 0;
-
-  font-size: 14px;
-
-  color: #718096;
-}
-
-
-/* =========================================================
-   TABS
-========================================================= */
-
-.mamp-received-card .mesas-status-tabs {
-  margin: 0;
-
-  border-left: 0;
-  border-right: 0;
-  border-radius: 0;
-}
-
-
-/* =========================================================
-   TOOLBAR
-========================================================= */
-
-.mamp-received-card
-.mesas-secretaria-toolbar {
-  padding: 18px 20px;
-
-  margin: 0;
-
-  background: #fbfcfe;
-
-  border-bottom: 1px solid #e7edf4;
-}
-
-
-/* =========================================================
-   TABLA
-========================================================= */
-
-.mamp-received-card
-.mesas-table-wrapper {
-  background: #ffffff;
-}
-
-
-.mamp-table {
-  width: 100%;
-}
-
-
-.mamp-table thead th {
-  background: #f7f9fc;
-
-  color: #52667a;
-
-  font-size: 12px;
-  font-weight: 700;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.025em;
-}
-
-
-.mamp-table tbody tr {
-  transition:
-    background 0.15s ease;
-}
-
-
-.mamp-table tbody tr:hover {
-  background: #f8fbff;
-}
-
-
-/* =========================================================
-   CUADERNILLO
-========================================================= */
-
-.mamp-cuadernillo-shortcut {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 24px;
-
-  padding: 24px 26px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff 0%,
-      #f4f8fd 100%
-    );
-
-  border-left: 4px solid #2f80ed;
-}
-
-
-.mamp-cuadernillo-shortcut h2 {
-  margin: 4px 0 6px;
-
-  font-size: 20px;
-  font-weight: 700;
-
-  color: #102a43;
-}
-
-
-.mamp-cuadernillo-shortcut p {
-  margin: 0;
-
-  font-size: 14px;
-  line-height: 1.5;
-
-  color: #66788a;
-}
-
-
-#mampGoCuadernillo {
-  flex-shrink: 0;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-
-  min-width: 165px;
-}
-
-
-/* =========================================================
-   ALERTAS
-========================================================= */
-
-#mampPage
-.mesas-secretaria-sidebar {
-  min-width: 275px;
-}
-
-
-#mampPage
-.mesas-alert-card {
-  position: sticky;
-
-  top: 22px;
-
-  overflow: hidden;
-
-  border: 1px solid #dde7f1;
-
-  border-radius: 14px;
-
-  background: #ffffff;
-
-  box-shadow:
-    0 8px 24px
-    rgba(17, 48, 78, 0.06);
-}
-
-
-#mampPage
-.mesas-alert-card-header {
-  padding: 20px;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff,
-      #f8fbff
-    );
-}
-
-
-#mampPage
-.mesas-alert-card-header h2 {
-  margin-top: 4px;
-
-  color: #102a43;
-}
-
-
-#mampPage
-.mesas-alert-counter {
-  min-width: 30px;
-  height: 30px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 999px;
-
-  background: #fff1f0;
-
-  color: #d92d20;
-
-  font-size: 12px;
-  font-weight: 700;
-}
-
-
-#mampPage
-.mesas-alert-list {
-  max-height: 520px;
-
-  overflow-y: auto;
-}
-
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-#mampPage
-.mesas-empty-state {
-  padding: 48px 24px;
-}
-
-
-#mampPage
-.mesas-empty-icon {
-  margin-bottom: 12px;
-}
-
-
-/* =========================================================
-   MINI EYEBROW
-========================================================= */
-
-#mampPage
-.mesas-mini-eyebrow {
-  display: block;
-
-  margin-bottom: 2px;
-
-  font-size: 11px;
-  font-weight: 800;
-
-  color: #1769d2;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.08em;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 1180px) {
-
-  .mamp-deadline-grid {
-    grid-template-columns:
-      repeat(3, 1fr);
-  }
-
-}
-
-
-@media (max-width: 900px) {
-
-  #mampPage
-  .mesas-secretaria-layout {
-    grid-template-columns: 1fr;
-  }
-
-
-  #mampPage
-  .mesas-secretaria-sidebar {
-    min-width: 0;
-  }
-
-
-  #mampPage
-  .mesas-alert-card {
-    position: static;
-  }
-
-}
-
-
-@media (max-width: 700px) {
-
-  .mamp-home-reception {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-
-  #mampReceiveBtn {
-    width: 100%;
-  }
-
-
-  .mamp-deadline-grid {
-    grid-template-columns:
-      repeat(2, 1fr);
-  }
-
-
-  .mamp-cuadernillo-shortcut {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-
-  #mampGoCuadernillo {
-    width: 100%;
-  }
-
-}
-
-
-@media (max-width: 480px) {
-
-  .mamp-deadline-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-
-  .mamp-home-reception,
-  .mamp-deadline-section,
-  .mamp-section-header,
-  .mamp-cuadernillo-shortcut {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-
-}
-
-/* =========================================================
-   MODAL - RECEPCIÓN DE AMPAROS INDIRECTOS
-========================================================= */
-
-.mamp-receive-modal {
-  width: min(820px, 92vw);
-}
-
-
-/* =========================================================
-   LISTA DE AMPAROS
-========================================================= */
-
-.mamp-receive-modal .mesas-modal-body {
-  display: flex;
-  flex-direction: column;
-
-  gap: 14px;
-
-  max-height: 65vh;
-
-  overflow-y: auto;
-
-  padding: 20px;
-}
-
-
-/* =========================================================
-   TARJETA DE AMPARO
-========================================================= */
-
-.mamp-receive-item {
-  border: 1px solid #dce6f1;
-
-  border-radius: 14px;
-
-  overflow: hidden;
-
-  background: #ffffff;
-
-  box-shadow:
-    0 4px 14px
-    rgba(18, 52, 86, 0.06);
-
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
+    background 0.15s ease,
     border-color 0.15s ease;
 }
 
-
-.mamp-receive-item:hover {
-  transform: translateY(-2px);
-
-  border-color: #a9c9f4;
-
-  box-shadow:
-    0 8px 20px
-    rgba(18, 52, 86, 0.09);
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(.mesas-primary-btn, .mesas-modal-confirm) {
+  border-color: var(--ai-primary);
+  background: var(--ai-primary);
+  color: #ffffff;
 }
 
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(.mesas-primary-btn, .mesas-modal-confirm):hover:not(:disabled) {
+  background: var(--ai-primary-dark);
+  border-color: var(--ai-primary-dark);
+}
 
-/* =========================================================
-   DATOS PRINCIPALES
-========================================================= */
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(.mesas-secondary-btn, .mesas-modal-cancel):hover:not(:disabled) {
+  background: var(--ai-primary-soft);
+  border-color: #bfd4ef;
+}
 
-.mamp-receive-main {
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) .mesas-modal-cancel {
+  color: var(--ai-text-secondary);
+}
+
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(
+  #aiPage,
+  #aiRecepcionModal,
+  #aiRecepcionForm,
+  #aiInformeModal
+) button:focus-visible {
+  outline: 2px solid #8db8ee;
+  outline-offset: 2px;
+}
+
+/* 05. DISTRIBUCIÓN DE INICIO */
+
+#aiPage .ai-inicio-layout {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
-  gap: 18px 24px;
-
-  padding: 20px 22px;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: start;
+  gap: 16px;
 }
 
-
-.mamp-receive-main > div {
+#aiPage .mesas-secretaria-main {
   display: flex;
   flex-direction: column;
-
-  gap: 4px;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
 }
 
-
-.mamp-receive-label {
-  font-size: 11px;
-
-  font-weight: 700;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.05em;
-
-  color: #7c8da1;
+#aiPage .mesas-secretaria-sidebar {
+  width: 100%;
+  min-width: 0;
 }
 
+#aiPage .mesas-secretaria-table-card {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 
-.mamp-receive-main strong {
-  font-size: 14px;
+  border: 1px solid var(--ai-border);
+  border-radius: var(--ai-radius);
 
-  font-weight: 700;
-
-  color: #183b56;
-
-  word-break: break-word;
+  background: #ffffff;
+  box-shadow: var(--ai-shadow);
+  overflow: hidden;
 }
 
+/* 06. RECEPCIÓN DE ASUNTOS */
 
-/* =========================================================
-   PARTE INFERIOR
-========================================================= */
-
-.mamp-receive-footer {
+#aiPage .mamp-home-reception {
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
+  gap: 14px;
 
-  gap: 20px;
+  padding: 15px 18px;
 
-  padding: 16px 22px;
-
-  border-top: 1px solid #e7edf4;
-
-  background: #f8fbff;
+  border-bottom: 1px solid var(--ai-border);
+  background: #ffffff;
 }
 
-
-/* =========================================================
-   PLAZO
-========================================================= */
-
-.mamp-receive-deadline {
-  display: grid;
-
-  grid-template-columns:
-    auto auto;
-
-  align-items: center;
-
-  column-gap: 10px;
-
-  row-gap: 2px;
+#aiPage .mamp-home-reception h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ai-text);
 }
 
-
-.mamp-receive-deadline span {
+#aiPage .mamp-home-reception p {
+  margin: 0;
   font-size: 12px;
-
-  font-weight: 600;
-
-  color: #65788c;
+  color: var(--ai-text-secondary);
 }
 
+/* 07. TARJETAS DE PLAZOS */
 
-.mamp-receive-deadline strong {
-  display: inline-flex;
+#aiPage .mamp-deadline-section {
+  padding: 12px 16px;
+}
 
+#aiPage .mamp-deadline-section + .mamp-deadline-section {
+  border-top: 1px solid var(--ai-border);
+}
+
+#aiPage .mamp-deadline-title {
+  margin-bottom: 9px;
+}
+
+#aiPage .mamp-deadline-title span {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ai-text-secondary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#aiPage .ai-deadline-grid {
+  display: grid;
+  gap: 10px;
+}
+
+#aiPage .ai-deadline-informes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#aiPage .ai-deadline-cumplimientos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#aiPage .ai-deadline-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
   align-items: center;
-
   justify-content: center;
+  gap: 4px;
 
-  min-width: 70px;
+  min-width: 0;
+  min-height: 76px;
 
-  padding: 6px 10px;
+  padding: 16px 10px 10px;
 
-  border-radius: 999px;
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
 
-  background: #eaf3ff;
+  background: #f7f9fc;
 
-  color: #1769d2;
-
-  font-size: 13px;
-
-  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
 }
 
+#aiPage .ai-deadline-card:hover {
+  background: #edf5ff;
+  border-color: #aac9ed;
+}
 
-.mamp-receive-deadline small {
-  grid-column: 1 / -1;
+#aiPage .ai-deadline-card.active {
+  border-color: var(--ai-primary);
+  background: var(--ai-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--ai-primary);
+}
 
-  margin-top: 3px;
+#aiPage .ai-deadline-card > strong {
+  color: var(--ai-primary);
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+}
 
+#aiPage .ai-deadline-card > span {
+  color: var(--ai-text-secondary);
   font-size: 11px;
-
-  color: #8493a5;
+  font-weight: 600;
+  text-align: center;
 }
 
+#aiPage .ai-deadline-card > small {
+  position: absolute;
+  top: 6px;
+  right: 7px;
 
-/* =========================================================
-   BOTÓN RECIBIR
-========================================================= */
-
-.mamp-receive-footer
-.mesas-primary-btn {
-  min-width: 110px;
-
-  display: inline-flex;
-
+  display: flex;
   align-items: center;
-
   justify-content: center;
 
+  min-width: 20px;
+  min-height: 20px;
+
+  padding: 2px 5px;
+  border-radius: 6px;
+
+  background: #e5effc;
+  color: var(--ai-primary);
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 08. ASUNTOS RECIBIDOS */
+
+#aiPage .mamp-section-header {
+  padding: 14px 17px;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPage .mamp-section-header h2 {
+  margin: 0 0 4px;
+  color: var(--ai-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+#aiPage .mamp-section-header p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 12px;
+}
+
+/* 09. PESTAÑAS DE ASUNTOS */
+
+#aiPage .ai-asunto-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--ai-border);
+  background: #f8fafc;
+}
+
+#aiPage .ai-asunto-tab {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 7px;
 
-  flex-shrink: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+
+  border: 0;
+  border-right: 1px solid var(--ai-border);
+
+  background: transparent;
+  color: var(--ai-text-secondary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
 }
 
-
-/* =========================================================
-   MODAL HEADER
-========================================================= */
-
-.mamp-receive-modal
-.mesas-modal-header {
-  padding: 22px 24px;
-
-  border-bottom: 1px solid #e5ebf2;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ffffff 0%,
-      #f5f9ff 100%
-    );
+#aiPage .ai-asunto-tab:last-child {
+  border-right: 0;
 }
 
-
-.mamp-receive-modal
-.mesas-modal-header h2 {
-  margin: 4px 0 6px;
-
-  font-size: 22px;
-
-  color: #102a43;
+#aiPage .ai-asunto-tab:hover,
+#aiPage .ai-asunto-tab.active {
+  color: var(--ai-primary);
+  background: var(--ai-primary-soft);
 }
 
+#aiPage .ai-asunto-tab.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--ai-primary);
+}
 
-.mamp-receive-modal
-.mesas-modal-header p {
+#aiPage .ai-asunto-tab > strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  min-height: 20px;
+
+  padding: 2px 6px;
+  border-radius: 6px;
+
+  background: #e5edf6;
+  color: var(--ai-primary);
+
+  font-size: 10px;
+}
+
+/* 10. PESTAÑAS DE ESTADO */
+
+#aiPage .mesas-status-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
   margin: 0;
+  padding: 8px 13px;
 
-  max-width: 620px;
+  border: 0;
+  border-bottom: 1px solid var(--ai-border);
+  border-radius: 0;
 
-  font-size: 13px;
-
-  line-height: 1.5;
-
-  color: #6e8195;
+  background: #ffffff;
 }
 
+#aiPage .mesas-status-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 
-/* =========================================================
-   FOOTER DEL MODAL
-========================================================= */
+  min-width: 0;
+  padding: 7px 10px;
 
-.mamp-receive-modal
-.mesas-modal-footer {
-  padding: 16px 20px;
+  border: 1px solid transparent;
+  border-radius: 6px;
 
-  border-top: 1px solid #e5ebf2;
+  background: transparent;
+  color: var(--ai-text-secondary);
 
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#aiPage .mesas-status-tab.active {
+  border-color: #c9dff9;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+}
+
+#aiPage .mesas-status-tab strong {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 11. BUSCADOR Y FILTROS */
+
+#aiPage .mesas-secretaria-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0;
+  padding: 11px 14px;
+
+  border-bottom: 1px solid var(--ai-border);
   background: #fbfcfe;
 }
 
-
-/* =========================================================
-   SCROLL
-========================================================= */
-
-.mamp-receive-modal
-.mesas-modal-body::-webkit-scrollbar {
-  width: 7px;
-}
-
-
-.mamp-receive-modal
-.mesas-modal-body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-
-.mamp-receive-modal
-.mesas-modal-body::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-
-  background: #cbd7e4;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 650px) {
-
-  .mamp-receive-main {
-    grid-template-columns: 1fr;
-  }
-
-
-  .mamp-receive-footer {
-    align-items: stretch;
-
-    flex-direction: column;
-  }
-
-
-  .mamp-receive-footer
-  .mesas-primary-btn {
-    width: 100%;
-  }
-
-}
-.mamp-receive-modal {
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.mamp-receive-modal .mesas-modal-body {
+#aiPage .mesas-search {
+  position: relative;
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  min-width: 0;
 }
 
-.mamp-receive-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+#aiPage .mesas-search > i {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  color: #8a9bad;
+  pointer-events: none;
+}
 
-  flex-shrink: 0;
+#aiPage #aiSearch,
+#aiPage #aiSituacionFilter {
+  min-height: 36px;
+  border: 1px solid #d4dfea;
+  border-radius: 7px;
 
   background: #ffffff;
+  color: var(--ai-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
 }
 
-.mamp-receive-actions .mesas-modal-confirm {
+#aiPage #aiSearch {
+  width: 100%;
+  padding: 8px 10px 8px 32px;
+}
+
+#aiPage #aiSearch::placeholder {
+  color: #8796a6;
+}
+
+#aiPage #aiSituacionFilter {
+  width: 190px;
+  max-width: 100%;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+#aiPage #aiSearch:focus,
+#aiPage #aiSituacionFilter:focus {
+  border-color: var(--ai-primary);
+  box-shadow: 0 0 0 2px rgba(23, 104, 207, 0.08);
+}
+
+#aiPage #aiFiltroPlazo:empty {
+  display: none;
+}
+
+#aiPage #aiFiltroPlazo {
+  padding: 9px 14px;
+}
+
+#aiPage .ai-filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-}
-/* =========================================================
-   FIX MODAL RECEPCIÓN AMPAROS INDIRECTOS
-========================================================= */
+  gap: 8px;
+  padding: 5px 8px;
 
-.mamp-receive-modal {
-  width: min(950px, 94vw) !important;
-  max-height: 88vh !important;
+  border: 1px solid #d4e4fa;
+  border-radius: 6px;
 
-  display: flex;
-  flex-direction: column;
-
-  overflow: hidden !important;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+  font-size: 11px;
 }
 
-
-/* CUERPO SCROLLEABLE */
-
-.mamp-receive-modal .mesas-modal-body {
-  flex: 1;
-
-  min-height: 0;
-  max-height: none !important;
-
-  padding: 20px 22px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-
-  overflow-y: auto !important;
-  overflow-x: hidden;
+#aiPage .ai-filter-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--ai-primary);
+  cursor: pointer;
 }
 
+/* 12. TABLAS */
 
-/* =========================================================
-   TARJETA
-========================================================= */
-
-.mamp-receive-item {
+#aiPage .mesas-table-wrapper {
   width: 100%;
-
-  height: auto !important;
-  min-height: 0 !important;
-
-  flex-shrink: 0;
-
-  border: 1px solid #d9e4f0;
-  border-radius: 12px;
-
-  background: #ffffff;
-
-  overflow: hidden !important;
-
-  box-shadow:
-    0 3px 10px
-    rgba(15, 45, 75, 0.05);
-}
-
-
-/* =========================================================
-   DATOS DEL AMPARO
-========================================================= */
-
-.mamp-receive-main {
-  display: grid;
-
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr));
-
-  gap: 18px;
-
-  padding: 18px 20px;
-}
-
-
-.mamp-receive-main > div {
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
 
+#aiPage .ai-table {
+  width: 100%;
+  min-width: 740px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+#aiPage .ai-table thead th {
+  padding: 10px 11px;
+
+  border-bottom: 1px solid var(--ai-border);
+  background: #f5f7fa;
+  color: #52667a;
+
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+#aiPage .ai-table tbody td {
+  padding: 11px;
+
+  border-bottom: 1px solid #e9eef4;
+
+  color: var(--ai-text);
+  font-size: 11px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+#aiPage .ai-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#aiPage .ai-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+#aiPage .ai-table td:first-child,
+#aiPage .ai-table td:last-child {
+  white-space: nowrap;
+}
+
+#aiPage .mesas-expediente-number {
+  color: var(--ai-primary);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+:is(#aiPage, #aiRecepcionModal) .ai-cell-stack {
   display: flex;
   flex-direction: column;
-
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 
-
-.mamp-receive-label {
+#aiPage .ai-cell-stack strong {
   font-size: 11px;
   font-weight: 700;
-
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-
-  color: #8293a8;
 }
 
-
-.mamp-receive-main strong {
-  font-size: 14px;
-  font-weight: 700;
-
-  color: #0f365d;
-
-  line-height: 1.35;
-
-  white-space: normal;
+#aiPage .ai-cell-stack span {
   overflow-wrap: anywhere;
 }
 
-
-/* =========================================================
-   PARTE INFERIOR: PLAZO + BOTÓN
-========================================================= */
-
-.mamp-receive-footer {
-  width: 100%;
-
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 18px;
-
-  padding: 13px 20px;
-
-  border-top: 1px solid #e5ebf2;
-
-  background: #f7faff;
-
-  overflow: visible !important;
+:is(#aiPage, #aiRecepcionModal) .ai-cell-stack small,
+#aiPage .ai-muted {
+  color: var(--ai-text-secondary);
+  font-size: 10px;
 }
 
+/* 13. ESTADOS */
 
-/* PLAZO */
-
-.mamp-receive-deadline {
-  display: flex;
-  align-items: center;
-
-  gap: 10px;
-
-  flex-wrap: wrap;
-}
-
-
-.mamp-receive-deadline span {
-  font-size: 12px;
-  font-weight: 600;
-
-  color: #66788c;
-}
-
-
-.mamp-receive-deadline strong {
-  padding: 5px 11px;
-
-  border-radius: 20px;
-
-  background: #e7f1ff;
-
-  color: #1769d2;
-
-  font-size: 13px;
-  font-weight: 800;
-}
-
-
-.mamp-receive-deadline small {
-  width: 100%;
-
-  font-size: 11px;
-
-  color: #8796a8;
-}
-
-
-/* BOTÓN INDIVIDUAL */
-
-.mamp-receive-footer .mesas-primary-btn {
-  min-width: 110px;
-
-  flex-shrink: 0;
-
+#aiPage .ai-status {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
 
-  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: #eef2f7;
+  color: #53677d;
+
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.4;
 }
 
-
-/* =========================================================
-   FOOTER GENERAL DEL MODAL
-========================================================= */
-
-.mamp-receive-actions {
-  flex-shrink: 0;
-
-  display: flex !important;
-  align-items: center;
-  justify-content: flex-end;
-
-  gap: 10px;
-
-  padding: 15px 22px !important;
-
-  border-top: 1px solid #dfe7f0;
-
-  background: #ffffff;
+#aiPage .ai-status.success {
+  background: var(--ai-success-bg);
+  color: var(--ai-success);
+  border-color: #d0eadb;
 }
 
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 850px) {
-
-  .mamp-receive-main {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
-
+#aiPage .ai-status.warning {
+  background: var(--ai-warning-bg);
+  color: var(--ai-warning);
+  border-color: #f4e3b6;
 }
 
-
-@media (max-width: 550px) {
-
-  .mamp-receive-main {
-    grid-template-columns: 1fr;
-  }
-
-
-  .mamp-receive-footer {
-    align-items: stretch;
-
-    flex-direction: column;
-  }
-
-
-  .mamp-receive-footer .mesas-primary-btn {
-    width: 100%;
-  }
-
-}
-/* =========================================================
-   CENTRAR MODAL DE RECEPCIÓN
-========================================================= */
-
-.mamp-receive-modal {
-  width: min(900px, calc(100vw - 40px)) !important;
-  max-width: 900px !important;
-
-  margin-left: auto !important;
-  margin-right: auto !important;
+#aiPage .ai-status.danger {
+  background: var(--ai-danger-bg);
+  color: var(--ai-danger);
+  border-color: #f3d0cd;
 }
 
-
-/* Si el contenedor global del modal usa flex */
-.modal,
-.modal-overlay,
-.modal-backdrop,
-#modal-container {
-  align-items: center;
-  justify-content: center;
+#aiPage .ai-status.normal {
+  background: #edf3fa;
+  color: #4e6b89;
+  border-color: #dce6f1;
 }
 
+/* 14. PLAZOS DENTRO DE TABLAS */
 
-/* Evitar que el contenido se recorra hacia la derecha */
-.mamp-receive-modal .mesas-modal-body,
-.mamp-receive-modal .mesas-modal-header,
-.mamp-receive-modal .mesas-modal-footer {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-
-/* Tarjetas dentro del ancho del modal */
-.mamp-receive-item {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-
-/* Botones sin salirse */
-.mamp-receive-footer {
-  box-sizing: border-box;
-  padding-right: 20px;
-}
-
-
-.mamp-receive-footer .mesas-primary-btn {
-  margin-left: auto;
-}
-/* =========================================================
-   MODAL RECEPCIÓN - AMPAROS INDIRECTOS
-========================================================= */
-
-/* Quitar el zoom global SOLO en este modal */
-#modal.show:has(.mamp-receive-modal) {
-  zoom: 1 !important;
-}
-
-
-/* Corregir el contenedor padre real del modal */
-#modal.show:has(.mamp-receive-modal) .modal-card {
-  width: min(900px, calc(100vw - 48px)) !important;
-  max-width: 900px !important;
-
-  max-height: 90vh !important;
-
-  margin: 0 auto !important;
-
-  overflow: hidden !important;
-
-  box-sizing: border-box;
-}
-
-
-/* Contenedor interno */
-.mamp-receive-modal {
-  width: 100% !important;
-  max-width: none !important;
-
-  max-height: 90vh !important;
-
-  margin: 0 !important;
-
+#aiPage .ai-plazos-list {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  min-width: 125px;
+}
 
-  overflow: hidden;
+#aiPage .ai-plazo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 8px;
 
-  box-sizing: border-box;
+  border: 1px solid #e1e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+}
 
+#aiPage .ai-plazo-item strong {
+  font-size: 11px;
+  font-weight: 650;
+}
+
+#aiPage .ai-plazo-item small {
+  color: var(--ai-text-secondary);
+  font-size: 10px;
+}
+
+/* 15. ESTADOS VACÍOS */
+
+:is(#aiPage, #aiRecepcionModal) .mesas-empty-state,
+#aiPage .ai-detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 130px;
+  padding: 20px 15px;
+  text-align: center;
+}
+
+#aiPage .mesas-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 8px;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+
+  font-size: 18px;
+}
+
+#aiPage .mesas-empty-state strong,
+#aiPage .ai-detail-empty strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#aiPage .mesas-empty-state span,
+#aiPage .ai-detail-empty p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
+
+/* 16. CUADERNILLO */
+
+#aiPage .mamp-cuadernillo-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  padding: 14px 16px;
+
+  border-left: 3px solid var(--ai-primary);
   background: #ffffff;
 }
 
+#aiPage .mamp-cuadernillo-shortcut h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
 
-/* =========================================================
-   HEADER
-========================================================= */
+#aiPage .mamp-cuadernillo-shortcut p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
 
-.mamp-receive-modal .mesas-modal-header {
+/* 17. ALERTAS */
+
+#aiPage .mesas-alert-card {
+  position: sticky;
+  top: 14px;
+  width: 100%;
+
+  border: 1px solid var(--ai-border);
+  border-radius: var(--ai-radius);
+
+  background: #ffffff;
+  box-shadow: var(--ai-shadow);
+  overflow: hidden;
+}
+
+#aiPage .mesas-alert-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 14px;
+
+  border-bottom: 1px solid var(--ai-border);
+  background: #ffffff;
+}
+
+#aiPage .mesas-alert-card-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#aiPage .mesas-alert-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 25px;
+  height: 25px;
+
+  padding: 0 6px;
+  border-radius: 50%;
+
+  background: var(--ai-danger-bg);
+  color: var(--ai-danger);
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#aiPage .mesas-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  min-height: 60px;
+  max-height: 500px;
+
+  padding: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#aiPage .ai-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+
+  border: 1px solid var(--ai-border);
+  border-left: 3px solid #5d92cd;
+  border-radius: 7px;
+
+  background: #f8fbff;
+  color: var(--ai-text);
+
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#aiPage .ai-alert-item.danger {
+  border-left-color: #d64a43;
+  background: #fff6f5;
+}
+
+#aiPage .ai-alert-item.warn {
+  border-left-color: #db9c27;
+  background: #fffaf0;
+}
+
+#aiPage .ai-alert-item:hover:not(:disabled) {
+  filter: brightness(0.98);
+}
+
+#aiPage .mesas-alert-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 
-  padding: 20px 24px;
+  width: 27px;
+  height: 27px;
 
-  border-bottom: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #e5eefb;
+  color: var(--ai-primary);
+
+  font-size: 12px;
+}
+
+#aiPage .ai-alert-item.danger .mesas-alert-icon {
+  background: #fce1df;
+  color: var(--ai-danger);
+}
+
+#aiPage .ai-alert-item.warn .mesas-alert-icon {
+  background: #f9edcf;
+  color: var(--ai-warning);
+}
+
+#aiPage .mesas-alert-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+#aiPage .mesas-alert-body strong {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#aiPage .mesas-alert-body span {
+  color: var(--ai-text-secondary);
+  font-size: 10px;
+}
+
+#aiPage .mesas-alert-body small {
+  color: var(--ai-primary);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#aiPage .ai-alert-item.danger small {
+  color: var(--ai-danger);
+}
+
+#aiPage .ai-alert-item.warn small {
+  color: var(--ai-warning);
+}
+
+#aiPage .ai-alert-item > .fa-chevron-right {
+  margin-top: 5px;
+  color: #8294a7;
+  font-size: 10px;
+}
+
+#aiPage .mesas-no-alerts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 95px;
+
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+#aiPage .mesas-no-alerts i {
+  font-size: 20px;
+  color: #a1b2c3;
+}
+/* =========================================================
+   18. DETALLE DEL AMPARO
+========================================================= */
+
+#aiPage .ai-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#aiPage .ai-detail-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#aiPage .ai-detail-navigation > span {
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
+
+/* 19. ENCABEZADO DEL AMPARO */
+
+#aiPage .ai-detail-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+
+  padding: 16px 20px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: var(--ai-radius);
 
   background: #ffffff;
+  box-shadow: var(--ai-shadow);
 }
 
-
-.mamp-receive-modal .mesas-modal-header h2 {
-  margin: 3px 0 5px;
+#aiPage .ai-detail-header h2 {
+  margin: 3px 0 4px;
+  color: var(--ai-text);
 
   font-size: 22px;
-
-  color: #102b45;
+  font-weight: 750;
+  line-height: 1.25;
 }
 
-
-.mamp-receive-modal .mesas-modal-header p {
+#aiPage .ai-detail-header p {
   margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 12px;
+}
 
-  color: #66788a;
+#aiPage .ai-detail-header > .ai-status {
+  padding: 5px 9px;
+  font-size: 10px;
+}
 
-  font-size: 13px;
+/* RESUMEN DEL AMPARO */
 
+#aiPage .ai-detail-summary {
+  grid-column: 1 / -1;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+
+  padding-top: 12px;
+  border-top: 1px solid var(--ai-border);
+}
+
+/* 20. PESTAÑAS DEL DETALLE */
+
+#aiPage .ai-detail-tabs {
+  display: flex;
+  align-items: stretch;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #ffffff;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+#aiPage .ai-detail-tab {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  gap: 7px;
+
+  min-height: 44px;
+  padding: 10px 13px;
+
+  border: 0;
+  border-right: 1px solid #eef1f5;
+
+  background: transparent;
+  color: var(--ai-text-secondary);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#aiPage .ai-detail-tab:last-child {
+  border-right: 0;
+}
+
+#aiPage .ai-detail-tab:hover {
+  background: #f5f9ff;
+  color: var(--ai-primary);
+}
+
+#aiPage .ai-detail-tab.active {
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+}
+
+#aiPage .ai-detail-tab.active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--ai-primary);
+}
+
+/* 21. CONTENIDO DE PESTAÑAS */
+
+#aiPage .ai-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#aiPage .ai-detail-section {
+  min-width: 0;
+
+  border: 1px solid var(--ai-border);
+  border-radius: var(--ai-radius);
+
+  background: #ffffff;
+  box-shadow: var(--ai-shadow);
+  overflow: hidden;
+}
+
+#aiPage .ai-detail-section-header {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-detail-section-header h2 {
+  margin: 0 0 4px;
+  color: var(--ai-text);
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#aiPage .ai-detail-section-header p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 11px;
   line-height: 1.5;
 }
 
-
-/* =========================================================
-   CUERPO
-========================================================= */
-
-.mamp-receive-modal .mesas-modal-body {
-  flex: 1 1 auto;
-
-  min-height: 0;
-
-  padding: 18px 22px;
-
+#aiPage .ai-detail-section-body {
   display: flex;
   flex-direction: column;
-
-  gap: 14px;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  box-sizing: border-box;
+  gap: 12px;
+  padding: 15px;
 }
 
+/* 22. INFORMACIÓN GENERAL */
 
-/* =========================================================
-   TARJETA
-========================================================= */
-
-.mamp-receive-item {
-  width: 100%;
-
-  flex-shrink: 0;
-
-  overflow: hidden;
-
-  border: 1px solid #d8e4f0;
-  border-radius: 12px;
-
-  background: #ffffff;
-
-  box-sizing: border-box;
-
-  box-shadow:
-    0 3px 10px
-    rgba(15, 45, 75, 0.05);
-}
-
-
-/* =========================================================
-   DATOS
-========================================================= */
-
-.mamp-receive-main {
+:is(#aiPage, #aiInformeModal) .ai-detail-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr));
-
-  gap: 20px;
-
-  padding: 18px 20px;
-
-  box-sizing: border-box;
-}
-
-
-.mamp-receive-main > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 18px;
   min-width: 0;
 }
 
-
-.mamp-receive-label {
-  display: block;
-
-  margin-bottom: 4px;
-
-  color: #8293a8;
-
-  font-size: 11px;
-  font-weight: 700;
-
-  text-transform: uppercase;
-
-  letter-spacing: 0.04em;
+:is(#aiPage, #aiInformeModal) .ai-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
+:is(#aiPage, #aiInformeModal) .ai-detail-field-full {
+  grid-column: 1 / -1;
+}
 
-.mamp-receive-main strong {
+:is(#aiPage, #aiInformeModal) .ai-detail-field > span {
+  color: var(--ai-text-secondary);
+
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-detail-field > strong {
+  color: var(--ai-text);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 23. REGISTROS E HISTORIALES */
+
+#aiPage .ai-detail-record {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  min-width: 0;
+  padding: 13px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #f8fafc;
+}
+
+#aiPage .ai-detail-record h3 {
+  margin: 0;
+  color: var(--ai-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#aiPage .ai-detail-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#aiPage .ai-detail-selected {
+  border-color: var(--ai-primary);
+  background: var(--ai-primary-soft);
+}
+
+#aiPage .ai-detail-empty {
+  min-height: 105px;
+  padding: 15px;
+}
+
+#aiPage .ai-detail-empty > i {
+  font-size: 23px;
+  color: #9bafc4;
+}
+
+/* 24. FORMULARIOS GENERALES */
+
+:is(#aiPage, #aiInformeModal) .ai-local-form,
+#aiInformeModal .ai-informe-consulta {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-grid,
+#aiRecepcionForm .ai-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 16px;
+  width: 100%;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-full,
+#aiRecepcionForm .ai-field-full,
+#aiRecepcionModal .ai-field-full {
+  grid-column: 1 / -1;
+}
+
+/* 25. ETIQUETAS DE CAMPOS */
+
+:is(#aiPage, #aiInformeModal) .ai-local-field,
+#aiRecepcionForm .ai-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-field > span,
+#aiRecepcionForm .ai-field > span {
+  display: block;
+  color: var(--ai-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#aiRecepcionForm .ai-field > small {
+  color: var(--ai-text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* 26. INPUTS, SELECTS Y TEXTAREAS */
+
+#aiPage .ai-local-field :is(input, select, textarea),
+#aiRecepcionForm :is(input, select, textarea),
+#aiInformeModal :is(input, select, textarea) {
   display: block;
 
-  color: #12395f;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+
+  margin: 0;
+  padding: 8px 10px;
+
+  border: 1px solid #cfdae6;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: var(--ai-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+
+  outline: none;
+  box-sizing: border-box;
+}
+
+#aiPage .ai-local-field :is(input, select, textarea):focus,
+#aiRecepcionForm :is(input, select, textarea):focus,
+#aiInformeModal :is(input, select, textarea):focus {
+  border-color: var(--ai-primary);
+  box-shadow: 0 0 0 2px rgba(23, 104, 207, 0.08);
+}
+
+#aiPage .ai-local-field input[readonly],
+#aiRecepcionForm input[readonly],
+#aiInformeModal input[readonly] {
+  background: #eef2f7;
+  color: #52667a;
+  cursor: default;
+}
+
+#aiPage .ai-local-field textarea,
+#aiRecepcionForm textarea,
+#aiInformeModal textarea {
+  min-height: 65px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+:is(
+  #aiPage,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(input, textarea)::placeholder {
+  color: #8a99ab;
+}
+
+:is(
+  #aiPage,
+  #aiRecepcionForm,
+  #aiInformeModal
+) :is(select, input[type="date"], input[type="datetime-local"]) {
+  cursor: pointer;
+}
+
+/* 27. LOCALIZACIÓN DEL EXPEDIENTE */
+
+#aiPage #aiLocalizacionForm {
+  padding: 13px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #ffffff;
+}
+
+#aiPage #aiLocalContexto {
+  background: #f8fafc;
+}
+
+#aiPage #aiLocalActo,
+#aiPage #aiLocalObservaciones {
+  min-height: 65px;
+  height: 65px;
+}
+
+#aiPage .ai-local-fieldset,
+#aiRecepcionForm .ai-form-section {
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #f8fafc;
+}
+
+#aiPage .ai-local-fieldset legend,
+#aiRecepcionForm .ai-form-section legend {
+  padding: 0 7px;
+  color: var(--ai-primary);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 28. AVISOS INFORMATIVOS */
+
+:is(#aiPage, #aiInformeModal) .ai-local-notice,
+:is(#aiRecepcionModal, #aiRecepcionForm) .ai-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 10px 13px;
+
+  border: 1px solid #d4e3f7;
+  border-left: 3px solid #4688d7;
+  border-radius: 7px;
+
+  background: #edf5ff;
+  color: #365e8c;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-notice.warning {
+  background: #fff8e8;
+  border-color: #efdfb7;
+  border-left-color: #d69b29;
+  color: #916313;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-notice.success {
+  background: #eff9f3;
+  border-color: #cfe8da;
+  border-left-color: #24945c;
+  color: #16794d;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-notice > strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:is(#aiPage, #aiInformeModal) .ai-local-notice > small {
+  font-size: 10px;
+}
+
+/* 29. ACCIONES DE FORMULARIOS */
+
+#aiPage .ai-local-actions,
+#aiInformeModal .ai-local-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+
+  padding-top: 10px;
+  border-top: 1px solid var(--ai-border);
+}
+
+#aiPage #aiLocalizacionForm .ai-local-actions button {
+  min-width: 155px;
+}
+
+/* 30. MENSAJES DE ERROR */
+
+#aiPage #aiLocalError,
+#aiPage .ai-informe-error,
+#aiInformeModal .ai-informe-error,
+#aiRecepcionForm #aiRecepcionError {
+  margin: 0;
+  padding: 10px 12px;
+
+  border: 1px solid #f0ccc9;
+  border-left: 3px solid var(--ai-danger);
+  border-radius: 7px;
+
+  background: var(--ai-danger-bg);
+  color: var(--ai-danger);
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 31. INFORMES EN DOS COLUMNAS */
+
+#aiPage .ai-informes-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+#aiPage .ai-informes-layout > .ai-detail-section {
+  min-width: 0;
+}
+
+#aiPage .ai-informes-layout .ai-detail-section-header {
+  padding: 13px 15px;
+}
+
+#aiPage .ai-informes-layout .ai-detail-section-body {
+  padding: 13px;
+  gap: 11px;
+}
+
+#aiPage .ai-informes-layout .ai-detail-record {
+  padding: 12px;
+  gap: 10px;
+}
+
+#aiPage .ai-informes-layout .ai-detail-grid {
+  gap: 11px;
+}
+
+#aiPage .ai-informe-open-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+
+  font-size: 12px;
+  white-space: normal;
+}
+
+#aiPage .ai-informe-record-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 9px;
+  border-top: 1px solid var(--ai-border);
+}
+
+/* 32. CONFIRMACIÓN DE VENCIMIENTOS */
+
+#aiPage form[data-ai-form="plazo"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  margin: 0;
+  padding-top: 12px;
+
+  border-top: 1px solid var(--ai-border);
+}
+
+#aiPage form[data-ai-form="plazo"] .ai-local-notice {
+  padding: 9px 11px;
+  font-size: 11px;
+}
+
+#aiPage form[data-ai-form="plazo"] .ai-local-field {
+  width: 100%;
+  max-width: none;
+}
+
+#aiPage form[data-ai-form="plazo"] input[type="datetime-local"] {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+#aiPage form[data-ai-form="plazo"] .ai-local-actions {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+#aiPage form[data-ai-form="plazo"] .ai-local-actions button {
+  width: 100%;
+  min-height: 34px;
+
+  border-color: #c5d9f3;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+}
+
+#aiPage form[data-ai-form="plazo"] .ai-local-actions button:hover {
+  background: #dceaff;
+  border-color: var(--ai-primary);
+}
+
+/* 33. BITÁCORA */
+
+#aiPage .ai-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+#aiPage .ai-timeline-item {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  gap: 11px;
+
+  min-height: 65px;
+  padding-bottom: 16px;
+}
+
+#aiPage .ai-timeline-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+
+  top: 29px;
+  bottom: 0;
+  left: 14px;
+
+  width: 2px;
+  background: #dce6f1;
+}
+
+#aiPage .ai-timeline-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 50%;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+
+  font-size: 11px;
+}
+
+#aiPage .ai-timeline-item h3 {
+  margin: 1px 0 4px;
+  color: var(--ai-text);
+  font-size: 12px;
+}
+
+#aiPage .ai-timeline-item p {
+  margin: 0 0 4px;
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#aiPage .ai-timeline-item small {
+  color: #8293a5;
+  font-size: 10px;
+}
+/* =========================================================
+   34. MODAL GLOBAL
+   Exclusivo de Amparos Indirectos
+========================================================= */
+
+#modal.show:has(#aiRecepcionModal, #aiRecepcionForm, #aiInformeModal) {
+  zoom: 1 !important;
+  align-items: center;
+  justify-content: center;
+}
+
+#modal.show:has(#aiRecepcionModal, #aiRecepcionForm, #aiInformeModal)
+.modal-card {
+  width: min(850px, calc(100vw - 32px)) !important;
+  max-width: 850px !important;
+  max-height: 90vh !important;
+
+  margin: 0 auto !important;
+  padding: 0;
+
+  border-radius: 11px;
+  overflow: hidden !important;
+}
+
+#modal.show:has(#aiRecepcionModal, #aiRecepcionForm, #aiInformeModal)
+#modalContent {
+  width: 100%;
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* 35. CONTENEDORES DE MODALES */
+
+#aiRecepcionModal,
+#aiInformeModal,
+.mamp-receive-modal:has(#aiRecepcionForm) {
+  display: flex;
+  flex-direction: column;
+
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 88vh !important;
+
+  margin: 0;
+  padding: 0;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: var(--ai-text);
+
+  overflow: hidden;
+}
+
+/* 36. ENCABEZADOS */
+
+#aiRecepcionModal .mesas-modal-header,
+.mamp-receive-modal:has(#aiRecepcionForm) .mesas-modal-header,
+#aiInformeModal .ai-informe-modal-header {
+  flex-shrink: 0;
+  width: 100%;
+
+  padding: 15px 18px;
+
+  border-bottom: 1px solid var(--ai-border);
+  background: #ffffff;
+}
+
+#aiRecepcionModal .mesas-modal-header h2,
+.mamp-receive-modal:has(#aiRecepcionForm) .mesas-modal-header h2,
+#aiInformeModal .ai-informe-modal-heading h2 {
+  margin: 0 0 4px;
+
+  color: var(--ai-text);
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+#aiRecepcionModal .mesas-modal-header p,
+.mamp-receive-modal:has(#aiRecepcionForm) .mesas-modal-header p,
+#aiInformeModal .ai-informe-modal-heading p {
+  margin: 0;
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 37. ENCABEZADO DEL MODAL DE INFORMES */
+
+#aiInformeModal .ai-informe-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+#aiInformeModal .ai-informe-modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 39px;
+  height: 39px;
+
+  border-radius: 8px;
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+
+  font-size: 17px;
+}
+
+#aiInformeModal .ai-informe-modal-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+#aiInformeModal .ai-informe-modal-heading > span {
+  display: block;
+  margin-bottom: 3px;
+
+  color: var(--ai-primary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#aiInformeModal .ai-informe-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 29px;
+  height: 29px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+
+  background: #f5f7fa;
+  color: var(--ai-text-secondary);
 
   font-size: 14px;
-  font-weight: 700;
+  cursor: pointer;
+}
 
-  line-height: 1.35;
+#aiInformeModal .ai-informe-modal-close:hover {
+  background: #e9eef5;
+  color: var(--ai-text);
+}
+
+/* 38. CUERPOS CON SCROLL */
+
+#aiRecepcionModal .mesas-modal-body,
+#aiRecepcionForm .mesas-modal-body,
+#aiInformeModal .ai-informe-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+
+  min-height: 0;
+  gap: 12px;
+
+  padding: 15px 18px;
+
+  background: #f5f7fa;
+
+  overflow-y: auto !important;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c8d5e3 transparent;
+
+  overscroll-behavior: contain;
+}
+
+/* 39. BANDEJA DE RECEPCIÓN */
+
+#aiRecepcionModal .mamp-receive-item {
+  flex-shrink: 0;
+  width: 100%;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #ffffff;
+  box-shadow: var(--ai-shadow);
+  overflow: hidden;
+}
+
+#aiRecepcionModal .mamp-receive-main {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+
+  padding: 13px;
+}
+
+#aiRecepcionModal .mamp-receive-main > div {
+  min-width: 0;
+}
+
+#aiRecepcionModal .mamp-receive-label {
+  display: block;
+  margin-bottom: 4px;
+
+  color: var(--ai-text-secondary);
+
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+#aiRecepcionModal .mamp-receive-main strong {
+  display: block;
+
+  color: var(--ai-text);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
 
   overflow-wrap: anywhere;
 }
 
-
-/* =========================================================
-   PLAZO + BOTÓN
-========================================================= */
-
-.mamp-receive-footer {
+#aiRecepcionModal .mamp-receive-footer {
   display: flex;
-
   align-items: center;
   justify-content: space-between;
-
-  gap: 20px;
-
-  padding: 13px 20px;
-
-  border-top: 1px solid #e4ebf2;
-
-  background: #f7faff;
-
-  box-sizing: border-box;
-}
-
-
-.mamp-receive-deadline {
-  display: flex;
-
-  align-items: center;
-
   gap: 10px;
 
-  flex-wrap: wrap;
+  padding: 9px 13px;
+
+  border-top: 1px solid var(--ai-border);
+  background: #f8fafc;
 }
 
-
-.mamp-receive-deadline span {
-  color: #687c90;
-
-  font-size: 12px;
-
+#aiRecepcionModal .mamp-receive-footer span {
+  color: var(--ai-text);
+  font-size: 11px;
   font-weight: 600;
 }
 
+/* 40. FORMULARIO DE RECEPCIÓN */
 
-.mamp-receive-deadline strong {
-  padding: 5px 12px;
-
-  border-radius: 999px;
-
-  background: #e7f1ff;
-
-  color: #1769d2;
-
-  font-size: 13px;
-
-  font-weight: 800;
-}
-
-
-.mamp-receive-deadline small {
-  flex-basis: 100%;
-
-  color: #8796a8;
-
-  font-size: 11px;
-}
-
-
-.mamp-receive-footer .mesas-primary-btn {
-  min-width: 110px;
-
-  flex-shrink: 0;
-
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 7px;
-}
-
-
-/* =========================================================
-   FOOTER GENERAL
-========================================================= */
-
-.mamp-receive-actions {
-  flex-shrink: 0;
-
+#aiRecepcionForm {
   display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
 
-  align-items: center;
-  justify-content: flex-end;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+}
 
-  gap: 10px;
+#aiRecepcionForm .ai-form-section {
+  background: #ffffff;
+}
 
-  padding: 14px 22px !important;
+#aiRecepcionForm .ai-form-section > .ai-notice {
+  margin-top: 12px;
+}
 
-  border-top: 1px solid #e2e8f0;
+/* 41. FORMULARIO DE INFORMES */
+
+#aiInformeModal .ai-local-form {
+  gap: 12px;
+}
+
+#aiInformeModal .ai-local-grid {
+  padding: 13px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
 
   background: #ffffff;
-
-  box-sizing: border-box;
 }
 
+#aiInformeModal .ai-local-notice {
+  gap: 11px;
+  padding: 12px 14px;
+}
 
+#aiInformeModal .ai-local-notice > strong {
+  color: var(--ai-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#aiInformeModal .ai-informe-form
+.ai-local-notice .ai-detail-grid > :last-child {
+  grid-column: 1 / -1;
+}
+
+#aiInformeModal textarea[name="fundamentos"] {
+  min-height: 125px;
+}
+
+#aiInformeModal textarea[name="anexos"],
+#aiInformeModal textarea[name="observaciones"] {
+  min-height: 65px;
+}
+
+#aiInformeModal
+.ai-local-field:has(textarea[name="anexos"]),
+#aiInformeModal
+.ai-local-field:has(textarea[name="observaciones"]) {
+  grid-column: auto;
+}
+
+#aiInformeModal .ai-informe-consulta-field {
+  padding: 13px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #ffffff;
+}
+
+/* 42. FOOTER FIJO DE MODALES */
+
+#aiRecepcionModal .mesas-modal-footer,
+#aiRecepcionForm .mesas-modal-footer,
+#aiInformeModal .ai-informe-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 9px;
+
+  width: 100%;
+  padding: 11px 18px;
+
+  border-top: 1px solid var(--ai-border);
+  background: #ffffff;
+}
+
+#aiInformeModal .ai-informe-modal-footer .mesas-primary-btn {
+  min-width: 145px;
+}
 /* =========================================================
-   RESPONSIVE
+   43. RESPONSIVE - ESCRITORIO MEDIANO
 ========================================================= */
 
-@media (max-width: 800px) {
-
-  .mamp-receive-main {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+@media (max-width: 1250px) {
+  #aiPage .ai-inicio-layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 12px;
   }
 
+  #aiPage .ai-detail-tab {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
 }
 
+/* =========================================================
+   44. RESPONSIVE - TABLET Y VENTANAS PEQUEÑAS
+========================================================= */
 
-@media (max-width: 520px) {
-
-  #modal.show:has(.mamp-receive-modal) .modal-card {
-    width: calc(100vw - 24px) !important;
+@media (max-width: 1100px) {
+  #aiPage .ai-inicio-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-
-  .mamp-receive-main {
-    grid-template-columns: 1fr;
+  #aiPage .mesas-alert-card {
+    position: static;
   }
 
+  #aiPage .mesas-alert-list {
+    max-height: 300px;
+  }
 
-  .mamp-receive-footer {
+  #aiPage .ai-informes-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #aiPage .ai-detail-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #aiRecepcionModal .mamp-receive-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================================
+   45. RESPONSIVE - PANTALLAS PEQUEÑAS
+========================================================= */
+
+@media (max-width: 700px) {
+  #aiPage .mesas-page-header h1 {
+    font-size: 23px;
+  }
+
+  #aiPage .mamp-home-reception,
+  #aiPage .mamp-cuadernillo-shortcut {
     flex-direction: column;
-
     align-items: stretch;
   }
 
+  #aiPage .ai-deadline-grid {
+    gap: 7px;
+  }
 
-  .mamp-receive-footer .mesas-primary-btn {
+  #aiPage .ai-deadline-card {
+    min-height: 70px;
+    padding: 19px 5px 8px;
+  }
+
+  #aiPage .ai-deadline-card > strong {
+    font-size: 17px;
+  }
+
+  #aiPage .ai-deadline-card > span {
+    font-size: 10px;
+  }
+
+  #aiPage .ai-asunto-tab,
+  #aiPage .mesas-status-tabs {
+    flex-wrap: wrap;
+  }
+
+  #aiPage .mesas-status-tab {
+    flex: 1;
+  }
+
+  #aiPage .mesas-secretaria-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #aiPage #aiSituacionFilter {
     width: 100%;
   }
 
+  #aiPage .ai-detail-header {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 13px;
+  }
+
+  #aiPage .ai-detail-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #aiPage .ai-detail-header h2 {
+    font-size: 19px;
+  }
+
+  #aiPage .ai-detail-section-body {
+    padding: 12px;
+  }
+
+  #aiPage .ai-detail-section-header {
+    padding: 12px;
+  }
+
+  :is(#aiPage, #aiInformeModal) .ai-local-grid,
+  :is(#aiPage, #aiInformeModal) .ai-detail-grid,
+  #aiRecepcionForm .ai-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #aiPage .ai-local-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #aiPage .ai-local-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #aiPage #aiLocalizacionForm {
+    padding: 11px;
+  }
+
+  #aiPage .ai-local-fieldset {
+    padding: 11px;
+  }
+
+  /* Modales */
+
+  #modal.show:has(#aiRecepcionModal, #aiRecepcionForm, #aiInformeModal)
+  .modal-card {
+    width: calc(100vw - 20px) !important;
+  }
+
+  #aiRecepcionModal .mesas-modal-header,
+  .mamp-receive-modal:has(#aiRecepcionForm) .mesas-modal-header,
+  #aiInformeModal .ai-informe-modal-header {
+    padding: 12px;
+  }
+
+  #aiRecepcionModal .mesas-modal-body,
+  #aiRecepcionForm .mesas-modal-body,
+  #aiInformeModal .ai-informe-modal-body {
+    padding: 12px;
+  }
+
+  #aiInformeModal .ai-informe-modal-icon {
+    display: none;
+  }
+
+  #aiInformeModal .ai-informe-modal-heading h2 {
+    font-size: 16px;
+  }
+
+  #aiInformeModal .ai-local-grid {
+    padding: 11px;
+  }
+
+  #aiInformeModal textarea[name="fundamentos"] {
+    min-height: 110px;
+  }
+
+  #aiRecepcionModal .mamp-receive-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #aiRecepcionModal .mesas-modal-footer,
+  #aiRecepcionForm .mesas-modal-footer,
+  #aiInformeModal .ai-informe-modal-footer {
+    padding: 10px 12px;
+  }
+
+  #aiInformeModal .ai-informe-modal-footer button {
+    flex: 1;
+    min-width: 0;
+  }
 }
+
+/* =========================================================
+   46. RESPONSIVE - CELULARES
+========================================================= */
+
+@media (max-width: 420px) {
+  #aiPage .ai-deadline-cumplimientos,
+  #aiPage .ai-detail-summary,
+  #aiRecepcionModal .mamp-receive-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #aiRecepcionForm .mesas-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+/* =========================================================
+   FIN DEL CSS DE AMPAROS INDIRECTOS
+========================================================= */
