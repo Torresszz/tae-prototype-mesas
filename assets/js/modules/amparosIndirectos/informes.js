@@ -19,6 +19,13 @@ import {
 } from "./store.js";
 
 import {
+  renderGestionInforme,
+  configurarGestionInformes,
+} from "./gestionInformes.js";
+
+import { validarEnvioFirma, enviarInformeAFirma } from "./firma.js";
+
+import {
   TIPOS_INFORME,
   SENTIDOS_INFORME,
   existeEnCatalogo,
@@ -488,7 +495,17 @@ function renderFormularioInforme(detalle, tipo, informe = null) {
 // ============================================================
 
 function renderRegistroInforme(informe, detalle, tipo) {
-  const editable = informe.estado === "borrador" && puedeEditar(detalle);
+
+  const editable =
+    informe.estado === "borrador" &&
+    puedeEditar(detalle);
+
+  const validacionFirma = validarEnvioFirma(
+    detalle,
+    informe
+  );
+
+  const enFirma = informe.estado === "en-firma";
 
   return `
     <article class="ai-detail-record">
@@ -497,7 +514,10 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
         <h3>${e(tipo.etiqueta)}</h3>
 
-        ${estadoVisual(informe.estado, etiquetaEstadoInforme(informe.estado))}
+        ${estadoVisual(
+          informe.estado,
+          etiquetaEstadoInforme(informe.estado)
+        )}
 
       </div>
 
@@ -505,48 +525,146 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
         ${campo("Oficio", informe.oficio)}
 
-        ${campo("Sentido", etiquetaCatalogo(SENTIDOS_INFORME, informe.sentido))}
+        ${campo(
+          "Sentido",
+          etiquetaCatalogo(
+            SENTIDOS_INFORME,
+            informe.sentido
+          )
+        )}
 
-        ${campo("Elaborado por", informe.creadoPor)}
+        ${campo(
+          "Elaborado por",
+          informe.creadoPor
+        )}
 
-        ${campo("Fecha de elaboración", formatDateTime(informe.creadoEn))}
+        ${campo(
+          "Fecha de elaboración",
+          formatDateTime(informe.creadoEn)
+        )}
 
         ${campo(
           "Documento",
           informe.documentoId
             ? "Documento registrado"
-            : "Pendiente de adjuntar",
+            : "Pendiente de adjuntar"
         )}
 
-        ${campo("Presentación", formatDateTime(informe.fechaPresentacion))}
+        ${campo(
+          "Presentación",
+          formatDateTime(informe.fechaPresentacion)
+        )}
 
       </div>
 
       <div class="ai-informe-record-actions">
 
-  <button
-    type="button"
-    class="mesas-secondary-btn ai-informe-open-btn"
-    data-ai-abrir-informe="${e(tipo.clave)}"
-    data-informe-id="${e(informe.id)}"
-  >
+        <button
+          type="button"
+          class="mesas-secondary-btn ai-informe-open-btn"
+          data-ai-abrir-informe="${e(tipo.clave)}"
+          data-informe-id="${e(informe.id)}"
+        >
 
-    <i class="fa-solid ${
-      editable ? "fa-pen-to-square" : "fa-eye"
-    }"></i>
+          <i class="fa-solid ${
+            editable ? "fa-pen-to-square" : "fa-eye"
+          }"></i>
 
-    ${editable
-      ? "Editar informe"
-      : "Consultar informe"}
+          ${editable
+            ? "Editar informe"
+            : "Consultar informe"}
 
-  </button>
+        </button>
 
-</div>
+        ${editable ? `
+
+          <button
+            type="button"
+            class="mesas-secondary-btn ai-informe-open-btn"
+            data-ai-adjuntar-informe="${e(informe.id)}"
+          >
+
+            <i class="fa-solid fa-paperclip"></i>
+
+            ${informe.documentoId
+              ? "Sustituir documento"
+              : "Adjuntar documento"}
+
+          </button>
+
+          <button
+            type="button"
+            class="mesas-primary-btn ai-informe-send-btn"
+            data-ai-enviar-firma="${e(informe.id)}"
+            ${!validacionFirma.ok ? "disabled" : ""}
+          >
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+            Enviar a firma de Presidencia
+
+          </button>
+
+          ${!validacionFirma.ok ? `
+
+            <small class="ai-firma-ayuda">
+
+              ${e(validacionFirma.error)}
+
+            </small>
+
+          ` : ""}
+
+        ` : ""}
+
+        ${enFirma ? `
+
+          <div class="ai-firma-notice">
+
+            <i class="fa-solid fa-clock"></i>
+
+            <div>
+
+              <strong>
+
+                Pendiente de firma
+
+              </strong>
+
+              <span>
+
+                Enviado:
+                ${e(formatDateTime(
+                  informe.enviadoFirmaEn
+                ))}
+
+              </span>
+
+              <small>
+
+                El informe permanecerá bloqueado
+                mientras se encuentra en firma.
+
+              </small>
+
+            </div>
+
+          </div>
+
+        ` : ""}
+
+      </div>
+
+      <!-- FIRMA Y PRESENTACIÓN DEL INFORME -->
+
+      ${renderGestionInforme(
+        detalle,
+        informe
+      )}
 
     </article>
   `;
 }
-
 // ============================================================
 // PANEL POR TIPO DE INFORME
 // ============================================================
@@ -587,7 +705,7 @@ function renderTipoInforme(detalle, tipo, opciones) {
 
         ${
           puedeCrear
-           ? `
+            ? `
   <button
     type="button"
     class="mesas-primary-btn ai-informe-open-btn"
@@ -640,29 +758,20 @@ export function renderPanelInformes(detalle, opciones = {}) {
 // MODAL DE ELABORACIÓN, EDICIÓN Y CONSULTA
 // ============================================================
 
-function abrirModalInforme(
-  amparoId,
-  tipoClave,
-  informeId,
-  alGuardar
-) {
+function abrirModalInforme(amparoId, tipoClave, informeId, alGuardar) {
   exigirPermiso();
 
   const detalle = obtenerDetalleAmparo(amparoId);
 
   if (!detalle) return;
 
-  const tipo = TIPOS_INFORME.find(
-    item => item.clave === tipoClave
-  );
+  const tipo = TIPOS_INFORME.find((item) => item.clave === tipoClave);
 
   if (!tipo) return;
 
   const informe = informeId
     ? detalle.informes.find(
-        item =>
-          mismoId(item.id, informeId) &&
-          item.tipo === tipoClave
+        (item) => mismoId(item.id, informeId) && item.tipo === tipoClave,
       )
     : null;
 
@@ -671,10 +780,7 @@ function abrirModalInforme(
   // Validar la creación de un informe nuevo.
 
   if (!informe) {
-    const validacion = validarNuevoInforme(
-      detalle,
-      tipoClave
-    );
+    const validacion = validarNuevoInforme(detalle, tipoClave);
 
     if (!validacion.ok) {
       alert(validacion.error);
@@ -682,11 +788,9 @@ function abrirModalInforme(
     }
 
     const plazoActivo = detalle.plazos.some(
-      plazo =>
+      (plazo) =>
         plazo.tipoInforme === tipoClave &&
-        !["cumplido", "sin-efecto"].includes(
-          plazo.estado
-        )
+        !["cumplido", "sin-efecto"].includes(plazo.estado),
     );
 
     if (!plazoActivo) {
@@ -696,8 +800,7 @@ function abrirModalInforme(
   }
 
   const editable = informe
-    ? informe.estado === "borrador" &&
-      puedeEditar(detalle)
+    ? informe.estado === "borrador" && puedeEditar(detalle)
     : true;
 
   const titulo = !informe
@@ -759,13 +862,7 @@ function abrirModalInforme(
 
         ${
           editable
-
-            ? renderFormularioInforme(
-                detalle,
-                tipo,
-                informe
-              )
-
+            ? renderFormularioInforme(detalle, tipo, informe)
             : `
               <div class="ai-informe-consulta">
 
@@ -775,27 +872,15 @@ function abrirModalInforme(
 
                   <div class="ai-detail-grid">
 
-                    ${campo(
-                      "Tipo de informe",
-                      tipo.etiqueta
-                    )}
+                    ${campo("Tipo de informe", tipo.etiqueta)}
 
-                    ${campo(
-                      "Estado",
-                      etiquetaEstadoInforme(informe.estado)
-                    )}
+                    ${campo("Estado", etiquetaEstadoInforme(informe.estado))}
 
-                    ${campo(
-                      "Oficio",
-                      informe.oficio
-                    )}
+                    ${campo("Oficio", informe.oficio)}
 
                     ${campo(
                       "Sentido",
-                      etiquetaCatalogo(
-                        SENTIDOS_INFORME,
-                        informe.sentido
-                      )
+                      etiquetaCatalogo(SENTIDOS_INFORME, informe.sentido),
                     )}
 
                   </div>
@@ -804,10 +889,7 @@ function abrirModalInforme(
 
                 <div class="ai-informe-consulta-field">
 
-                  ${campo(
-                    "Contenido y fundamentos",
-                    informe.fundamentos
-                  )}
+                  ${campo("Contenido y fundamentos", informe.fundamentos)}
 
                 </div>
 
@@ -819,10 +901,7 @@ function abrirModalInforme(
 
                 <div class="ai-informe-consulta-field">
 
-                  ${campo(
-                    "Observaciones",
-                    informe.observaciones
-                  )}
+                  ${campo("Observaciones", informe.observaciones)}
 
                 </div>
 
@@ -850,47 +929,29 @@ function abrirModalInforme(
 
   `);
 
-  const modal = document.getElementById(
-    "aiInformeModal"
-  );
+  const modal = document.getElementById("aiInformeModal");
 
   if (!modal) return;
 
-  modal.querySelector(
-    "#aiCerrarInformeModal"
-  ).onclick = closeForm;
+  modal.querySelector("#aiCerrarInformeModal").onclick = closeForm;
 
-  modal.querySelector(
-    "#aiCancelarInformeModal"
-  ).onclick = closeForm;
+  modal.querySelector("#aiCancelarInformeModal").onclick = closeForm;
 
   if (editable) {
-
-    const form = modal.querySelector(
-      '[data-ai-form="informe"]'
-    );
+    const form = modal.querySelector('[data-ai-form="informe"]');
 
     form.id = "aiInformeModalForm";
 
     // Reutilizar el botón de guardado existente
     // y trasladarlo al footer fijo del modal.
 
-    const acciones = form.querySelector(
-      ".ai-local-actions"
-    );
+    const acciones = form.querySelector(".ai-local-actions");
 
-    const guardar = acciones.querySelector(
-      'button[type="submit"]'
-    );
+    const guardar = acciones.querySelector('button[type="submit"]');
 
-    guardar.setAttribute(
-      "form",
-      form.id
-    );
+    guardar.setAttribute("form", form.id);
 
-    modal.querySelector(
-      ".ai-informe-modal-footer"
-    ).appendChild(guardar);
+    modal.querySelector(".ai-informe-modal-footer").appendChild(guardar);
 
     acciones.remove();
 
@@ -901,12 +962,10 @@ function abrirModalInforme(
       detalle,
 
       () => {
-
         closeForm();
 
         alGuardar?.();
-
-      }
+      },
     );
   }
 }
@@ -917,17 +976,35 @@ function abrirModalInforme(
 export function configurarInformes(
   host,
   detalle,
-  alGuardar
+  alGuardar,
+  abrirDocumentos = null
 ) {
 
-  // Abrir modal de elaboración, edición o consulta.
+  configurarGestionInformes(
+    host,
+    detalle,
+    alGuardar
+  );
+
+  // ADJUNTAR DOCUMENTO
 
   host.querySelectorAll(
-    "[data-ai-abrir-informe]"
+    "[data-ai-adjuntar-informe]"
   ).forEach(btn => {
 
     btn.onclick = () => {
 
+      abrirDocumentos?.(
+        btn.dataset.aiAdjuntarInforme
+      );
+
+    };
+
+  });
+  // Abrir modal de elaboración, edición o consulta.
+
+  host.querySelectorAll("[data-ai-abrir-informe]").forEach((btn) => {
+    btn.onclick = () => {
       abrirModalInforme(
         detalle.amparo.id,
 
@@ -935,16 +1012,14 @@ export function configurarInformes(
 
         btn.dataset.informeId || null,
 
-        alGuardar
+        alGuardar,
       );
-
     };
-
   });
 
   // Formularios de informes y vencimientos.
 
-  host.querySelectorAll("[data-ai-form]").forEach(form => {
+  host.querySelectorAll("[data-ai-form]").forEach((form) => {
     form.onsubmit = (event) => {
       event.preventDefault();
 

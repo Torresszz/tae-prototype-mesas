@@ -3,15 +3,27 @@
 // assets/js/modules/amparosIndirectos/detalle.js
 // ============================================================
 
-import { escapeHTML, formatDateTime } from "../../utils.js";
+import { getSession } from "../../auth.js";
 
-import { obtenerDetalleAmparo, mismoId } from "./store.js";
+import {
+  escapeHTML,
+  formatDateTime,
+} from "../../utils.js";
+
+import {
+  obtenerDetalleAmparo,
+} from "./store.js";
+
+import {
+  determinarEstadoAmparo,
+  etiquetaEstadoAmparo,
+  claseEstado,
+} from "./estados.js";
 
 import {
   renderPanelLocalizacion,
   configurarLocalizacion,
 } from "./localizacion.js";
-
 
 import {
   renderPanelInformes,
@@ -19,27 +31,24 @@ import {
 } from "./informes.js";
 
 import {
-  ETAPAS_JUICIO,
-  TIPOS_INFORME,
-  RESULTADOS_RESOLUCION,
-  etiquetaCatalogo,
-  obtenerTipoPlazo,
-} from "./catalogos.js";
+  renderPanelResoluciones,
+  configurarResoluciones,
+} from "./resoluciones.js";
 
 import {
-  determinarEstadoAmparo,
-  etiquetaEstadoAmparo,
-  etiquetaEstadoInforme,
-  etiquetaEstadoCumplimiento,
-  claseEstado,
-} from "./estados.js";
+  renderPanelCumplimientos,
+  configurarCumplimientos,
+} from "./cumplimientos.js";
 
-import { obtenerTiempoRestante } from "./plazos.js";
+import {
+  renderPanelDocumentos,
+  configurarDocumentos,
+} from "./documentos.js";
 
 const e = escapeHTML;
 
 // ============================================================
-// PESTAÑAS
+// PESTAÑAS DEL DETALLE
 // ============================================================
 
 const PESTANAS = [
@@ -81,12 +90,20 @@ const PESTANAS = [
 ];
 
 // ============================================================
-// FUNCIONES VISUALES
+// FUNCIONES AUXILIARES
 // ============================================================
+
+function fecha(valor) {
+  return valor
+    ? formatDateTime(valor)
+    : "—";
+}
 
 function campo(etiqueta, valor, completo = false) {
   return `
-    <div class="ai-detail-field ${completo ? "ai-detail-field-full" : ""}">
+    <div class="ai-detail-field ${
+      completo ? "ai-detail-field-full" : ""
+    }">
 
       <span>${e(etiqueta)}</span>
 
@@ -99,12 +116,14 @@ function campo(etiqueta, valor, completo = false) {
 function estadoVisual(clave, etiqueta) {
   return `
     <span class="ai-status ${e(claseEstado(clave))}">
+
       ${e(etiqueta)}
+
     </span>
   `;
 }
 
-function vacio(titulo, descripcion) {
+function vacio(titulo, descripcion = "") {
   return `
     <div class="ai-detail-empty">
 
@@ -112,7 +131,9 @@ function vacio(titulo, descripcion) {
 
       <strong>${e(titulo)}</strong>
 
-      <p>${e(descripcion)}</p>
+      ${descripcion
+        ? `<p>${e(descripcion)}</p>`
+        : ""}
 
     </div>
   `;
@@ -126,7 +147,9 @@ function seccion(titulo, descripcion, contenido) {
 
         <h2>${e(titulo)}</h2>
 
-        <p>${e(descripcion)}</p>
+        ${descripcion
+          ? `<p>${e(descripcion)}</p>`
+          : ""}
 
       </header>
 
@@ -141,31 +164,90 @@ function seccion(titulo, descripcion, contenido) {
 }
 
 // ============================================================
-// RENDER PRINCIPAL
+// NAVEGACIÓN
 // ============================================================
 
-export function renderDetalleAmparo(amparoId, opciones = {}) {
+function volver(opciones = {}) {
+
+  if (typeof opciones.alVolver === "function") {
+
+    opciones.alVolver();
+
+    return;
+  }
+
+  document.querySelector(
+    '[data-page="mesas-amparos-indirectos"]'
+  )?.click();
+}
+
+function irRecepcion(opciones = {}) {
+
+  if (typeof opciones.irRecepcion === "function") {
+
+    opciones.irRecepcion();
+
+    return;
+  }
+
+  volver(opciones);
+}
+
+// ============================================================
+// RENDER PRINCIPAL DEL DETALLE
+// ============================================================
+
+export function renderDetalleAmparo(
+  amparoId,
+  opciones = {}
+) {
+
   const host = document.getElementById("aiInicio");
 
   if (!host) return;
 
+  // VALIDAR ACCESO
+
+  if (getSession()?.rol !== "amparos-indirectos") {
+
+    host.textContent =
+      "No tienes permiso para acceder a este módulo.";
+
+    return;
+  }
+
+  // OBTENER INFORMACIÓN DEL AMPARO
+
   const detalle = obtenerDetalleAmparo(amparoId);
 
+  const textoVolver =
+    opciones.textoVolver || "Volver a Inicio";
+
   if (!detalle) {
+
     host.innerHTML = `
-      ${vacio("Amparo no encontrado", "No se encontró el registro solicitado.")}
+
+      ${vacio(
+        "Amparo no encontrado",
+        "No se encontró el registro solicitado."
+      )}
 
       <button
         type="button"
         class="mesas-secondary-btn"
         id="aiVolverDetalle"
       >
-        Volver a Inicio
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        ${e(textoVolver)}
+
       </button>
     `;
 
-    host.querySelector("#aiVolverDetalle").onclick = () =>
-      opciones.alVolver?.();
+    host.querySelector(
+      "#aiVolverDetalle"
+    ).onclick = () => volver(opciones);
 
     return;
   }
@@ -174,14 +256,23 @@ export function renderDetalleAmparo(amparoId, opciones = {}) {
 
   const estado = determinarEstadoAmparo(detalle);
 
-  let pestanaActiva = PESTANAS.some((item) => item.clave === opciones.pestana)
+  // DETERMINAR PESTAÑA INICIAL
+
+  let pestanaActiva = PESTANAS.some(
+    item => item.clave === opciones.pestana
+  )
     ? opciones.pestana
     : "datos";
 
+  // ========================================================
+  // ESTRUCTURA GENERAL DEL DETALLE
+  // ========================================================
+
   host.innerHTML = `
+
     <div class="ai-detail">
 
-      <!-- NAVEGACIÓN -->
+      <!-- NAVEGACIÓN SUPERIOR -->
 
       <div class="ai-detail-navigation">
 
@@ -190,47 +281,75 @@ export function renderDetalleAmparo(amparoId, opciones = {}) {
           class="mesas-secondary-btn"
           id="aiVolverDetalle"
         >
+
           <i class="fa-solid fa-arrow-left"></i>
-          Volver a Inicio
+
+          ${e(textoVolver)}
+
         </button>
 
         <span>
+
           Amparos Indirectos / Detalle
+
         </span>
 
       </div>
 
-      <!-- ENCABEZADO -->
+      <!-- ENCABEZADO DEL AMPARO -->
 
       <section class="ai-detail-header">
 
         <div>
 
           <span class="mesas-mini-eyebrow">
+
             Seguimiento del amparo
+
           </span>
 
           <h2>
+
             Amparo ${e(amparo.numeroAmparo)}
+
           </h2>
 
           <p>
+
             ${e(amparo.juzgado)}
+
           </p>
 
         </div>
 
-        ${estadoVisual(estado, etiquetaEstadoAmparo(estado))}
+        ${estadoVisual(
+          estado,
+          etiquetaEstadoAmparo(estado)
+        )}
+
+        <!-- RESUMEN GENERAL -->
 
         <div class="ai-detail-summary">
 
-          ${campo("Expediente laboral", amparo.expedienteLaboral)}
+          ${campo(
+            "Expediente laboral",
+            amparo.expedienteLaboral
+          )}
 
-          ${campo("Quejoso", amparo.quejoso)}
+          ${campo(
+            "Quejoso",
+            amparo.quejoso
+          )}
 
-          ${campo("Responsable", amparo.responsable)}
+          ${campo(
+            "Responsable",
+            amparo.responsable
+          )}
 
-          ${campo("Notificación", formatDateTime(amparo.fechaNotificacion))}
+          ${campo(
+            "Notificación",
+            fecha(amparo.fechaNotificacion)
+          )}
 
         </div>
 
@@ -238,26 +357,35 @@ export function renderDetalleAmparo(amparoId, opciones = {}) {
 
       <!-- PESTAÑAS -->
 
-      <div class="ai-detail-tabs" role="tablist">
+      <div
+        class="ai-detail-tabs"
+        role="tablist"
+        aria-label="Apartados del amparo"
+      >
 
-        ${PESTANAS.map(
-          (item) => `
+        ${PESTANAS.map(item => `
+
           <button
             type="button"
             role="tab"
             class="ai-detail-tab"
             data-ai-tab="${e(item.clave)}"
+            id="aiTab-${e(item.clave)}"
+            aria-controls="aiDetalleContenido"
+            aria-selected="false"
           >
+
             <i class="fa-solid ${e(item.icono)}"></i>
 
             ${e(item.etiqueta)}
+
           </button>
-        `,
-        ).join("")}
+
+        `).join("")}
 
       </div>
 
-      <!-- CONTENIDO -->
+      <!-- CONTENIDO DE LA PESTAÑA -->
 
       <div
         id="aiDetalleContenido"
@@ -268,545 +396,667 @@ export function renderDetalleAmparo(amparoId, opciones = {}) {
     </div>
   `;
 
-      function actualizarPestana() {
-    host.querySelectorAll("[data-ai-tab]").forEach((btn) => {
-      const activo = btn.dataset.aiTab === pestanaActiva;
+  // ========================================================
+  // VOLVER A RENDERIZAR EL DETALLE
+  // ========================================================
 
-      btn.classList.toggle("active", activo);
+  function recargarDetalle(pestana, cambios = {}) {
 
-      btn.setAttribute("aria-selected", String(activo));
+    renderDetalleAmparo(amparoId, {
+
+      ...opciones,
+
+      ...cambios,
+
+      pestana,
+
     });
 
-    const datosActuales = obtenerDetalleAmparo(amparoId);
-
-    const contenido = host.querySelector("#aiDetalleContenido");
-
-    contenido.innerHTML = renderContenido(
-      pestanaActiva,
-      datosActuales,
-      opciones,
-    );
-
-    // LOCALIZACIÓN
-
-    if (pestanaActiva === "localizacion") {
-      configurarLocalizacion(
-        contenido,
-        datosActuales,
-        (cumplimientoId) => {
-          renderDetalleAmparo(amparoId, {
-            ...opciones,
-            pestana: "localizacion",
-            cumplimientoId,
-          });
-        },
-      );
-    }
-
-    // INFORMES
-
-    if (pestanaActiva === "informes") {
-      configurarInformes(
-        contenido,
-        datosActuales,
-        () => {
-          renderDetalleAmparo(amparoId, {
-            ...opciones,
-            pestana: "informes",
-          });
-        },
-      );
-    }
   }
 
-  host.querySelector("#aiVolverDetalle").onclick = () =>
-    opciones.alVolver?.();
+  // ========================================================
+  // ACTUALIZAR PESTAÑA ACTIVA
+  // ========================================================
 
-  host.querySelectorAll("[data-ai-tab]").forEach((btn) => {
+  function actualizarPestana() {
+
+    // ACTUALIZAR BOTONES DE NAVEGACIÓN
+
+    host.querySelectorAll(
+      "[data-ai-tab]"
+    ).forEach(btn => {
+
+      const activo =
+        btn.dataset.aiTab === pestanaActiva;
+
+      btn.classList.toggle(
+        "active",
+        activo
+      );
+
+      btn.setAttribute(
+        "aria-selected",
+        String(activo)
+      );
+
+    });
+
+    // CONSULTAR DATOS ACTUALIZADOS
+
+    const datosActuales =
+      obtenerDetalleAmparo(amparoId);
+
+    const contenido = host.querySelector(
+      "#aiDetalleContenido"
+    );
+
+    if (!contenido) return;
+
+    if (!datosActuales) {
+
+      contenido.innerHTML = vacio(
+
+        "Amparo no encontrado",
+
+        "El registro ya no está disponible."
+
+      );
+
+      return;
+    }
+
+    contenido.setAttribute(
+      "aria-labelledby",
+      `aiTab-${pestanaActiva}`
+    );
+
+    // RENDERIZAR CONTENIDO
+
+    contenido.innerHTML = renderContenido(
+
+      pestanaActiva,
+
+      datosActuales,
+
+      opciones
+
+    );
+
+    // ======================================================
+    // LOCALIZACIÓN
+    // ======================================================
+
+    if (pestanaActiva === "localizacion") {
+
+      configurarLocalizacion(
+
+        contenido,
+
+        datosActuales,
+
+        (cumplimientoId) => {
+
+          recargarDetalle(
+
+            "localizacion",
+
+            { cumplimientoId }
+
+          );
+
+        }
+
+      );
+
+    }
+
+    // ======================================================
+    // INFORMES
+    // ======================================================
+
+    if (pestanaActiva === "informes") {
+
+      configurarInformes(
+
+        contenido,
+
+        datosActuales,
+
+        // ACTUALIZAR INFORMES
+
+        () => {
+
+          recargarDetalle("informes");
+
+        },
+
+        // ABRIR DOCUMENTOS DEL INFORME
+
+        (informeId) => {
+
+          recargarDetalle(
+
+            "documentos",
+
+            { informeId }
+
+          );
+
+        }
+
+      );
+
+    }
+
+    // ======================================================
+    // RESOLUCIONES
+    // ======================================================
+
+    if (pestanaActiva === "resolucion") {
+
+      configurarResoluciones(
+
+        contenido,
+
+        datosActuales,
+
+        () => {
+
+          recargarDetalle("resolucion");
+
+        }
+
+      );
+
+    }
+
+    // ======================================================
+    // CUMPLIMIENTOS
+    // ======================================================
+
+    if (pestanaActiva === "cumplimientos") {
+
+      configurarCumplimientos(
+
+        contenido,
+
+        datosActuales,
+
+        // ACTUALIZAR CUMPLIMIENTO
+
+        (cumplimientoId) => {
+
+          recargarDetalle(
+
+            "cumplimientos",
+
+            { cumplimientoId }
+
+          );
+
+        },
+
+        // LOCALIZAR EXPEDIENTE DEL REQUERIMIENTO
+
+        (cumplimientoId) => {
+
+          recargarDetalle(
+
+            "localizacion",
+
+            { cumplimientoId }
+
+          );
+
+        },
+
+        // REGRESAR A RECEPCIÓN
+
+        () => irRecepcion(opciones)
+
+      );
+
+    }
+
+    // ======================================================
+    // DOCUMENTOS
+    // ======================================================
+
+    if (pestanaActiva === "documentos") {
+
+      configurarDocumentos(
+
+        contenido,
+
+        datosActuales,
+
+        (informeId) => {
+
+          recargarDetalle(
+
+            "documentos",
+
+            {
+              informeId:
+                informeId ?? opciones.informeId
+            }
+
+          );
+
+        }
+
+      );
+
+    }
+
+  }
+
+  // ========================================================
+  // EVENTO DEL BOTÓN VOLVER
+  // ========================================================
+
+  host.querySelector(
+    "#aiVolverDetalle"
+  ).onclick = () => {
+
+    volver(opciones);
+
+  };
+
+  // ========================================================
+  // EVENTOS DE LAS PESTAÑAS
+  // ========================================================
+
+  host.querySelectorAll(
+    "[data-ai-tab]"
+  ).forEach(btn => {
+
     btn.onclick = () => {
+
       pestanaActiva = btn.dataset.aiTab;
 
       actualizarPestana();
+
     };
+
   });
+
+  // RENDERIZAR PESTAÑA INICIAL
 
   actualizarPestana();
 
   window.scrollTo(0, 0);
 }
+
 // ============================================================
 // DISTRIBUCIÓN DEL CONTENIDO
 // ============================================================
 
-function renderContenido(pestana, detalle, opciones) {
+function renderContenido(
+  pestana,
+  detalle,
+  opciones = {}
+) {
+
   switch (pestana) {
+
+    // DATOS GENERALES
+
     case "datos":
-      return renderDatosGenerales(detalle);
+
+      return renderDatosGenerales(
+        detalle
+      );
+
+    // LOCALIZACIÓN
 
     case "localizacion":
-      return renderPanelLocalizacion(detalle, opciones);
+
+      return renderPanelLocalizacion(
+
+        detalle,
+
+        opciones
+
+      );
+
+    // INFORMES
 
     case "informes":
-  return renderPanelInformes(detalle, opciones);
+
+      return renderPanelInformes(
+
+        detalle,
+
+        opciones
+
+      );
+
+    // RESOLUCIONES
 
     case "resolucion":
-      return renderResolucion(detalle);
+
+      return renderPanelResoluciones(
+
+        detalle
+
+      );
+
+    // CUMPLIMIENTOS
 
     case "cumplimientos":
-      return renderCumplimientos(detalle, opciones);
+
+      return renderPanelCumplimientos(
+
+        detalle,
+
+        opciones
+
+      );
+
+    // DOCUMENTOS
 
     case "documentos":
-      return renderDocumentos(detalle);
+
+      return renderPanelDocumentos(
+
+        detalle,
+
+        opciones
+
+      );
+
+    // BITÁCORA
 
     case "bitacora":
-      return renderBitacora(detalle);
+
+      return renderBitacora(
+        detalle
+      );
+
+    // PREDETERMINADO
 
     default:
-      return renderDatosGenerales(detalle);
+
+      return renderDatosGenerales(
+        detalle
+      );
+
   }
 }
 
 // ============================================================
-// DATOS GENERALES
+// DATOS GENERALES DEL AMPARO
 // ============================================================
 
 function renderDatosGenerales(detalle) {
+
   const { amparo, recepciones } = detalle;
 
   return `
+
     ${seccion(
+
       "Información general",
+
       "Datos de identificación del amparo.",
+
       `
+
         <div class="ai-detail-grid">
 
-          ${campo("Número de amparo", amparo.numeroAmparo)}
+          ${campo(
+            "Número de amparo",
+            amparo.numeroAmparo
+          )}
 
-          ${campo("Juzgado de Distrito", amparo.juzgado)}
+          ${campo(
+            "Juzgado de Distrito",
+            amparo.juzgado
+          )}
 
-          ${campo("Expediente laboral", amparo.expedienteLaboral)}
+          ${campo(
+            "Expediente laboral",
+            amparo.expedienteLaboral
+          )}
 
-          ${campo("Quejoso", amparo.quejoso)}
+          ${campo(
+            "Quejoso",
+            amparo.quejoso
+          )}
 
-          ${campo("Tercero interesado", amparo.terceroInteresado)}
+          ${campo(
+            "Tercero interesado",
+            amparo.terceroInteresado
+          )}
 
-          ${campo("Responsable", amparo.responsable)}
+          ${campo(
+            "Responsable",
+            amparo.responsable
+          )}
 
           ${campo(
             "Fecha de notificación",
-            formatDateTime(amparo.fechaNotificacion),
+            fecha(amparo.fechaNotificacion)
           )}
 
-          ${campo("Fecha de registro", formatDateTime(amparo.creadoEn))}
+          ${campo(
+            "Fecha de registro",
+            fecha(amparo.creadoEn)
+          )}
 
-          ${campo("Acto reclamado", amparo.actoReclamado, true)}
+          ${campo(
+            "Acto reclamado",
+            amparo.actoReclamado,
+            true
+          )}
 
-          ${campo("Observaciones", amparo.observaciones, true)}
+          ${campo(
+            "Observaciones",
+            amparo.observaciones,
+            true
+          )}
 
         </div>
-      `,
+
+      `
+
     )}
 
     ${seccion(
+
       "Recepciones de Oficialía",
+
       "Historial de asuntos recibidos.",
+
       recepciones.length
-        ? recepciones
-            .map(
-              (item) => `
-          <article class="ai-detail-record">
 
-            <h3>
-              ${
-                item.tipoAsunto === "amparo-nuevo"
-                  ? "Amparo nuevo"
-                  : "Requerimiento de cumplimiento"
-              }
-            </h3>
+        ? [...recepciones]
+            .sort((a, b) =>
 
-            <div class="ai-detail-grid">
+              String(b.recibidoEn || "")
+                .localeCompare(
+                  String(a.recibidoEn || "")
+                )
 
-              ${campo("Oficio", item.oficio)}
-
-              ${campo("Recibido por", item.recibidoPor)}
-
-              ${campo(
-                "Recepción en Oficialía",
-                formatDateTime(item.fechaRecepcionOficialia),
-              )}
-
-              ${campo("Recepción en Mesa", formatDateTime(item.recibidoEn))}
-
-              ${campo("Observaciones", item.observaciones, true)}
-
-            </div>
-
-          </article>
-        `,
             )
+            .map(renderRecepcion)
             .join("")
-        : vacio("Sin recepciones", "Todavía no hay recepciones registradas."),
+
+        : vacio(
+
+            "Sin recepciones",
+
+            "Todavía no hay recepciones registradas."
+
+          )
+
     )}
+
   `;
+
 }
 
 // ============================================================
-// LOCALIZACIÓN DEL EXPEDIENTE
+// TARJETA DE RECEPCIÓN
 // ============================================================
 
-function renderLocalizacion(detalle) {
-  const { localizaciones, etapas } = detalle;
+function renderRecepcion(item) {
+
+  const esCumplimiento =
+    item.tipoAsunto === "cumplimiento";
 
   return `
-    ${seccion(
-      "Localización del expediente laboral",
-      "Registro de la ubicación y del acto reclamado.",
-      localizaciones.length
-        ? localizaciones
-            .map(
-              (item) => `
-          <article class="ai-detail-record">
 
-            <div class="ai-detail-grid">
-
-              ${campo("Localizado", item.localizado ? "Sí" : "No")}
-
-              ${campo("Ubicación", item.ubicacion)}
-
-              ${campo("Fecha", formatDateTime(item.fecha))}
-
-              ${campo("Registrado por", item.creadoPor)}
-
-              ${campo("Observaciones", item.observaciones, true)}
-
-            </div>
-
-          </article>
-        `,
-            )
-            .join("")
-        : vacio(
-            "Expediente por localizar",
-            "Todavía no se ha registrado su ubicación.",
-          ),
-    )}
-
-    ${seccion(
-      "Etapa del juicio laboral",
-      "Historial de las etapas registradas.",
-      etapas.length
-        ? etapas
-            .map(
-              (item) => `
-          <article class="ai-detail-record">
-
-            ${campo("Etapa", etiquetaCatalogo(ETAPAS_JUICIO, item.etapa))}
-
-            ${campo("Fecha", formatDateTime(item.fecha))}
-
-            ${campo("Observaciones", item.observaciones)}
-
-          </article>
-        `,
-            )
-            .join("")
-        : vacio(
-            "Sin etapa registrada",
-            "La etapa se registrará al localizar el expediente.",
-          ),
-    )}
-  `;
-}
-
-// ============================================================
-// TARJETA DE PLAZO
-// ============================================================
-
-function renderPlazo(plazo, opciones = {}) {
-  const tipo = obtenerTipoPlazo(plazo.plazoClave);
-
-  const tiempo = obtenerTiempoRestante(plazo);
-
-  const seleccionado = mismoId(plazo.id, opciones.plazoId);
-
-  return `
-    <article class="ai-detail-record ${
-      seleccionado ? "ai-detail-selected" : ""
-    }">
+    <article class="ai-detail-record">
 
       <div class="ai-detail-record-header">
 
         <h3>
-          ${e(tipo?.etiqueta || plazo.plazoClave)}
+
+          <i class="fa-solid ${
+            esCumplimiento
+              ? "fa-clipboard-check"
+              : "fa-inbox"
+          }"></i>
+
+          ${esCumplimiento
+
+            ? "Requerimiento de cumplimiento"
+
+            : "Amparo nuevo"
+
+          }
+
         </h3>
 
-        ${estadoVisual(tiempo.estado, tiempo.texto)}
+        <span class="ai-status success">
+
+          Recibido
+
+        </span>
 
       </div>
 
       <div class="ai-detail-grid">
 
-        ${campo("Notificación", formatDateTime(plazo.fechaNotificacion))}
+        ${campo(
+          "Oficio",
+          item.oficio
+        )}
 
         ${campo(
-          "Vencimiento",
-          plazo.fechaLimite
-            ? formatDateTime(plazo.fechaLimite)
-            : "Por confirmar",
+          "Recibido por",
+          item.recibidoPor
+        )}
+
+        ${campo(
+          "Recepción en Oficialía",
+          fecha(item.fechaRecepcionOficialia)
+        )}
+
+        ${campo(
+          "Recepción en Mesa",
+          fecha(item.recibidoEn)
+        )}
+
+        ${campo(
+          "Fecha de notificación",
+          fecha(item.fechaNotificacion)
+        )}
+
+        ${campo(
+          "Observaciones",
+          item.observaciones,
+          true
         )}
 
       </div>
 
     </article>
+
   `;
+
 }
 
 // ============================================================
-// INFORMES
-// ============================================================
-
-function renderInformes(detalle, opciones) {
-  const { informes, plazos } = detalle;
-
-  return TIPOS_INFORME.map((tipo) => {
-    const relacionados = informes.filter((item) => item.tipo === tipo.clave);
-
-    const plazosInforme = plazos.filter(
-      (item) => item.tipoInforme === tipo.clave,
-    );
-
-    return seccion(
-      tipo.etiqueta,
-      "Documentación, presentación y control del plazo.",
-      `
-        ${plazosInforme.map((plazo) => renderPlazo(plazo, opciones)).join("")}
-
-        ${
-          relacionados.length
-            ? relacionados
-                .map(
-                  (item) => `
-              <article class="ai-detail-record">
-
-                <div class="ai-detail-record-header">
-
-                  <h3>${e(tipo.etiqueta)}</h3>
-
-                  ${estadoVisual(
-                    item.estado,
-                    etiquetaEstadoInforme(item.estado),
-                  )}
-
-                </div>
-
-                <div class="ai-detail-grid">
-
-                  ${campo("Oficio", item.oficio)}
-
-                  ${campo("Sentido", item.sentido)}
-
-                  ${campo("Creado por", item.creadoPor)}
-
-                  ${campo(
-                    "Presentación",
-                    formatDateTime(item.fechaPresentacion),
-                  )}
-
-                </div>
-
-              </article>
-            `,
-                )
-                .join("")
-            : vacio(
-                "Informe pendiente",
-                "Todavía no se ha registrado este informe.",
-              )
-        }
-      `,
-    );
-  }).join("");
-}
-
-// ============================================================
-// RESOLUCIONES
-// ============================================================
-
-function renderResolucion(detalle) {
-  return seccion(
-    "Resoluciones del juzgado",
-    "Resultados notificados por la autoridad de amparo.",
-    detalle.resoluciones.length
-      ? detalle.resoluciones
-          .map(
-            (item) => `
-        <article class="ai-detail-record">
-
-          <h3>
-            ${e(etiquetaCatalogo(RESULTADOS_RESOLUCION, item.resultado))}
-          </h3>
-
-          <div class="ai-detail-grid">
-
-            ${campo("Fecha", formatDateTime(item.fecha))}
-
-            ${campo("Oficio", item.oficio)}
-
-            ${campo("Observaciones", item.observaciones, true)}
-
-          </div>
-
-        </article>
-      `,
-          )
-          .join("")
-      : vacio(
-          "Sin resolución registrada",
-          "Todavía no se ha registrado el resultado del juzgado.",
-        ),
-  );
-}
-
-// ============================================================
-// CUMPLIMIENTOS
-// ============================================================
-
-function renderCumplimientos(detalle, opciones) {
-  const { cumplimientos, plazos } = detalle;
-
-  return seccion(
-    "Requerimientos de cumplimiento",
-    "Cada requerimiento conserva su propio plazo e historial.",
-    cumplimientos.length
-      ? cumplimientos
-          .map(
-            (item) => `
-        <article class="ai-detail-record ${
-          mismoId(item.id, opciones.cumplimientoId) ? "ai-detail-selected" : ""
-        }">
-
-          <div class="ai-detail-record-header">
-
-            <h3>
-              ${e(item.oficioRequerimiento || "Requerimiento")}
-            </h3>
-
-            ${estadoVisual(
-              item.estado,
-              etiquetaEstadoCumplimiento(item.estado),
-            )}
-
-          </div>
-
-          <div class="ai-detail-grid">
-
-            ${campo(
-              "Fecha del requerimiento",
-              formatDateTime(item.fechaRequerimiento),
-            )}
-
-            ${campo("Responsable", item.responsable)}
-
-            ${campo("Acto por cumplir", item.actoPorCumplir, true)}
-
-            ${campo("Acción realizada", item.accionRealizada, true)}
-
-          </div>
-
-          ${plazos
-            .filter((plazo) => mismoId(plazo.cumplimientoId, item.id))
-            .map((plazo) => renderPlazo(plazo, opciones))
-            .join("")}
-
-        </article>
-      `,
-          )
-          .join("")
-      : vacio(
-          "Sin requerimientos de cumplimiento",
-          "Los requerimientos recibidos aparecerán en esta sección.",
-        ),
-  );
-}
-
-// ============================================================
-// DOCUMENTOS
-// ============================================================
-
-function renderDocumentos(detalle) {
-  return seccion(
-    "Documentos del amparo",
-    "Archivos relacionados con el expediente.",
-    detalle.documentos.length
-      ? detalle.documentos
-          .map(
-            (item) => `
-        <article class="ai-detail-record">
-
-          <h3>
-            <i class="fa-regular fa-file"></i>
-            ${e(item.nombre || "Documento")}
-          </h3>
-
-          <div class="ai-detail-grid">
-
-            ${campo("Tipo", item.tipo)}
-
-            ${campo("Registrado por", item.creadoPor)}
-
-            ${campo("Fecha", formatDateTime(item.creadoEn))}
-
-          </div>
-
-        </article>
-      `,
-          )
-          .join("")
-      : vacio("Sin documentos", "Todavía no se han agregado archivos."),
-  );
-}
-
-// ============================================================
-// BITÁCORA
+// BITÁCORA DE MOVIMIENTOS
 // ============================================================
 
 function renderBitacora(detalle) {
+
+  const movimientos = [...detalle.bitacora]
+    .sort((a, b) =>
+
+      String(b.fecha || "")
+        .localeCompare(
+          String(a.fecha || "")
+        )
+
+    );
+
   return seccion(
+
     "Bitácora de movimientos",
+
     "Historial de las acciones realizadas en el amparo.",
-    detalle.bitacora.length
+
+    movimientos.length
+
       ? `
+
         <div class="ai-timeline">
 
-          ${detalle.bitacora
-            .map(
-              (item) => `
+          ${movimientos.map(item => `
+
             <article class="ai-timeline-item">
 
               <div class="ai-timeline-icon">
+
                 <i class="fa-solid fa-check"></i>
+
               </div>
 
               <div>
 
-                <h3>${e(item.accion)}</h3>
+                <h3>
 
-                <p>${e(item.detalle)}</p>
+                  ${e(item.accion || "Movimiento")}
+
+                </h3>
+
+                <p>
+
+                  ${e(item.detalle || "")}
+
+                </p>
 
                 <small>
-                  ${e(formatDateTime(item.fecha))}
-                  · ${e(item.usuario)}
+
+                  ${e(fecha(item.fecha))}
+
+                  · ${e(item.usuario || "Sistema")}
+
                 </small>
 
               </div>
 
             </article>
-          `,
-            )
-            .join("")}
+
+          `).join("")}
 
         </div>
+
       `
-      : vacio("Sin movimientos", "Todavía no hay movimientos registrados."),
+
+      : vacio(
+
+          "Sin movimientos",
+
+          "Todavía no hay movimientos registrados."
+
+        )
+
   );
+
 }

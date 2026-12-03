@@ -2261,5 +2261,1353 @@
 }
 
 /* =========================================================
+   48. ENVÍO DE INFORMES A FIRMA
+========================================================= */
+
+#aiPage .ai-informe-send-btn {
+  grid-column: 1 / -1;
+
+  width: 100%;
+  min-height: 36px;
+
+  padding: 8px 12px;
+
+  font-size: 12px;
+  white-space: normal;
+}
+
+/* BOTÓN DESHABILITADO */
+
+#aiPage .ai-informe-send-btn:disabled {
+  background: #e7edf4;
+  border-color: #dce5ef;
+  color: #8a9bad;
+
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* INDICACIONES */
+
+#aiPage .ai-firma-ayuda {
+  grid-column: 1 / -1;
+
+  color: var(--ai-text-secondary);
+
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* INFORME PENDIENTE DE FIRMA */
+
+#aiPage .ai-firma-notice {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 11px 13px;
+
+  border: 1px solid #efdfb7;
+  border-left: 3px solid #d69b29;
+  border-radius: 7px;
+
+  background: #fff8e8;
+  color: #916313;
+}
+
+#aiPage .ai-firma-notice > i {
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+#aiPage .ai-firma-notice > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+#aiPage .ai-firma-notice strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#aiPage .ai-firma-notice span {
+  font-size: 11px;
+}
+
+#aiPage .ai-firma-notice small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   47. DOCUMENTOS DEL AMPARO INDIRECTO
+========================================================= */
+
+#aiPage .ai-document-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 14px;
+}
+
+#aiPage .ai-document-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 20px 14px;
+
+  border: 1px dashed #9bb9d9;
+  border-radius: 8px;
+
+  background: #f8fbff;
+
+  text-align: center;
+  cursor: pointer;
+}
+
+#aiPage .ai-document-upload:hover {
+  background: #edf5ff;
+  border-color: var(--ai-primary);
+}
+
+#aiPage .ai-document-upload > i {
+  color: var(--ai-primary);
+  font-size: 25px;
+}
+
+#aiPage .ai-document-upload > strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#aiPage .ai-document-upload > span {
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
+
+#aiPage #aiDocumentoArchivo {
+  width: 100%;
+  max-width: 290px;
+  padding: 7px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+
+  background: #ffffff;
+  color: var(--ai-text-secondary);
+
+  font-size: 11px;
+}
+
+#aiPage #aiDocumentoArchivo::file-selector-button {
+  margin-right: 7px;
+  padding: 7px 10px;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#aiPage #aiDocumentoSeleccionado {
+  overflow-wrap: anywhere;
+}
+
+#aiPage .ai-document-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 12px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #f8fafc;
+}
+
+#aiPage .ai-document-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 37px;
+  height: 43px;
+
+  border-radius: 7px;
+
+  font-size: 20px;
+}
+
+#aiPage .ai-document-icon.pdf {
+  background: #fff0ef;
+  color: #c03932;
+}
+
+#aiPage .ai-document-icon.word {
+  background: #e8f1ff;
+  color: var(--ai-primary);
+}
+
+#aiPage .ai-document-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+#aiPage .ai-document-info > strong {
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#aiPage .ai-document-info > span:not(.ai-status),
+#aiPage .ai-document-info > small {
+  color: var(--ai-text-secondary);
+  font-size: 10px;
+}
+
+#aiPage .ai-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+#aiPage .ai-document-actions button {
+  min-height: 31px;
+  padding: 6px 9px;
+  font-size: 11px;
+}
+
+#aiPage .ai-informe-record-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#aiPage .ai-informe-record-actions button:only-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1150px) {
+  #aiPage .ai-document-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  #aiPage .ai-document-card {
+    flex-wrap: wrap;
+  }
+
+  #aiPage .ai-document-actions {
+    width: 100%;
+  }
+
+  #aiPage .ai-informe-record-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* =========================================================
+   49. ELIMINAR DOCUMENTOS
+========================================================= */
+
+#aiPage .ai-document-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 31px;
+  padding: 6px 9px;
+
+  border: 1px solid #f0ccc9;
+  border-radius: 7px;
+
+  background: #fff5f5;
+  color: #c03932;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+#aiPage .ai-document-delete-btn:hover {
+  background: #c03932;
+  border-color: #c03932;
+  color: #ffffff;
+}
+
+#aiPage .ai-document-delete-btn:active {
+  background: #a92f29;
+}
+/* =========================================================
+   49. ELIMINAR DOCUMENTOS
+========================================================= */
+
+#aiPage .ai-document-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 31px;
+  padding: 6px 9px;
+
+  border: 1px solid #f0ccc9;
+  border-radius: 7px;
+
+  background: #fff5f5;
+  color: #c03932;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+#aiPage .ai-document-delete-btn:hover {
+  background: #c03932;
+  border-color: #c03932;
+  color: #ffffff;
+}
+
+#aiPage .ai-document-delete-btn:active {
+  background: #a92f29;
+}
+
+/* =========================================================
+   50. RESOLUCIONES DEL JUZGADO
+========================================================= */
+
+#aiPage .ai-resolucion-layout {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  align-items: start;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+#aiPage .ai-resolucion-layout > section {
+  min-width: 0;
+}
+
+#aiPage #aiResolucionForm {
+  gap: 13px;
+}
+
+#aiPage #aiResolucionForm textarea {
+  min-height: 75px;
+}
+
+#aiPage #aiResolucionForm .ai-local-actions {
+  padding-top: 12px;
+}
+
+#aiPage #aiResolucionForm .ai-local-actions button {
+  min-width: 150px;
+}
+
+#aiPage .ai-resolucion-layout .ai-detail-record {
+  gap: 12px;
+  padding: 13px;
+}
+
+#aiPage .ai-resolucion-layout .ai-detail-empty {
+  min-height: 150px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+  #aiPage .ai-resolucion-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+/* =========================================================
+   51. CUMPLIMIENTOS DE AMPAROS INDIRECTOS
+========================================================= */
+
+/* BARRA SUPERIOR */
+
+#aiPage .ai-cumplimiento-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 12px 14px;
+
+  border: 1px solid #cfe8da;
+  border-left: 3px solid #24945c;
+  border-radius: 8px;
+
+  background: #eff9f3;
+}
+
+#aiPage .ai-cumplimiento-toolbar > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#aiPage .ai-cumplimiento-toolbar strong {
+  color: var(--ai-success);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#aiPage .ai-cumplimiento-toolbar small {
+  color: #567565;
+  font-size: 11px;
+}
+
+/* CONTADORES */
+
+#aiPage .ai-cumplimiento-metricas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#aiPage .ai-cumplimiento-metricas > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  min-height: 65px;
+  padding: 10px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #f8fafc;
+}
+
+#aiPage .ai-cumplimiento-metricas strong {
+  color: var(--ai-primary);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+#aiPage .ai-cumplimiento-metricas span {
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
+
+/* DISTRIBUCIÓN */
+
+#aiPage .ai-cumplimiento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+#aiPage .ai-cumplimiento-grid > article:only-child {
+  grid-column: 1 / -1;
+}
+
+/* PLAZOS */
+
+#aiPage .ai-cumplimiento-plazo {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  padding: 12px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
+
+  background: #ffffff;
+}
+
+#aiPage .ai-cumplimiento-plazo form {
+  padding-top: 10px;
+  border-top: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-cumplimiento-plazo .ai-local-actions {
+  padding: 0;
+  border: 0;
+}
+
+/* PREPARACIÓN */
+
+#aiPage .ai-cumplimiento-details {
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+#aiPage .ai-cumplimiento-details summary {
+  padding: 11px 13px;
+
+  background: var(--ai-primary-soft);
+  color: var(--ai-primary);
+
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#aiPage .ai-cumplimiento-details summary i {
+  margin-right: 5px;
+}
+
+#aiPage .ai-cumplimiento-details form {
+  padding: 13px;
+}
+
+#aiPage .ai-cumplimiento-details textarea {
+  min-height: 75px;
+}
+
+#aiPage .ai-cumplimiento-grid
+.ai-detail-record > button {
+  align-self: flex-start;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+  #aiPage .ai-cumplimiento-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  #aiPage .ai-cumplimiento-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #aiPage .ai-cumplimiento-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+}
+
+/* =========================================================
+   52. GESTIÓN Y SEGUIMIENTO DE CUMPLIMIENTOS
+========================================================= */
+
+#aiPage .ai-gestion-cumplimiento {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-width: 0;
+  padding-top: 13px;
+
+  border-top: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-gestion-cumplimiento > h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#aiPage .ai-gestion-documento {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
+
+  background: #ffffff;
+}
+
+#aiPage .ai-gestion-documento > i {
+  flex-shrink: 0;
+  color: var(--ai-primary);
+  font-size: 23px;
+}
+
+#aiPage .ai-gestion-documento > .fa-file-pdf {
+  color: #c03932;
+}
+
+#aiPage .ai-gestion-documento > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+#aiPage .ai-gestion-documento strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#aiPage .ai-gestion-documento small,
+#aiPage .ai-gestion-ayuda {
+  color: var(--ai-text-secondary);
+  font-size: 11px;
+}
+
+#aiPage .ai-gestion-documento button {
+  padding: 6px 9px;
+  font-size: 11px;
+  min-height: 31px;
+}
+
+#aiPage .ai-gestion-form {
+  padding: 13px;
+}
+
+#aiPage .ai-gestion-form input[type="file"] {
+  width: 100%;
+  padding: 7px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 6px;
+
+  font-size: 11px;
+}
+
+#aiPage .ai-gestion-cumplimiento
+.ai-local-notice p {
+  margin: 5px 0 0;
+}
+
+#aiPage .ai-gestion-cumplimiento
+.mesas-primary-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 700px) {
+
+  #aiPage .ai-gestion-documento {
+    flex-wrap: wrap;
+  }
+
+  #aiPage .ai-gestion-documento > div {
+    min-width: 150px;
+  }
+
+}
+/* =========================================================
+   54. INFORMES Y CUADERNILLO
+========================================================= */
+
+#aiPage .ai-consulta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* CONTADORES */
+
+#aiPage .ai-consulta-metricas {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+#aiPage .ai-consulta-metricas > div,
+#aiPage .ai-consulta-metricas > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-height: 76px;
+  padding: 12px;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+
+  background: #ffffff;
+}
+
+#aiPage .ai-consulta-metricas > button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#aiPage .ai-consulta-metricas > button:hover {
+  border-color: var(--ai-primary);
+  background: #f1f6fc;
+}
+
+#aiPage .ai-consulta-metricas strong {
+  color: var(--ai-primary);
+  font-size: 24px;
+  font-weight: 750;
+}
+
+#aiPage .ai-consulta-metricas span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* FILTROS */
+
+#aiPage .ai-consulta-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#aiPage .ai-consulta-filtros > label {
+  flex: 1;
+  min-width: 145px;
+}
+
+#aiPage .ai-consulta-filtros > label:first-child {
+  flex: 2;
+  min-width: 220px;
+}
+
+#aiPage .ai-consulta-filtros input,
+#aiPage .ai-consulta-filtros select {
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  font-size: 12px;
+}
+
+/* TABLAS */
+
+#aiPage .ai-consulta-tabla {
+  width: 100%;
+  overflow-x: auto;
+
+  border: 1px solid var(--ai-border);
+  border-radius: 8px;
+}
+
+#aiPage .ai-consulta-tabla table {
+  width: 100%;
+  min-width: 850px;
+
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#aiPage .ai-consulta-tabla th {
+  padding: 12px 10px;
+
+  background: #edf2f7;
+  color: #334155;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-align: left;
+  white-space: nowrap;
+
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-consulta-tabla td {
+  padding: 11px 10px;
+
+  background: #ffffff;
+  color: #334155;
+
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-consulta-tabla tr:last-child td {
+  border-bottom: 0;
+}
+
+#aiPage .ai-consulta-tabla tr:hover td {
+  background: #f8fafc;
+}
+
+#aiPage .ai-consulta-tabla td > small {
+  display: block;
+  margin-top: 5px;
+
+  color: #64748b;
+  font-size: 10px;
+}
+
+#aiPage .ai-consulta-tabla td > strong {
+  color: var(--ai-primary);
+  font-size: 12px;
+}
+
+#aiPage .ai-consulta-tabla .ai-status {
+  font-size: 10px;
+}
+
+#aiPage .ai-consulta-tabla button {
+  white-space: nowrap;
+  min-height: 31px;
+  padding: 6px 9px;
+  font-size: 11px;
+}
+
+#aiPage #aiConteoInformes,
+#aiPage #aiConteoCuadernillos {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* CUADERNILLO */
+
+#aiPage .ai-cuad-navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#aiPage .ai-cuad-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: start;
+  gap: 14px;
+}
+
+#aiPage .ai-cuad-grid > section {
+  min-width: 0;
+}
+
+#aiPage .ai-cuad-grid .ai-detail-record {
+  padding: 11px;
+  gap: 10px;
+}
+
+#aiPage .ai-cuad-grid .ai-detail-record h3 {
+  margin: 0;
+  font-size: 12px;
+}
+
+#aiPage .ai-cuad-grid .ai-gestion-documento {
+  flex-wrap: wrap;
+}
+
+/* BITÁCORA */
+
+#aiPage .ai-cuad-movimiento {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  padding: 11px;
+
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPage .ai-cuad-movimiento:last-child {
+  border-bottom: 0;
+}
+
+#aiPage .ai-cuad-movimiento > i {
+  color: var(--ai-primary);
+  margin-top: 3px;
+}
+
+#aiPage .ai-cuad-movimiento strong {
+  font-size: 12px;
+}
+
+#aiPage .ai-cuad-movimiento p {
+  margin: 5px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#aiPage .ai-cuad-movimiento small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+  #aiPage .ai-cuad-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+/* =========================================================
+   55. CUADERNILLO DOCUMENTAL DE AMPAROS INDIRECTOS
+========================================================= */
+
+#aiPage .ai-cuad-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* ENCABEZADO */
+
+#aiPage .ai-cuad-encabezado h2 {
+  margin: 5px 0;
+  font-size: 21px;
+  font-weight: 750;
+  color: #16354b;
+}
+
+#aiPage .ai-cuad-encabezado p {
+  margin: 6px 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* BUSCADOR Y FILTROS */
+
+#aiPage .ai-cuad-filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#aiPage .ai-cuad-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  flex: 1;
+  max-width: 1000px;
+
+  min-height: 43px;
+  padding: 0 13px;
+
+  border: 1px solid #d8dfe6;
+  border-radius: 8px;
+
+  background: #ffffff;
+}
+
+#aiPage .ai-cuad-busqueda > i {
+  color: #8799ad;
+  font-size: 13px;
+}
+
+#aiPage .ai-cuad-busqueda input {
+  flex: 1;
+  min-width: 0;
+
+  height: 42px;
+
+  border: 0;
+  outline: 0;
+
+  background: transparent;
+  color: #19364d;
+
+  font-size: 12px;
+}
+
+#aiPage #aiCuadFiltro {
+  min-height: 43px;
+  padding: 0 12px;
+
+  border: 1px solid #d8dfe6;
+  border-radius: 8px;
+
+  color: #334155;
+  background: #ffffff;
+
+  font-size: 12px;
+}
+
+/* TABLA */
+
+#aiPage .ai-cuad-tabla {
+  min-width: 950px;
+}
+
+#aiPage .ai-cuad-tabla td {
+  height: 64px;
+  padding: 12px;
+}
+
+#aiPage .ai-cuad-tabla th {
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+#aiPage .ai-cuad-tabla td:nth-child(5) {
+  min-width: 160px;
+}
+
+/* PROGRESO DOCUMENTAL */
+
+.ai-cuad-progreso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+}
+
+.ai-cuad-progreso > strong {
+  font-size: 11px;
+  white-space: nowrap;
+  color: #16354b;
+}
+
+.ai-cuad-barra {
+  flex: 1;
+  height: 7px;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+
+  background: #e3ecf9;
+}
+
+.ai-cuad-barra > div {
+  height: 100%;
+
+  border-radius: 20px;
+
+  background: #1768cf;
+
+  transition: width 0.25s ease;
+}
+
+.ai-cuad-barra > div.completa {
+  background: #23935b;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+#modal.show:has(#aiCuadernilloModal) .modal-content {
+  width: min(1050px, 95vw);
+  max-width: 1050px;
+  max-height: 94vh;
+  overflow: hidden;
+}
+
+#aiCuadernilloModal {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-height: 88vh;
+
+  color: #16354b;
+}
+
+#aiCuadernilloModal .mesas-modal-header {
+  flex-shrink: 0;
+
+  padding: 20px 22px;
+
+  border-bottom: 1px solid #e1e5ea;
+}
+
+#aiCuadernilloModal .mesas-modal-header h2 {
+  font-size: 20px;
+}
+
+#aiCuadernilloModal .mesas-modal-header p {
+  font-size: 11px;
+}
+
+#aiCuadernilloModal .ai-cuad-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+
+  flex: 1;
+  min-height: 0;
+
+  padding: 15px 22px;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#aiCuadernilloModal .ai-cuad-aviso {
+  padding: 12px 14px;
+
+  border-radius: 6px;
+
+  color: #245b9e;
+  background: #e8f0fc;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#aiCuadernilloModal .ai-cuad-aviso.secundario {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+/* RESUMEN */
+
+#aiCuadernilloModal .ai-cuad-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  color: #16354b;
+  font-size: 12px;
+}
+
+#aiCuadernilloModal .ai-cuad-resumen
+.ai-cuad-progreso > strong {
+  display: none;
+}
+
+/* SECCIONES */
+
+#aiCuadernilloModal .ai-cuad-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#aiCuadernilloModal .ai-cuad-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 14px;
+  min-height: 60px;
+
+  border: 1px solid #dce3e9;
+  border-radius: 8px;
+
+  background: #ffffff;
+}
+
+#aiCuadernilloModal .ai-cuad-item.documentado {
+  border-color: #d0e4d8;
+  background: #fcfefd;
+}
+
+/* INDICADOR DOCUMENTADO */
+
+#aiCuadernilloModal .ai-cuad-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 25px;
+  height: 25px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #e0e6ec;
+  border-radius: 50%;
+
+  background: #f3f5f8;
+  color: #93a2b3;
+
+  font-size: 10px;
+}
+
+#aiCuadernilloModal .ai-cuad-check.completo {
+  color: #238b57;
+  background: #e6f5ec;
+  border-color: #c5e5d3;
+}
+
+/* INFORMACIÓN */
+
+#aiCuadernilloModal .ai-cuad-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+#aiCuadernilloModal .ai-cuad-item-info > strong {
+  color: #16354b;
+  font-weight: 700;
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+#aiCuadernilloModal .ai-cuad-item-info > small {
+  color: #77889a;
+  font-size: 10px;
+}
+
+#aiCuadernilloModal .ai-cuad-nombre {
+  color: #238b57;
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+/* BOTONES */
+
+#aiCuadernilloModal .ai-cuad-item-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 6px;
+  max-width: 48%;
+}
+
+#aiCuadernilloModal .ai-cuad-item-acciones button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 8px 10px;
+  min-height: 33px;
+
+  border: 1px solid #b9cfe4;
+  border-radius: 6px;
+
+  color: #1768cf;
+  background: #ffffff;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#aiCuadernilloModal .ai-cuad-item-acciones button:hover {
+  background: #edf4fd;
+  border-color: #1768cf;
+}
+
+#aiCuadernilloModal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* PIE DEL MODAL */
+
+#aiCuadernilloModal .mesas-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 13px 22px;
+  flex-shrink: 0;
+
+  border-top: 1px solid #e1e5ea;
+}
+
+#aiCuadernilloModal .ai-cuad-estado-footer {
+  color: #64748b;
+  font-size: 11px;
+}
+
+#aiCuadernilloModal .ai-cuad-error {
+  padding: 10px;
+
+  border: 1px solid #e5b8b8;
+  border-radius: 6px;
+
+  color: #a42d2d;
+  background: #fdf0f0;
+
+  font-size: 12px;
+}
+
+#aiCuadernilloModal [hidden] {
+  display: none !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+  #aiPage .ai-cuad-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #aiCuadernilloModal .ai-cuad-item {
+    flex-wrap: wrap;
+  }
+
+  #aiCuadernilloModal .ai-cuad-item-acciones {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-end;
+  }
+
+  #aiCuadernilloModal .ai-cuad-modal-body {
+    padding: 12px;
+  }
+
+}
+/* =========================================================
    FIN DEL CSS DE AMPAROS INDIRECTOS
 ========================================================= */
