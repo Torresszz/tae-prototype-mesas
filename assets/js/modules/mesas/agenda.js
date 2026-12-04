@@ -610,6 +610,43 @@ function configurarEventosAgenda(
 
 
 // ============================================================
+// ATAJO DESDE UNA NOTIFICACIÓN
+// Abre el formulario de agenda del evento ligado al aviso
+// (audiencia, calificación, promoción o exhorto).
+// Devuelve false si el evento ya no existe.
+// ============================================================
+
+export function agendarDesdeAviso(eventoId, onSaved = null) {
+  const evento =
+    getEventosAgenda().find(
+      (item) =>
+        item.id === eventoId,
+    );
+
+  if (!evento) {
+    return false;
+  }
+
+  openEventoForm({
+    evento,
+
+    agenda:
+      evento.agenda || "",
+
+    tipoInicial:
+      evento.tipo,
+
+    fechaInicial:
+      evento.fecha,
+
+    onSaved,
+  });
+
+  return true;
+}
+
+
+// ============================================================
 // MODAL CREAR / EDITAR EVENTO
 // T-10
 // ============================================================
