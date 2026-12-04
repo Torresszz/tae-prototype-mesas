@@ -141,15 +141,62 @@ export function sincronizarNotificacionesEvento(evento) {
     return [];
   }
 
+  // Guarda la posposición de los avisos actuales para no perderla
+  // si el evento se edita sin cambiar su fecha de aviso.
+  const anteriores =
+    getNotificacionesAgenda().filter(
+      (notificacion) =>
+        notificacion.eventoId === evento.id,
+    );
+
   // Borra los avisos anteriores.
   eliminarNotificacionesEvento(
     evento.id,
   );
 
   // Los vuelve a generar con la nueva fecha/tipo.
-  return generarNotificacionesEvento(
-    evento,
-  );
+  const nuevas =
+    generarNotificacionesEvento(
+      evento,
+    );
+
+  const conPosposicion =
+    nuevas
+      .map(
+        (nueva) => {
+          const previa =
+            anteriores.find(
+              (item) =>
+                item.destinatario === nueva.destinatario &&
+                item.fechaAviso === nueva.fechaAviso &&
+                item.pospuestaHasta,
+            );
+
+          return previa
+            ? {
+                ...nueva,
+                pospuestaHasta:
+                  previa.pospuestaHasta,
+              }
+            : null;
+        },
+      )
+      .filter(Boolean);
+
+  if (conPosposicion.length) {
+    saveData(
+      KEY_NOTIFICACIONES,
+      getNotificacionesAgenda().map(
+        (notificacion) =>
+          conPosposicion.find(
+            (item) =>
+              item.id === notificacion.id,
+          ) || notificacion,
+      ),
+    );
+  }
+
+  return nuevas;
 }
 
 
@@ -263,47 +310,125 @@ export function posponerNotificacion(id, hastaISO) {
 }
 
 
-// Fecha-hora (ISO) resultante de posponer `cantidad` minutos u horas
-// a partir de ahora. Devuelve "" si el dato no es válido.
-export function calcularPosposicion(cantidad, unidad) {
-  const valor =
-    Number(cantidad);
+// ------------------------------------------------------------
+// FECHAS HÁBILES (lunes a viernes)
+// ------------------------------------------------------------
 
-  const milisegundos =
-    unidad === "horas"
-      ? 3600000
-      : unidad === "minutos"
-        ? 60000
-        : 0;
+function fechaDesdeISO(fechaISO) {
+  const partes =
+    String(fechaISO || "")
+      .slice(0, 10)
+      .split("-")
+      .map(Number);
 
   if (
-    !Number.isFinite(valor) ||
-    valor <= 0 ||
-    !milisegundos
+    partes.length !== 3 ||
+    partes.some(
+      (valor) =>
+        !Number.isFinite(valor),
+    )
   ) {
-    return "";
+    return null;
   }
 
-  const hasta =
-    new Date(
-      Date.now() +
-      valor * milisegundos,
-    );
+  const [anio, mes, dia] = partes;
 
-  return Number.isNaN(hasta.getTime())
-    ? ""
-    : hasta.toISOString();
+  const fecha =
+    new Date(anio, mes - 1, dia);
+
+  // Descarta fechas inexistentes (p. ej. 31 de febrero).
+  if (
+    fecha.getFullYear() !== anio ||
+    fecha.getMonth() !== mes - 1 ||
+    fecha.getDate() !== dia
+  ) {
+    return null;
+  }
+
+  return fecha;
 }
 
 
-// Inicio (00:00, hora local) del día siguiente.
-export function inicioDiaSiguienteISO() {
-  const manana =
+// ¿La fecha (YYYY-MM-DD) cae de lunes a viernes?
+export function esDiaHabil(fechaISO) {
+  const fecha =
+    fechaDesdeISO(fechaISO);
+
+  if (!fecha) {
+    return false;
+  }
+
+  const dia =
+    fecha.getDay();
+
+  return dia >= 1 && dia <= 5;
+}
+
+
+// Primer día hábil (lunes a viernes) posterior a hoy, YYYY-MM-DD.
+// Es la fecha mínima que se puede elegir para posponer un aviso.
+export function siguienteDiaHabilISO() {
+  const fecha =
     new Date();
 
-  manana.setHours(24, 0, 0, 0);
+  fecha.setHours(0, 0, 0, 0);
 
-  return manana.toISOString();
+  do {
+    fecha.setDate(
+      fecha.getDate() + 1,
+    );
+  } while (
+    fecha.getDay() === 0 ||
+    fecha.getDay() === 6
+  );
+
+  return formatearFechaISO(fecha);
+}
+
+
+// Mensaje de error si la fecha no es válida para posponer;
+// cadena vacía si es válida.
+export function validarFechaPosposicion(fechaISO) {
+  if (!fechaISO) {
+    return "Elige la fecha en que quieres que vuelva el aviso.";
+  }
+
+  if (!fechaDesdeISO(fechaISO)) {
+    return "La fecha no es válida.";
+  }
+
+  const hoy =
+    hoyISO();
+
+  if (fechaISO < hoy) {
+    return "No puedes elegir una fecha anterior a la actual.";
+  }
+
+  if (!esDiaHabil(fechaISO)) {
+    return "Solo se pueden elegir días de lunes a viernes.";
+  }
+
+  if (fechaISO === hoy) {
+    return "Elige una fecha posterior a hoy; el aviso ya está activo hoy.";
+  }
+
+  return "";
+}
+
+
+// Fecha-hora (ISO) de las 00:00 (hora local) de la fecha elegida.
+// Devuelve "" si la fecha no es válida para posponer.
+export function calcularPosposicionFecha(fechaISO) {
+  if (validarFechaPosposicion(fechaISO)) {
+    return "";
+  }
+
+  const fecha =
+    fechaDesdeISO(fechaISO);
+
+  return fecha
+    ? fecha.toISOString()
+    : "";
 }
 
 

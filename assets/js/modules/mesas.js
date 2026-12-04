@@ -75,10 +75,13 @@ import {
   getAvisosAgendaPendientes,
   marcarNotificacionLeida,
   posponerNotificacion,
-  calcularPosposicion,
-  inicioDiaSiguienteISO,
+  calcularPosposicionFecha,
+  validarFechaPosposicion,
+  siguienteDiaHabilISO,
   proximaReaparicionAviso,
 } from "./mesas/notificaciones.js";
+
+import { agendarDesdeAviso } from "./mesas/agenda.js";
 
 import {
   etiquetaTipoEventoAgenda,
@@ -380,6 +383,13 @@ function setupEvents() {
 
         if (action === "posponer" && notificacionId) {
           openPosponerAviso(notificacionId);
+        }
+
+        // Atajo: abre el formulario de agenda del evento del aviso.
+        if (action === "agendar" && agendaButton.dataset.eventoId) {
+          agendarDesdeAviso(agendaButton.dataset.eventoId, () =>
+            renderMesas(),
+          );
         }
 
         return;
@@ -848,6 +858,16 @@ function renderAgendaAlertItem(alerta) {
             Posponer
           </button>
 
+          <button
+            type="button"
+            class="mesas-alert-read-btn"
+            data-agenda-alert-action="agendar"
+            data-evento-id="${escapeHTML(alerta.eventoId)}"
+          >
+            <i class="fa-regular fa-calendar-plus"></i>
+            Agendar
+          </button>
+
         </div>
 
       </div>
@@ -953,7 +973,7 @@ function renderAlerts(registros) {
 
 // ============================================================
 // POSPONER AVISO DE AGENDA
-// Tiempo abierto (minutos u horas) o hasta el día siguiente.
+// Se elige una fecha futura de lunes a viernes.
 // ============================================================
 
 function formatearFechaHora(iso) {
@@ -996,8 +1016,12 @@ function openPosponerAviso(notificacionId) {
     return;
   }
 
+  const tipoAviso = etiquetaTipoEventoAgenda(aviso.tipo);
+
+  const horaAviso = aviso.hora ? ` · ${aviso.hora}` : "";
+
   showModal(`
-    <div class="mesas-modal-shell mesas-agenda-modal">
+    <div class="mesas-modal-shell mesas-posponer-modal">
 
       <header class="mesas-modal-header">
 
@@ -1012,8 +1036,7 @@ function openPosponerAviso(notificacionId) {
           </h2>
 
           <p>
-            Expediente
-            ${escapeHTML(aviso.expediente)}
+            Elige el día en que quieres que vuelva a aparecer.
           </p>
 
         </div>
@@ -1023,35 +1046,56 @@ function openPosponerAviso(notificacionId) {
 
       <div class="mesas-modal-body">
 
-        <div class="mesas-agenda-form-grid">
+        <div class="mesas-posponer-resumen">
 
-          <label class="mesas-agenda-field">
-            <span>Posponer por</span>
+          <div class="mesas-posponer-resumen-icon">
+            <i class="fa-regular fa-calendar"></i>
+          </div>
 
-            <input
-              type="number"
-              id="posponerCantidad"
-              min="1"
-              step="1"
-              value="30"
-            >
-          </label>
+          <div class="mesas-posponer-resumen-texto">
 
-          <label class="mesas-agenda-field">
-            <span>Unidad</span>
+            <strong>
+              ${escapeHTML(aviso.expediente)}
+            </strong>
 
-            <select id="posponerUnidad">
-              <option value="minutos">Minutos</option>
-              <option value="horas">Horas</option>
-            </select>
-          </label>
+            <span>
+              ${escapeHTML(tipoAviso)}
+              ·
+              ${escapeHTML(formatFecha(aviso.fechaEvento))}
+              ${escapeHTML(horaAviso)}
+            </span>
+
+          </div>
 
         </div>
 
-        <p
-          class="mesas-upload-help"
+
+        <label class="mesas-posponer-campo">
+
+          <span>
+            Volver a avisar el día *
+            <small>Solo de lunes a viernes</small>
+          </span>
+
+          <input
+            type="date"
+            id="posponerFecha"
+            min="${escapeHTML(siguienteDiaHabilISO())}"
+            required
+          >
+
+        </label>
+
+
+        <div
+          class="mesas-posponer-preview"
           id="posponerVistaPrevia"
-        ></p>
+          hidden
+        >
+          <i class="fa-regular fa-bell"></i>
+
+          <span id="posponerVistaPreviaTexto"></span>
+        </div>
 
         <p
           class="mesas-form-error"
@@ -1074,15 +1118,6 @@ function openPosponerAviso(notificacionId) {
 
         <button
           type="button"
-          class="mesas-modal-cancel"
-          id="posponerHastaManana"
-        >
-          <i class="fa-regular fa-sun"></i>
-          Hasta mañana
-        </button>
-
-        <button
-          type="button"
           class="mesas-modal-confirm"
           id="confirmarPosponer"
         >
@@ -1095,11 +1130,11 @@ function openPosponerAviso(notificacionId) {
     </div>
   `);
 
-  const cantidad = document.getElementById("posponerCantidad");
-
-  const unidad = document.getElementById("posponerUnidad");
+  const fecha = document.getElementById("posponerFecha");
 
   const vistaPrevia = document.getElementById("posponerVistaPrevia");
+
+  const vistaPreviaTexto = document.getElementById("posponerVistaPreviaTexto");
 
   const error = document.getElementById("posponerError");
 
@@ -1110,32 +1145,25 @@ function openPosponerAviso(notificacionId) {
   };
 
   const actualizarVistaPrevia = () => {
-    const hasta = calcularPosposicion(cantidad.value, unidad.value);
+    const mensaje = fecha.value ? validarFechaPosposicion(fecha.value) : "";
 
-    vistaPrevia.textContent = hasta
-      ? `El aviso volverá a aparecer el ${formatearFechaHora(hasta)}`
+    mostrarError(mensaje);
+
+    const hasta = mensaje ? "" : calcularPosposicionFecha(fecha.value);
+
+    vistaPrevia.hidden = !hasta;
+
+    vistaPreviaTexto.textContent = hasta
+      ? `El aviso volverá a aparecer el ${new Date(hasta).toLocaleDateString(
+          "es-MX",
+          { dateStyle: "full" },
+        )}`
       : "";
   };
 
-  const aplicar = (hastaISO) => {
-    if (!posponerNotificacion(notificacionId, hastaISO)) {
-      mostrarError("Indica un tiempo válido, mayor a cero.");
+  fecha.addEventListener("input", actualizarVistaPrevia);
 
-      return;
-    }
-
-    closeForm();
-
-    renderMesas();
-  };
-
-  cantidad.addEventListener("input", () => {
-    mostrarError("");
-
-    actualizarVistaPrevia();
-  });
-
-  unidad.addEventListener("change", actualizarVistaPrevia);
+  fecha.addEventListener("change", actualizarVistaPrevia);
 
   document
     .getElementById("cancelarPosponer")
@@ -1143,18 +1171,32 @@ function openPosponerAviso(notificacionId) {
 
   document
     .getElementById("confirmarPosponer")
-    ?.addEventListener("click", () =>
-      aplicar(calcularPosposicion(cantidad.value, unidad.value)),
-    );
+    ?.addEventListener("click", () => {
+      const mensaje = validarFechaPosposicion(fecha.value);
 
-  document
-    .getElementById("posponerHastaManana")
-    ?.addEventListener("click", () => aplicar(inicioDiaSiguienteISO()));
+      if (mensaje) {
+        mostrarError(mensaje);
 
-  actualizarVistaPrevia();
+        return;
+      }
 
-  cantidad.focus();
-  cantidad.select();
+      if (
+        !posponerNotificacion(
+          notificacionId,
+          calcularPosposicionFecha(fecha.value),
+        )
+      ) {
+        mostrarError("No se pudo posponer el aviso. Intenta de nuevo.");
+
+        return;
+      }
+
+      closeForm();
+
+      renderMesas();
+    });
+
+  fecha.focus();
 }
 
 // ============================================================
