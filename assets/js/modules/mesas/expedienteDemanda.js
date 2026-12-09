@@ -274,8 +274,8 @@ function obtenerCalificacion(resultado) {
     prevenida: "Prevenida",
     prevenido: "Prevenida",
 
-    rechazar: "Rechazada",
-    rechazada: "Rechazada",
+    rechazar: "Incompetencia",
+    rechazada: "Incompetencia",
 
     desechar: "Desechada",
     desechada: "Desechada",

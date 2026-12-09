@@ -15,7 +15,28 @@ const ANCHOS = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,
 // Hoja tamaño oficio, como el formato que usan las mesas.
 const PAGINA = { ancho: 612, alto: 964 };
 const MARGEN = { x: 60, arriba: 70, abajo: 60 };
-const COLUMNAS = [26, 88, 104, 104, 170];
+// Ancho base de cada columna (la primera, sin título, siempre va).
+const ANCHOS_COLUMNA = { margen: 26, expediente: 88, actor: 104, demandado: 104, acuerdo: 170 };
+const TITULOS_COLUMNA = { margen: "", expediente: "EXP.", actor: "ACTOR", demandado: "DEMANDADO", acuerdo: "ACUERDO" };
+const TODAS_LAS_COLUMNAS = ["expediente", "actor", "demandado", "acuerdo"];
+const ANCHO_TOTAL = 492;
+
+// Columnas de la lista (configuración del Administrador guardada en la
+// lista). Las listas anteriores, sin configuración, salen completas.
+function columnasDeLista(lista) {
+  const elegidas = Array.isArray(lista.columnas) && lista.columnas.length
+    ? TODAS_LAS_COLUMNAS.filter((c) => lista.columnas.includes(c))
+    : TODAS_LAS_COLUMNAS;
+  const claves = ["margen", ...elegidas];
+  const base = claves.reduce((suma, c) => suma + ANCHOS_COLUMNA[c], 0);
+
+  // Se reparte el ancho total en proporción a los anchos base.
+  return claves.map((clave) => ({
+    clave,
+    titulo: TITULOS_COLUMNA[clave],
+    ancho: (ANCHOS_COLUMNA[clave] * ANCHO_TOTAL) / base,
+  }));
+}
 const TAMANO = 8.5;
 const INTERLINEA = 10.5;
 const RELLENO = 4;
@@ -201,6 +222,9 @@ function ensamblarPdf(paginas, pagina) {
 // GENERADOR
 // ------------------------------------------------------------
 export function generarPdfLista(lista) {
+  const columnas = columnasDeLista(lista);
+  const COLUMNAS = columnas.map((c) => c.ancho);
+  const conTerceros = lista.conTerceros !== false;
   const anchoTabla = COLUMNAS.reduce((a, b) => a + b, 0);
   const x0 = (PAGINA.ancho - anchoTabla) / 2;
   const tope = PAGINA.alto - MARGEN.arriba;
@@ -250,9 +274,9 @@ export function generarPdfLista(lista) {
 
   const encabezadoColumnas = () => {
     fila(
-      ["", "EXP.", "ACTOR", "DEMANDADO", "ACUERDO"].map((titulo, i) => ({
-        ancho: COLUMNAS[i],
-        renglones: [titulo],
+      columnas.map((columna) => ({
+        ancho: columna.ancho,
+        renglones: [columna.titulo],
       })),
     );
     y -= 6;
@@ -285,16 +309,19 @@ export function generarPdfLista(lista) {
   }
 
   filas.forEach((registro) => {
-    const celdas = [
-      [""],
-      partir(mayus(registro.expediente), COLUMNAS[1] - RELLENO * 2),
-      partir(mayus(registro.actor), COLUMNAS[2] - RELLENO * 2),
-      partir(mayus(registro.demandado), COLUMNAS[3] - RELLENO * 2),
-      partir(
-        (registro.acuerdos || []).map(mayus).join("\n\n"),
-        COLUMNAS[4] - RELLENO * 2,
-      ),
-    ];
+    const textoCelda = (clave) => {
+      if (clave === "margen") return "";
+      if (clave === "acuerdo") return (registro.acuerdos || []).map(mayus).join("\n\n");
+      if (clave === "demandado" && conTerceros && (registro.terceros || []).length) {
+        return `${mayus(registro.demandado)}\n\nTERCERO(S): ${mayus(registro.terceros.join(", "))}`;
+      }
+      return mayus(registro[clave]);
+    };
+    const celdas = columnas.map((columna) =>
+      columna.clave === "margen"
+        ? [""]
+        : partir(textoCelda(columna.clave), columna.ancho - RELLENO * 2),
+    );
 
     const total = Math.max(...celdas.map((c) => c.length));
 

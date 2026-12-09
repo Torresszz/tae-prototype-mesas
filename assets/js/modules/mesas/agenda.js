@@ -15,6 +15,7 @@ import {
   etiquetaTipoEventoAgenda,
   iconoTipoEventoAgenda,
 } from "./catalogos.js";
+import { mesaDeExpediente as mesaDeExpedienteRegla } from "./mesaUtils.js";
 
 import { agendaDeEvento, etiquetaAgenda } from "./catalogos.js";
 
@@ -1684,70 +1685,9 @@ function getExpedientesPermitidos() {
 // MISMA REGLA UTILIZADA ACTUALMENTE EN mesas.js
 // ============================================================
 
-function mesaDeExpediente(
-  expediente,
-) {
-  const numero =
-    getNumeroExpediente(
-      expediente,
-    );
-
-  const {
-    consecutivo,
-    anio,
-  } =
-    parseNumero(
-      numero,
-    );
-
-  const anioFecha =
-    Number(
-      String(
-        expediente.fechaRecepcion ||
-        expediente.fecha ||
-        expediente.creadoEn ||
-        "",
-      ).slice(0, 4),
-    );
-
-  const anioEfectivo =
-    anio ||
-    anioFecha ||
-    null;
-
-  const texto = [
-    numero,
-    expediente.tipo,
-    expediente.clasificacion,
-    expediente.asunto,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-
-  if (
-    /\bOJC\b/i.test(texto) ||
-    (
-      anioEfectivo &&
-      anioEfectivo <= 2021
-    )
-  ) {
-    return 3;
-  }
-
-
-  if (
-    consecutivo === null
-  ) {
-    return 1;
-  }
-
-
-  return (
-    consecutivo % 2 === 0
-      ? 1
-      : 2
-  );
+function mesaDeExpediente(expediente) {
+  // La regla vive en un solo lugar: mesaUtils.js
+  return mesaDeExpedienteRegla(expediente);
 }
 
 

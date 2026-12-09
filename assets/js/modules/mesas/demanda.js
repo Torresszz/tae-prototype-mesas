@@ -30,6 +30,7 @@ import {
   validarArchivoDocumento,
 } from "./documentosFirma.js";
 import { etiquetaCategoriaDemanda } from "./catalogos.js";
+import { abrirTerceros, tercerosConEtiqueta } from "./terceros.js";
 
 import {
   getExpedientesMesaActual,
@@ -525,7 +526,25 @@ function renderAccionesDemanda(item) {
 
   const acuerdoListo = tieneAcuerdoGuardado(registro);
 
-  const estado = registro.radicacion || "en-proceso";
+    const estado = registro.radicacion || "en-proceso";
+
+  // Terceros registrados por Oficialía (botón solo si hay).
+  const terceros = tercerosConEtiqueta(item.numero);
+  const negados = terceros.filter((t) => t.negado).length;
+  const botonTerceros = terceros.length
+    ? `
+        <button
+          type="button"
+          class="mesas-secondary-btn"
+          data-demanda-action="terceros"
+          data-expediente="${numero}"
+          title="Terceros de la demanda"
+        >
+          <i class="fa-solid fa-users"></i>
+          Terceros (${terceros.length})${negados ? ` · ${negados} se niega${negados > 1 ? "n" : ""}` : ""}
+        </button>
+      `
+    : "";
 
   if (estado === "en-proceso") {
     return `
@@ -537,10 +556,11 @@ function renderAccionesDemanda(item) {
           data-demanda-action="ver"
           data-expediente="${numero}"
         >
-          <i class="fa-regular fa-eye"></i>
+                    <i class="fa-regular fa-eye"></i>
           Ver
         </button>
 
+        ${botonTerceros}
 
         <button
           type="button"
@@ -586,10 +606,11 @@ function renderAccionesDemanda(item) {
         data-demanda-action="ver"
         data-expediente="${numero}"
       >
-        <i class="fa-regular fa-eye"></i>
+                <i class="fa-regular fa-eye"></i>
         Ver
       </button>
 
+      ${botonTerceros}
 
       ${renderBotonesFlujo(estado, {
         actionAttr: "data-demanda-action",
@@ -689,6 +710,11 @@ function configurarEventosDemanda(vista) {
 
       case "ver":
         openDetalleDemanda(numero);
+
+        break;
+
+            case "terceros":
+        abrirTerceros(numero, renderDemanda);
 
         break;
 
@@ -827,8 +853,8 @@ function openAtenderCalificar(numero) {
 
             ${renderOpcionCalificacion(
               "rechazar",
-              "Rechazar",
-              "No procede la radicación de la demanda.",
+              "Incompetencia",
+              "El Tribunal no es competente para conocer de la demanda.",
               resultado,
             )}
 
@@ -967,7 +993,7 @@ function openAtenderCalificar(numero) {
             id="demandaCalificacionNotas"
             class="mesas-textarea"
             rows="4"
-            placeholder="Opcional. Obligatorio únicamente para Rechazar u Otro."
+            placeholder="Opcional. Obligatorio únicamente para Incompetencia u Otro."
           >${escapeHTML(calificacion.notas || "")}</textarea>
 
 
@@ -1177,7 +1203,7 @@ async function guardarAtencionDemanda(numero) {
 
   if ((resultado === "rechazar" || resultado === "otro") && !notas) {
     mostrarErrorCalificacion(
-      "Las observaciones son obligatorias cuando seleccionas Rechazar u Otro.",
+      "Las observaciones son obligatorias cuando seleccionas Incompetencia u Otro.",
     );
 
     return;
@@ -2414,7 +2440,7 @@ function etiquetaCalificacion(value) {
 
     prevenir: "Prevenir",
 
-    rechazar: "Rechazar",
+    rechazar: "Incompetencia",
 
     otro: "Otro",
   };

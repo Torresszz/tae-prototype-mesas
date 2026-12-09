@@ -15,6 +15,7 @@
     { "id": "pago-prestacion", "nombre": "Pago de prestación", "activo": true },
     { "id": "pago-salarios", "nombre": "Pago de salarios", "activo": true },
     { "id": "cuotas-imss", "nombre": "Cuotas IMSS", "activo": true },
+    { "id": "antiguedad", "nombre": "Antigüedad", "activo": true },
     { "id": "otros", "nombre": "Otros", "activo": true }
   ]
 }

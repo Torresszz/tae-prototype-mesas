@@ -68,8 +68,8 @@ export function parseNumeroExpediente(numero) {
 // ============================================================
 // ASIGNACIÓN DE MESA
 //
-// Mesa 1 = pares
-// Mesa 2 = impares
+// Mesa 1 = impares
+// Mesa 2 = pares
 // Mesa 3 = OJC y expedientes de 2021 o anteriores
 // ============================================================
 
@@ -104,6 +104,8 @@ export function mesaDeExpediente(expediente) {
   const texto = [
     numero,
     expediente?.tipo,
+    // Órgano capturado por Oficialía (TAE / OJC / OCL) ⚠️
+    expediente?.organo,
     expediente?.clasificacion,
     expediente?.asunto,
   ]

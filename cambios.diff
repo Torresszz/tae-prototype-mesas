@@ -1,1251 +1,1299 @@
-diff --git a/assets/css/mesasAmparosDirectos.css b/assets/css/mesasAmparosDirectos.css
-index 61933e4..dce7e95 100644
---- a/assets/css/mesasAmparosDirectos.css
-+++ b/assets/css/mesasAmparosDirectos.css
-@@ -678,3 +678,230 @@
-   margin: 6px 0;
-   color: #60758a;
+diff --git a/base/tae-prototype-mesas/assets/css/admin.css b/work/tae-prototype-mesas/assets/css/admin.css
+index 22a8e8f..69005e8 100644
+--- a/base/tae-prototype-mesas/assets/css/admin.css
++++ b/work/tae-prototype-mesas/assets/css/admin.css
+@@ -141,3 +141,16 @@
+   text-align: center;
+   font-size: 12px;
+ }
++
++/* Administrador · Listas */
++.admin-listas-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
++.admin-listas-tab { padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: #64748b; font: inherit; font-weight: 600; cursor: pointer; }
++.admin-listas-tab.active { border-bottom-color: #1d4ed8; color: #1d4ed8; }
++.admin-listas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
++.admin-listas-grid h3 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
++.admin-listas-grid .section-subtitle { margin-bottom: 12px; }
++.admin-listas-opcion { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; cursor: pointer; }
++.admin-listas-opcion input { margin-top: 3px; }
++.admin-listas-opcion strong { display: block; color: #0f172a; font-size: 13px; }
++.admin-listas-opcion small { display: block; margin-top: 2px; color: #64748b; font-size: 11px; }
++.admin-listas-pie { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; color: #64748b; }
+diff --git a/base/tae-prototype-mesas/assets/css/demandas.css b/work/tae-prototype-mesas/assets/css/demandas.css
+index 2408027..1f37a10 100644
+--- a/base/tae-prototype-mesas/assets/css/demandas.css
++++ b/work/tae-prototype-mesas/assets/css/demandas.css
+@@ -2013,3 +2013,53 @@
+     grid-column: auto;
+   }
  }
 +
 +/* ============================================================
-+   NOTIFICACIONES: calendario + Posponer / Agendar (tcc.js)
++   VARIOS NOMBRES (PERSONA FÍSICA)
 +   ============================================================ */
-+.mampd-tcc-alerta-calendario {
-+  display: grid;
-+  grid-template-columns: 1fr 92px;
-+  gap: 6px;
++.demanda-nombres {
++  display: flex !important;
++  flex-direction: column !important;
++  gap: 8px !important;
 +}
-+.mampd-tcc-alerta-calendario input {
-+  width: 100%;
-+  min-width: 0;
-+  padding: 5px 6px;
-+  border: 1px solid #d6dee8;
-+  border-radius: 6px;
-+  background: #fff;
-+  font: inherit;
-+  font-size: 12px;
-+  color: #102b45;
++.demanda-nombre-extra {
++  display: flex !important;
++  gap: 6px !important;
++  align-items: center !important;
 +}
-+.mampd-tcc-alerta-rapidas {
-+  display: grid;
-+  grid-template-columns: repeat(4, 1fr);
-+  gap: 4px;
++.demanda-nombre-extra input {
++  flex: 1 !important;
 +}
-+.mampd-tcc-alerta-rapidas .mesas-secondary-btn {
-+  padding: 3px 4px;
-+  font-size: 10px;
++.demanda-nombre-quitar {
++  flex: 0 0 34px !important;
++  height: 34px !important;
++  border: 1px solid #d3dde7 !important;
++  border-radius: 7px !important;
++  background: #fff !important;
++  color: #8a9bb0 !important;
++  cursor: pointer !important;
 +}
-+.mampd-tcc-alerta-acciones .mesas-primary-btn {
-+  justify-content: center;
-+  padding: 5px 6px;
-+  font-size: 11px;
++.demanda-nombre-quitar:hover {
++  color: #df4953 !important;
++  border-color: #df4953 !important;
 +}
-+.mampd-tcc-alerta-ayuda {
-+  color: #6b7f94;
-+  font-size: 10px;
-+  line-height: 1.35;
++.demanda-nombre-add {
++  display: inline-flex !important;
++  align-items: center !important;
++  gap: 6px !important;
++  margin-top: 8px !important;
++  padding: 6px 12px !important;
++  border: 1px dashed #2b6cb0 !important;
++  border-radius: 7px !important;
++  background: #f2f7fd !important;
++  color: #2b6cb0 !important;
++  font-size: 12px !important;
++  font-weight: 600 !important;
++  cursor: pointer !important;
 +}
-+.mampd-tcc-alerta-agendado,
-+.mampd-tcc-agendado {
-+  color: #1d6b43;
-+  font-weight: 700;
++.demanda-nombre-add[hidden] {
++  display: none !important;
 +}
-+.mampd-tcc-alerta-agendado {
-+  font-size: 11px;
++.demanda-nombre-add:hover {
++  background: #e3eefb !important;
 +}
+diff --git a/base/tae-prototype-mesas/assets/css/mesasFase6.css b/work/tae-prototype-mesas/assets/css/mesasFase6.css
+index fe07e49..658af10 100644
+--- a/base/tae-prototype-mesas/assets/css/mesasFase6.css
++++ b/work/tae-prototype-mesas/assets/css/mesasFase6.css
+@@ -433,3 +433,11 @@
+ .mesas-listas-table td p:last-child { margin-bottom: 0; }
+ [data-mesas-vista="listas"] .mesas-fase4-header { align-items: flex-start; gap: 16px; }
+ [data-mesas-vista="listas"] .mesas-primary-btn[disabled] { opacity: .5; cursor: not-allowed; }
 +
-+/* ============================================================
-+   AGENDA DE AMPAROS DIRECTOS (agendaDirectos.js)
-+   ============================================================ */
-+.mampd-agenda-layout {
-+  display: grid;
-+  grid-template-columns: minmax(0, 1fr) 300px;
-+  gap: 18px;
-+  align-items: start;
-+}
-+.mampd-agenda-calendario {
-+  padding: 16px;
-+}
-+.mampd-agenda-mes {
-+  display: flex;
-+  align-items: center;
-+  gap: 8px;
-+  margin-bottom: 12px;
-+}
-+.mampd-agenda-mes strong {
-+  min-width: 170px;
-+  text-align: center;
-+  color: #102b45;
-+  font-size: 16px;
-+}
-+.mampd-agenda-semana,
-+.mampd-agenda-grid {
-+  display: grid;
-+  grid-template-columns: repeat(7, minmax(0, 1fr));
-+  gap: 6px;
-+}
-+.mampd-agenda-semana span {
-+  padding: 4px 0;
-+  text-align: center;
-+  color: #6b7f94;
-+  font-size: 11px;
-+  font-weight: 700;
-+  text-transform: uppercase;
-+}
-+.mampd-agenda-dia {
-+  display: flex;
-+  flex-direction: column;
-+  gap: 4px;
-+  min-height: 92px;
-+  padding: 6px;
-+  border: 1px solid #e3e9f0;
-+  border-radius: 8px;
-+  background: #fff;
-+}
-+.mampd-agenda-dia.vacio {
-+  border-style: dashed;
-+  background: #f8fafc;
-+}
-+.mampd-agenda-dia.hoy {
-+  border-color: #2b6cb0;
-+  box-shadow: inset 0 0 0 1px #2b6cb0;
-+}
-+.mampd-agenda-num {
-+  color: #4a5f75;
-+  font-size: 12px;
-+  font-weight: 700;
-+}
-+.mampd-agenda-dia.hoy .mampd-agenda-num {
-+  color: #2b6cb0;
-+}
-+.mampd-agenda-evento {
-+  display: block;
-+  width: 100%;
-+  padding: 3px 5px;
-+  overflow: hidden;
-+  border: 0;
-+  border-left: 3px solid #2f855a;
-+  border-radius: 4px;
-+  background: #e6f6ec;
-+  color: #1d4f34;
-+  font: inherit;
-+  font-size: 11px;
-+  line-height: 1.3;
-+  text-align: left;
-+  white-space: normal;
-+  overflow-wrap: anywhere;
-+  cursor: pointer;
-+}
-+.mampd-agenda-evento:hover {
-+  background: #d3efdd;
-+}
-+.mampd-agenda-lateral {
-+  display: flex;
-+  flex-direction: column;
-+  gap: 14px;
-+}
-+.mampd-agenda-bloque {
-+  padding: 14px 16px;
-+}
-+.mampd-agenda-bloque h3 {
-+  display: flex;
-+  align-items: center;
-+  gap: 8px;
-+  margin: 0 0 10px;
-+  color: #102b45;
-+  font-size: 13px;
-+}
-+.mampd-agenda-lista {
-+  display: flex;
-+  flex-direction: column;
-+  gap: 8px;
-+  margin: 0;
-+  padding: 0;
-+  list-style: none;
-+}
-+.mampd-agenda-lista li {
-+  display: flex;
-+  flex-direction: column;
-+  gap: 2px;
-+  font-size: 12px;
-+  color: #4a5f75;
-+}
-+.mampd-agenda-lista li > strong {
-+  color: #102b45;
-+}
-+.mampd-agenda-item {
-+  display: flex;
-+  flex-direction: column;
-+  gap: 2px;
-+  width: 100%;
-+  padding: 8px 10px;
-+  border: 1px solid #e3e9f0;
-+  border-left: 3px solid #2f855a;
-+  border-radius: 6px;
-+  background: #fff;
-+  color: #4a5f75;
-+  font: inherit;
-+  font-size: 12px;
-+  text-align: left;
-+  cursor: pointer;
-+}
-+.mampd-agenda-item strong {
-+  color: #102b45;
-+}
-+.mampd-agenda-item:hover {
-+  background: #f3faf6;
-+}
-+.mampd-agenda-vacio {
-+  margin: 0;
-+  color: #6b7f94;
-+  font-size: 12px;
-+}
-+.mampd-agenda-detalle {
-+  display: grid;
-+  grid-template-columns: repeat(2, minmax(0, 1fr));
-+  gap: 12px 20px;
-+  margin: 0;
-+}
-+.mampd-agenda-detalle dt {
-+  color: #6b7f94;
-+  font-size: 12px;
-+}
-+.mampd-agenda-detalle dd {
-+  margin: 2px 0 0;
-+  color: #102b45;
-+  font-weight: 600;
-+}
-+.mesas-modal-confirm.mampd-agenda-quitar {
-+  background: #b83232;
-+  border-color: #b83232;
-+}
-+
-+@media (max-width: 1100px) {
-+  .mampd-agenda-layout {
-+    grid-template-columns: 1fr;
-+  }
-+}
-+@media (max-width: 640px) {
-+  .mampd-agenda-dia {
-+    min-height: 64px;
-+  }
-+  .mampd-agenda-evento b {
-+    display: none;
-+  }
-+}
-diff --git a/assets/css/mesasFase4.css b/assets/css/mesasFase4.css
-index 61bcd89..fce2844 100644
---- a/assets/css/mesasFase4.css
-+++ b/assets/css/mesasFase4.css
-@@ -2058,3 +2058,5 @@
-     }
++/* Terceros de la demanda (Mesas) */
++.mesas-terceros-ayuda { margin: 0 0 14px; color: #4a5f75; font-size: 13px; }
++.mesas-terceros-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
++.mesas-terceros-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e3e9f0; border-radius: 8px; background: #f8fafc; }
++.mesas-terceros-nombre { color: #102b45; font-weight: 600; font-size: 13px; }
++.mesas-terceros-toggle { display: inline-flex; align-items: center; gap: 6px; color: #8a3b12; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
++.mesas-listas-terceros { margin: 6px 0 0 !important; color: #5b6f84; font-size: 12px; }
+diff --git a/base/tae-prototype-mesas/assets/data/acciones-reclamadas.json b/work/tae-prototype-mesas/assets/data/acciones-reclamadas.json
+index feeba97..cf34302 100644
+--- a/base/tae-prototype-mesas/assets/data/acciones-reclamadas.json
++++ b/work/tae-prototype-mesas/assets/data/acciones-reclamadas.json
+@@ -15,6 +15,7 @@
+     { "id": "pago-prestacion", "nombre": "Pago de prestación", "activo": true },
+     { "id": "pago-salarios", "nombre": "Pago de salarios", "activo": true },
+     { "id": "cuotas-imss", "nombre": "Cuotas IMSS", "activo": true },
++    { "id": "antiguedad", "nombre": "Antigüedad", "activo": true },
+     { "id": "otros", "nombre": "Otros", "activo": true }
+   ]
+ }
+\ No newline at end of file
+diff --git a/base/tae-prototype-mesas/assets/js/app.js b/work/tae-prototype-mesas/assets/js/app.js
+index a3b503e..e351b76 100644
+--- a/base/tae-prototype-mesas/assets/js/app.js
++++ b/work/tae-prototype-mesas/assets/js/app.js
+@@ -385,6 +385,7 @@ function cleanupEmptyNavGroups() {
+ const PAGINAS_ADMIN = [
+   "admin",
+   "usuarios",
++  "admin-listas",
+   "catalogos"
+ ];
  
+@@ -700,7 +701,7 @@ function applyAccessControl() {
+ 
+     document
+       .querySelectorAll(
+-        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"]'
++        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"], .nav-item[data-page="admin-listas"]'
+       )
+       .forEach(
+         button =>
+diff --git a/base/tae-prototype-mesas/assets/js/auth.js b/work/tae-prototype-mesas/assets/js/auth.js
+index dbb1f05..da10611 100644
+--- a/base/tae-prototype-mesas/assets/js/auth.js
++++ b/work/tae-prototype-mesas/assets/js/auth.js
+@@ -727,7 +727,7 @@ export function canManageTemplatesAmparosDirectos() {
+ // (function, no const: canAccessPage las usa desde arriba)
+ // ============================================================
+ 
+-const PAGINAS_SOLO_ADMIN = ["admin", "usuarios"];
++const PAGINAS_SOLO_ADMIN = ["admin", "usuarios", "admin-listas"];
+ const PAGINAS_ADMIN = [...PAGINAS_SOLO_ADMIN, "catalogos"];
+ 
+ export function isAdminUser() {
+diff --git a/base/tae-prototype-mesas/assets/js/forms/demandaForm.js b/work/tae-prototype-mesas/assets/js/forms/demandaForm.js
+index 678ce03..0408b84 100644
+--- a/base/tae-prototype-mesas/assets/js/forms/demandaForm.js
++++ b/work/tae-prototype-mesas/assets/js/forms/demandaForm.js
+@@ -81,7 +81,7 @@ async function loadCatalogs() {
+     // 2. Cargar Actos Demandados: primero catálogo administrable en localStorage.
+     const actosLocales = getData("actosDemandados", null);
+     if (Array.isArray(actosLocales) && actosLocales.length) {
+-      catalogoAcciones = actosLocales;
++      catalogoAcciones = agregarActosNuevos(actosLocales);
+     } else {
+       const accionesURL = new URL(
+         "../../data/acciones-reclamadas.json",
+@@ -196,6 +196,28 @@ export async function openDemandaForm() {
+ 
+                             </div>
+ 
++                            <div class="demanda-field">
++
++                                <label for="demOrgano">
++
++                                    Órgano
++
++                                    <span>*</span>
++
++                                </label>
++
++                                <select
++                                    id="demOrgano"
++                                    required
++                                >
++                                    <option value="TAE" selected>TAE</option>
++                                    <option value="OJC">OJC</option>
++                                    <option value="OCL">OCL</option>
++                                </select>
++
++                            </div>
++
++
+ 
+                             <div class="demanda-field full">
+ 
+@@ -326,11 +348,29 @@ export async function openDemandaForm() {
+ 
+                                     </label>
+ 
+-                                    <input
+-                                        id="demActorNombre"
+-                                        type="text"
+-                                        placeholder="Nombre completo del actor"
++
++                                    <div
++                                        class="demanda-nombres"
++                                        id="demActorNombres"
++                                        data-parte="actor"
++                                    >
++                                        <input
++                                            id="demActorNombre"
++                                            type="text"
++                                            class="demanda-nombre-input"
++                                            placeholder="Nombre completo del actor"
++                                        >
++                                    </div>
++
++                                    <button
++                                        type="button"
++                                        class="demanda-nombre-add"
++                                        data-agregar-nombre="demActorNombres"
++                                        hidden
+                                     >
++                                        <i class="fa-solid fa-plus"></i>
++                                        Agregar otro actor
++                                    </button>
+ 
+                                 </div>
+ 
+@@ -414,11 +454,29 @@ export async function openDemandaForm() {
+ 
+                                     </label>
+ 
+-                                    <input
+-                                        id="demDemandadoNombre"
+-                                        type="text"
+-                                        placeholder="Nombre completo del demandado"
++
++                                    <div
++                                        class="demanda-nombres"
++                                        id="demDemandadoNombres"
++                                        data-parte="demandado"
+                                     >
++                                        <input
++                                            id="demDemandadoNombre"
++                                            type="text"
++                                            class="demanda-nombre-input"
++                                            placeholder="Nombre completo del demandado"
++                                        >
++                                    </div>
++
++                                    <button
++                                        type="button"
++                                        class="demanda-nombre-add"
++                                        data-agregar-nombre="demDemandadoNombres"
++                                        hidden
++                                    >
++                                        <i class="fa-solid fa-plus"></i>
++                                        Agregar otro demandado
++                                    </button>
+ 
+                                 </div>
+ 
+@@ -928,6 +986,9 @@ function setToday() {
+ // PERSONA FÍSICA / MORAL
+ // ============================================================
+ function setupPartySelectors() {
++  setupNombresMultiples("demActorNombres");
++  setupNombresMultiples("demDemandadoNombres");
++
+   setupPartySelector({
+     tipo: "demActorTipo",
+     fisica: "actorFisicaContainer",
+@@ -1237,6 +1298,9 @@ function saveDemanda(event) {
+ 
+     fecha: document.getElementById("demFecha").value,
+ 
++    // Órgano que conoce del asunto: TAE, OJC u OCL.
++    organo: document.getElementById("demOrgano")?.value || "TAE",
++
+     observacionesFecha: document
+       .getElementById("demObservacionesFecha")
+       .value.trim(),
+@@ -1251,6 +1315,9 @@ function saveDemanda(event) {
+ 
+     actor: actor.nombre,
+ 
++    // Persona física: cada nombre por separado (actor = nombres unidos).
++    actores: actor.nombres,
++
+     demandadoTipo: demandado.tipo,
+ 
+     demandadoNombre: demandado.nombre,
+@@ -1261,6 +1328,8 @@ function saveDemanda(event) {
+ 
+     demandado: demandado.nombre,
+ 
++    demandados: demandado.nombres,
++
+     terceros: [...tercerosTemporales],
+ 
+     accionesReclamadas: acciones,
+@@ -1289,6 +1358,7 @@ function saveDemanda(event) {
+     fechaRecepcion: nuevaDemanda.fecha,
+     actor: nuevaDemanda.actor,
+     demandado: nuevaDemanda.demandado,
++        organo: nuevaDemanda.organo,
+     actoDemandado: nuevaDemanda.actos || nuevaDemanda.accion || "",
+     estado: nuevaDemanda.estado,
+     clasificacion: "",
+@@ -1321,9 +1391,17 @@ function getPartyData(tipoId, nombreId, base) {
+   const tipo = document.getElementById(tipoId)?.value || "";
+ 
+   if (tipo === "fisica") {
++    // Todos los nombres capturados (el primero y los agregados con "+").
++    const nombres = Array.from(
++      document.querySelectorAll(`#${base}Nombres .demanda-nombre-input`),
++    )
++      .map((input) => input.value.trim())
++      .filter(Boolean);
++
+     return {
+       tipo: "fisica",
+-      nombre: document.getElementById(nombreId)?.value.trim() || "",
++      nombre: nombres.join(", "),
++      nombres,
+       enteId: null,
+       categoria: "",
+     };
+@@ -1358,3 +1436,117 @@ function getPartyData(tipoId, nombreId, base) {
+ 
+   return { tipo: "", nombre: "", enteId: null, categoria: "" };
  }
-+/* Texto del acuerdo de una promoción (solo lectura) */
-+.mesas-promocion-texto-acuerdo { margin: 0; padding: 16px 18px; max-height: 60vh; overflow: auto; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
-diff --git a/assets/js/modules/amparosDirectos/agendaDirectos.js b/assets/js/modules/amparosDirectos/agendaDirectos.js
-new file mode 100644
-index 0000000..442757c
---- /dev/null
-+++ b/assets/js/modules/amparosDirectos/agendaDirectos.js
-@@ -0,0 +1,480 @@
++
 +// ============================================================
-+// AGENDA DE AMPAROS DIRECTOS
-+// assets/js/modules/amparosDirectos/agendaDirectos.js
++// VARIOS NOMBRES (PERSONA FÍSICA)
++// Al escribir un nombre aparece "+ Agregar otro"; cada clic agrega un
++// recuadro nuevo. Así no se separan los nombres con comas.
++// ============================================================
++
++function setupNombresMultiples(contenedorId) {
++  const contenedor = document.getElementById(contenedorId);
++  const boton = document.querySelector(`[data-agregar-nombre="${contenedorId}"]`);
++
++  if (!contenedor || !boton) {
++    return;
++  }
++
++  const parte = contenedor.dataset.parte || "";
++
++  // El botón se muestra cuando el último recuadro ya tiene texto.
++  const sync = () => {
++    const inputs = contenedor.querySelectorAll(".demanda-nombre-input");
++    const ultimo = inputs[inputs.length - 1];
++
++    boton.hidden = !ultimo || !ultimo.value.trim();
++  };
++
++  contenedor.addEventListener("input", sync);
++
++  contenedor.addEventListener("click", (event) => {
++    const quitar = event.target.closest("[data-quitar-nombre]");
++
++    if (!quitar) {
++      return;
++    }
++
++    quitar.closest(".demanda-nombre-extra")?.remove();
++    sync();
++  });
++
++  boton.addEventListener("click", () => {
++    const fila = document.createElement("div");
++
++    fila.className = "demanda-nombre-extra";
++    fila.innerHTML = `
++      <input
++        type="text"
++        class="demanda-nombre-input"
++        placeholder="Nombre completo de otro ${escapeHTML(parte)}"
++      >
++      <button
++        type="button"
++        class="demanda-nombre-quitar"
++        data-quitar-nombre
++        title="Quitar este nombre"
++        aria-label="Quitar este nombre"
++      >
++        <i class="fa-solid fa-xmark"></i>
++      </button>
++    `;
++
++    contenedor.appendChild(fila);
++    fila.querySelector("input").focus();
++    sync();
++  });
++}
++
++// ============================================================
++// ACTOS DEMANDADOS NUEVOS
++// Opciones agregadas al catálogo después de que el navegador ya lo
++// guardó. Se agregan una sola vez: si el Administrador las borra,
++// no vuelven a aparecer.
++// ============================================================
++
++const ACTOS_NUEVOS = [
++  { id: "antiguedad", nombre: "Antigüedad", activo: true },
++];
++
++function agregarActosNuevos(catalogo) {
++  const agregados = getData("actosDemandadosAgregados", []);
++  const yaAgregados = new Set(Array.isArray(agregados) ? agregados : []);
++  let cambio = false;
++
++  ACTOS_NUEVOS.forEach((acto) => {
++    if (yaAgregados.has(acto.id)) {
++      return;
++    }
++
++    yaAgregados.add(acto.id);
++    cambio = true;
++
++    const existe = catalogo.some(
++      (item) =>
++        String(item.id) === acto.id ||
++        String(item.nombre || "").toLowerCase() === acto.nombre.toLowerCase(),
++    );
++
++    if (!existe) {
++      // Antes de "Otros", que siempre va al final.
++      const otros = catalogo.findIndex((item) => item.id === "otros");
++
++      if (otros >= 0) {
++        catalogo.splice(otros, 0, { ...acto });
++      } else {
++        catalogo.push({ ...acto });
++      }
++    }
++  });
++
++  if (cambio) {
++    saveData("actosDemandados", catalogo);
++    saveData("actosDemandadosAgregados", [...yaAgregados]);
++  }
++
++  return catalogo;
++}
+diff --git a/base/tae-prototype-mesas/assets/js/modules/admin.js b/work/tae-prototype-mesas/assets/js/modules/admin.js
+index 0bdcf6d..4b73324 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/admin.js
++++ b/work/tae-prototype-mesas/assets/js/modules/admin.js
+@@ -132,6 +132,10 @@ export function renderAdminDashboard() {
+           <button type="button" class="admin-action nav-item-link" data-admin-ir="usuarios">
+             <i class="fa-solid fa-users-gear"></i>
+             <span><strong>Usuarios</strong>Ver usuarios, cambiar contraseñas y eliminar</span>
++          </button>
++                    <button type="button" class="admin-action nav-item-link" data-admin-ir="admin-listas">
++            <i class="fa-solid fa-list-check"></i>
++            <span><strong>Listas</strong>Elegir qué se publica en la lista de acuerdos de cada mesa</span>
+           </button>
+           <button type="button" class="admin-action nav-item-link" data-admin-ir="catalogos">
+             <i class="fa-solid fa-list"></i>
+diff --git a/work/tae-prototype-mesas/assets/js/modules/adminListas.js b/work/tae-prototype-mesas/assets/js/modules/adminListas.js
+new file mode 100644
+index 0000000..d5e7b26
+--- /dev/null
++++ b/work/tae-prototype-mesas/assets/js/modules/adminListas.js
+@@ -0,0 +1,122 @@
++// ============================================================
++// ADMINISTRADOR · LISTAS
++// assets/js/modules/adminListas.js
 +//
-+// Calendario mensual con las fechas CONFIRMADAS de Amparos Directos.
-+// Los eventos nacen desde el panel de Notificaciones de "Pendiente de
-+// enviar al TCC" (tcc.js):
-+//   - "Posponer": NO hay fecha asignada todavía; solo se oculta el aviso
-+//     hasta el día elegido. No entra a la agenda (se lista aparte como
-+//     "Pospuestos, sin fecha confirmada").
-+//   - "Agendar": la fecha ya está confirmada; se crea el evento en esta
-+//     agenda y el aviso vuelve a aparecer el día del evento.
++// El Administrador elige, por mesa, qué datos y qué tipos de asunto
++// se publican en el PDF de la lista de acuerdos. Todo empieza
++// marcado; al desmarcar se guarda al momento.
++// La configuración se aplica a las listas que se generen DESPUÉS del
++// cambio; las listas ya generadas no cambian.
++// ============================================================
++
++import { escapeHTML } from "../utils.js";
++import {
++  MESAS_CON_LISTA,
++  CAMPOS_LISTA,
++  TIPOS_LISTA,
++  configListas,
++  guardarConfigListas,
++  restablecerConfigListas,
++  columnasDeConfig,
++} from "./mesas/listasConfig.js";
++
++let mesaActiva = 1;
++let aviso = "";
++
++function casilla(grupo, item, marcado) {
++  return `
++    <label class="admin-listas-opcion">
++      <input type="checkbox" data-grupo="${grupo}" data-clave="${escapeHTML(item.clave)}" ${marcado ? "checked" : ""}>
++      <span>
++        <strong>${escapeHTML(item.etiqueta)}</strong>
++        ${item.ayuda ? `<small>${escapeHTML(item.ayuda)}</small>` : ""}
++      </span>
++    </label>`;
++}
++
++export function renderAdminListas() {
++  const contenedor = document.getElementById("adminListasContenido");
++
++  if (!contenedor) return;
++
++  const config = configListas(mesaActiva);
++  const mensaje = aviso;
++
++  aviso = "";
++
++  contenedor.innerHTML = `
++    <div class="catalog-card">
++      <div class="admin-listas-tabs" role="tablist">
++        ${MESAS_CON_LISTA.map(
++          (mesa) => `
++          <button type="button" role="tab" class="admin-listas-tab ${mesa === mesaActiva ? "active" : ""}"
++            data-listas-mesa="${mesa}" aria-selected="${mesa === mesaActiva}">
++            Mesa ${mesa}
++          </button>`,
++        ).join("")}
++      </div>
++
++      ${mensaje ? `<p class="admin-aviso" id="adminListasAviso">${escapeHTML(mensaje)}</p>` : ""}
++
++      <div class="admin-listas-grid" id="adminListasForm">
++        <section>
++          <h3>Datos que se publican</h3>
++          <p class="section-subtitle">Columnas del PDF de la Mesa ${mesaActiva}.</p>
++          ${CAMPOS_LISTA.map((c) => casilla("campos", c, config.campos[c.clave] !== false)).join("")}
++        </section>
++
++        <section>
++          <h3>Asuntos que entran a la lista</h3>
++          <p class="section-subtitle">Lo desmarcado no se publica (queda pendiente por si se vuelve a marcar).</p>
++          ${TIPOS_LISTA.map((t) => casilla("tipos", t, config.tipos[t.clave] !== false)).join("")}
++        </section>
++      </div>
++
++      <div class="admin-listas-pie">
++        <small>Los cambios se guardan al marcar o desmarcar y se aplican a las listas que se generen a partir de ahora.</small>
++        <button type="button" class="secondary-btn" data-listas-restablecer>Marcar todo</button>
++      </div>
++    </div>
++  `;
++
++  contenedor.onclick = (event) => {
++    const tab = event.target.closest("[data-listas-mesa]");
++
++    if (tab) {
++      mesaActiva = Number(tab.dataset.listasMesa);
++      renderAdminListas();
++      return;
++    }
++
++    if (event.target.closest("[data-listas-restablecer]")) {
++      restablecerConfigListas(mesaActiva);
++      aviso = `Mesa ${mesaActiva}: se marcaron todas las opciones.`;
++      renderAdminListas();
++    }
++  };
++
++  contenedor.onchange = (event) => {
++    const input = event.target.closest("input[data-grupo]");
++
++    if (!input) return;
++
++    const nueva = configListas(mesaActiva);
++
++    nueva[input.dataset.grupo][input.dataset.clave] = input.checked;
++
++    // Debe quedar al menos una columna y un tipo de asunto.
++    const sinColumnas = !columnasDeConfig(nueva).length;
++    const sinTipos = !Object.values(nueva.tipos).some(Boolean);
++
++    if (sinColumnas || sinTipos) {
++      input.checked = true;
++      aviso = sinColumnas
++        ? "La lista debe tener al menos una columna."
++        : "La lista debe incluir al menos un tipo de asunto.";
++      renderAdminListas();
++      return;
++    }
++
++    guardarConfigListas(mesaActiva, nueva);
++  };
++}
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/demanda.js b/work/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
+index af6be76..d55b8ec 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
+@@ -30,6 +30,7 @@ import {
+   validarArchivoDocumento,
+ } from "./documentosFirma.js";
+ import { etiquetaCategoriaDemanda } from "./catalogos.js";
++import { abrirTerceros, tercerosConEtiqueta } from "./terceros.js";
+ 
+ import {
+   getExpedientesMesaActual,
+@@ -525,7 +526,25 @@ function renderAccionesDemanda(item) {
+ 
+   const acuerdoListo = tieneAcuerdoGuardado(registro);
+ 
+-  const estado = registro.radicacion || "en-proceso";
++    const estado = registro.radicacion || "en-proceso";
++
++  // Terceros registrados por Oficialía (botón solo si hay).
++  const terceros = tercerosConEtiqueta(item.numero);
++  const negados = terceros.filter((t) => t.negado).length;
++  const botonTerceros = terceros.length
++    ? `
++        <button
++          type="button"
++          class="mesas-secondary-btn"
++          data-demanda-action="terceros"
++          data-expediente="${numero}"
++          title="Terceros de la demanda"
++        >
++          <i class="fa-solid fa-users"></i>
++          Terceros (${terceros.length})${negados ? ` · ${negados} se niega${negados > 1 ? "n" : ""}` : ""}
++        </button>
++      `
++    : "";
+ 
+   if (estado === "en-proceso") {
+     return `
+@@ -537,10 +556,11 @@ function renderAccionesDemanda(item) {
+           data-demanda-action="ver"
+           data-expediente="${numero}"
+         >
+-          <i class="fa-regular fa-eye"></i>
++                    <i class="fa-regular fa-eye"></i>
+           Ver
+         </button>
+ 
++        ${botonTerceros}
+ 
+         <button
+           type="button"
+@@ -586,10 +606,11 @@ function renderAccionesDemanda(item) {
+         data-demanda-action="ver"
+         data-expediente="${numero}"
+       >
+-        <i class="fa-regular fa-eye"></i>
++                <i class="fa-regular fa-eye"></i>
+         Ver
+       </button>
+ 
++      ${botonTerceros}
+ 
+       ${renderBotonesFlujo(estado, {
+         actionAttr: "data-demanda-action",
+@@ -690,6 +711,11 @@ function configurarEventosDemanda(vista) {
+       case "ver":
+         openDetalleDemanda(numero);
+ 
++        break;
++
++            case "terceros":
++        abrirTerceros(numero, renderDemanda);
++
+         break;
+ 
+       case "atender":
+@@ -827,8 +853,8 @@ function openAtenderCalificar(numero) {
+ 
+             ${renderOpcionCalificacion(
+               "rechazar",
+-              "Rechazar",
+-              "No procede la radicación de la demanda.",
++              "Incompetencia",
++              "El Tribunal no es competente para conocer de la demanda.",
+               resultado,
+             )}
+ 
+@@ -967,7 +993,7 @@ function openAtenderCalificar(numero) {
+             id="demandaCalificacionNotas"
+             class="mesas-textarea"
+             rows="4"
+-            placeholder="Opcional. Obligatorio únicamente para Rechazar u Otro."
++            placeholder="Opcional. Obligatorio únicamente para Incompetencia u Otro."
+           >${escapeHTML(calificacion.notas || "")}</textarea>
+ 
+ 
+@@ -1177,7 +1203,7 @@ async function guardarAtencionDemanda(numero) {
+ 
+   if ((resultado === "rechazar" || resultado === "otro") && !notas) {
+     mostrarErrorCalificacion(
+-      "Las observaciones son obligatorias cuando seleccionas Rechazar u Otro.",
++      "Las observaciones son obligatorias cuando seleccionas Incompetencia u Otro.",
+     );
+ 
+     return;
+@@ -2414,7 +2440,7 @@ function etiquetaCalificacion(value) {
+ 
+     prevenir: "Prevenir",
+ 
+-    rechazar: "Rechazar",
++    rechazar: "Incompetencia",
+ 
+     otro: "Otro",
+   };
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js b/work/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
+index 02bfda2..3c681c2 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
+@@ -274,8 +274,8 @@ function obtenerCalificacion(resultado) {
+     prevenida: "Prevenida",
+     prevenido: "Prevenida",
+ 
+-    rechazar: "Rechazada",
+-    rechazada: "Rechazada",
++    rechazar: "Incompetencia",
++    rechazada: "Incompetencia",
+ 
+     desechar: "Desechada",
+     desechada: "Desechada",
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/listas.js b/work/tae-prototype-mesas/assets/js/modules/mesas/listas.js
+index b708801..8abc25f 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/listas.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/listas.js
+@@ -47,6 +47,8 @@ import {
+   mesaRomano,
+ } from "./pdfLista.js";
+ import { renderVistaPrevia } from "./vistaPrevia.js";
++import { configListas, columnasDeConfig } from "./listasConfig.js";
++import { tercerosParaLista } from "./terceros.js";
+ 
+ const KEY_LISTAS = "mesasListas";
+ // Fecha de la última revisión automática por mesa: { [mesa]: "AAAA-MM-DD" }
+@@ -215,7 +217,44 @@ export function acuerdosPendientes(mesa) {
+     });
+   });
+ 
+-  return pendientes;
++  // Tipos de asunto que el Administrador decidió publicar para esta mesa.
++  const { tipos } = configListas(mesa);
++
++  return pendientes.filter((pendiente) => tipos[pendiente.fuente] !== false);
++}
++
++// Columnas y terceros según la configuración del Administrador.
++function formatoDeMesa(mesa) {
++  const config = configListas(mesa);
++
++  return {
++    columnas: columnasDeConfig(config),
++    conTerceros: config.campos.terceros !== false,
++  };
++}
++
++const ETIQUETAS_COLUMNA = {
++  expediente: "Exp.",
++  actor: "Actor",
++  demandado: "Demandado",
++  acuerdo: "Acuerdo",
++};
++
++function celdaLista(fila, columna, conTerceros) {
++  if (columna === "expediente") {
++    return `<strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong>`;
++  }
++
++  if (columna === "acuerdo") {
++    return fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("");
++  }
++
++  if (columna === "demandado" && conTerceros && (fila.terceros || []).length) {
++    return `${escapeHTML(fila.demandado)}
++      <p class="mesas-listas-terceros">Tercero(s): ${escapeHTML(fila.terceros.join(", "))}</p>`;
++  }
++
++  return escapeHTML(fila[columna]);
+ }
+ 
+ // Agrupa por expediente y ordena por año y número (como la lista en papel).
+@@ -241,6 +280,8 @@ function construirFilas(pendientes) {
+         conPrefijo: /^[a-z]/i.test(String(pendiente.expediente).trim()),
+         actor: pendiente.actor,
+         demandado: pendiente.demandado,
++        terceros:
++          pendiente.fuente === "exhorto" ? [] : tercerosParaLista(pendiente.expediente),
+         acuerdos: [],
+       });
+     }
+@@ -337,6 +378,7 @@ export function crearLista({ origen = "manual", ahora = new Date() } = {}) {
+     origen: origen === "automatica" ? "automatica" : "manual",
+     generadaEn: ahora.toISOString(),
+     filas: construirFilas(pendientes),
++    ...formatoDeMesa(mesa),
+   };
+ 
+   saveData(KEY_LISTAS, [...leerListas(), lista]);
+@@ -464,6 +506,7 @@ export function renderListas() {
+   const deHoy = puedeCrear ? listaDeHoy(mesa, hoy) : null;
+   const pendientes = puedeCrear ? acuerdosPendientes(mesa) : [];
+   const filasPendientes = construirFilas(pendientes);
++  const formato = puedeCrear ? formatoDeMesa(mesa) : { columnas: [], conTerceros: true };
+   const hora = String(MESAS_CONFIG.LISTA_HORA_AUTOMATICA).padStart(2, "0");
+ 
+   const listas = aplicarFiltrosGlobales(listasDelUsuario(), {
+@@ -525,16 +568,17 @@ export function renderListas() {
+               ? `
+             <div class="mesas-table-wrapper">
+               <table class="mesas-fase6-table mesas-listas-table" data-listas-pendientes>
+-                <thead><tr><th>Exp.</th><th>Actor</th><th>Demandado</th><th>Acuerdo</th></tr></thead>
++                <thead><tr>${formato.columnas
++                  .map((columna) => `<th>${ETIQUETAS_COLUMNA[columna]}</th>`)
++                  .join("")}</tr></thead>
+                 <tbody>
+                   ${filasPendientes
+                     .map(
+                       (fila) => `
+                     <tr>
+-                      <td><strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong></td>
+-                      <td>${escapeHTML(fila.actor)}</td>
+-                      <td>${escapeHTML(fila.demandado)}</td>
+-                      <td>${fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("")}</td>
++                      ${formato.columnas
++                        .map((columna) => `<td>${celdaLista(fila, columna, formato.conTerceros)}</td>`)
++                        .join("")}
+                     </tr>`,
+                     )
+                     .join("")}
+diff --git a/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js b/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js
+new file mode 100644
+index 0000000..94c0b8b
+--- /dev/null
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js
+@@ -0,0 +1,93 @@
++// ============================================================
++// CONFIGURACIÓN DE LAS LISTAS DE ACUERDOS (la edita el Administrador)
++// assets/js/modules/mesas/listasConfig.js
 +//
-+// Datos (localStorage):
-+//   amparosDirectosAgenda = [{ id, amparoId, expediente, fecha (AAAA-MM-DD),
-+//                              hora (HH:MM), nota, creadoEn, creadoPor }]
-+//   seguimiento del amparo: seg.tcc.alerta = { activa, pospuestaHasta,
-+//                              pospuestaFecha?, agenda?: { eventoId, fecha, hora } }
-+// Al migrar, la agenda pasa al servidor (una tabla de eventos).
++// Por cada mesa (1, 2 y 3) el Administrador decide:
++//   - qué DATOS se publican en el PDF (columnas y terceros);
++//   - qué TIPOS de asunto entran a la lista.
++// Por omisión todo está marcado (la lista sale como antes).
++//
++// localStorage "mesasListasConfig" = { "1": { campos: {...}, tipos: {...} }, ... }
++//
++// ⚠️ Un tipo desmarcado no se publica y tampoco se marca como listado:
++// si después se vuelve a marcar, lo pendiente aparece en la siguiente lista.
++// Cada lista guarda la configuración con la que se generó, para que el
++// PDF ya publicado no cambie después.
 +// ============================================================
 +
 +import { getData, saveData } from "../../storage.js";
-+import { createId, escapeHTML } from "../../utils.js";
-+import { showModal, closeForm } from "../../forms/formHelper.js";
 +
-+import {
-+  amparosDirectos,
-+  obtenerAmparo,
-+  actualizarSeg,
-+  logSeg,
-+  nombreUsuario,
-+} from "./datos.js";
++const KEY_CONFIG = "mesasListasConfig";
 +
-+export const KEY_AGENDA_DIRECTOS = "amparosDirectosAgenda";
++export const MESAS_CON_LISTA = [1, 2, 3];
 +
-+const MESES = [
-+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
++// Columnas del PDF (en orden) y datos adicionales.
++export const CAMPOS_LISTA = [
++  { clave: "expediente", etiqueta: "No. de expediente", columna: true },
++  { clave: "actor", etiqueta: "Actor", columna: true },
++  { clave: "demandado", etiqueta: "Demandado", columna: true },
++  {
++    clave: "terceros",
++    etiqueta: "Terceros",
++    ayuda: "Se publican dentro de la columna Demandado. Los marcados en Mesas con \"Se niega a llamamiento\" nunca salen.",
++  },
++  { clave: "acuerdo", etiqueta: "Acuerdo (extracto)", columna: true },
 +];
 +
-+const DIAS_SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
++// Tipos de asunto (coinciden con "fuente" en listas.js).
++export const TIPOS_LISTA = [
++  { clave: "demanda", etiqueta: "Demandas (radicación)" },
++  { clave: "seguimiento", etiqueta: "Acuerdos del expediente y audiencias" },
++  { clave: "promocion", etiqueta: "Promociones" },
++  { clave: "calificacion", etiqueta: "Calificaciones" },
++  { clave: "exhorto", etiqueta: "Exhortos" },
++];
 +
-+// Mes visible del calendario (se conserva entre repintados).
-+let vista = null; // { anio, mes }
-+
-+let aviso = null; // { tipo: "ok" | "error", texto }
-+
-+// ------------------------------------------------------------
-+// FECHAS (hora local)
-+// ------------------------------------------------------------
-+export function fechaLocalISO(fecha = new Date()) {
-+  const anio = fecha.getFullYear();
-+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-+  const dia = String(fecha.getDate()).padStart(2, "0");
-+
-+  return `${anio}-${mes}-${dia}`;
-+}
-+
-+// "AAAA-MM-DD" (+ "HH:MM") -> Date local
-+export function aFechaLocal(fecha, hora = "00:00") {
-+  const [anio, mes, dia] = String(fecha).split("-").map(Number);
-+  const [h, m] = String(hora || "00:00").split(":").map(Number);
-+
-+  return new Date(anio, (mes || 1) - 1, dia || 1, h || 0, m || 0, 0, 0);
-+}
-+
-+// "AAAA-MM-DD" -> "DD/MM/AAAA" sin pasar por UTC (evita el día anterior).
-+export function fechaCorta(fecha) {
-+  const [anio, mes, dia] = String(fecha || "").slice(0, 10).split("-");
-+
-+  return anio && mes && dia ? `${dia}/${mes}/${anio}` : "—";
-+}
-+
-+export function sumarDias(fecha, dias) {
-+  const copia = new Date(fecha);
-+
-+  copia.setDate(copia.getDate() + dias);
-+
-+  return copia;
-+}
-+
-+// ------------------------------------------------------------
-+// DATOS
-+// ------------------------------------------------------------
-+export function eventosAgendaDirectos() {
-+  const eventos = getData(KEY_AGENDA_DIRECTOS, []);
-+
-+  return Array.isArray(eventos) ? eventos : [];
-+}
-+
-+function guardarEventos(eventos) {
-+  saveData(KEY_AGENDA_DIRECTOS, eventos);
-+}
-+
-+const ordenar = (a, b) =>
-+  `${a.fecha} ${a.hora || ""}`.localeCompare(`${b.fecha} ${b.hora || ""}`);
-+
-+// Alertas pospuestas SIN fecha confirmada (todavía ocultas).
-+export function pospuestosSinFecha(ahora = Date.now()) {
-+  return amparosDirectos()
-+    .filter(({ seg }) => {
-+      const alerta = seg.tcc?.alerta;
-+
-+      return (
-+        alerta?.activa !== false &&
-+        !alerta?.agenda &&
-+        alerta?.pospuestaHasta &&
-+        Date.parse(alerta.pospuestaHasta) > ahora
-+      );
-+    })
-+    .sort(
-+      (a, b) =>
-+        Date.parse(a.seg.tcc.alerta.pospuestaHasta) -
-+        Date.parse(b.seg.tcc.alerta.pospuestaHasta),
-+    );
-+}
-+
-+// ------------------------------------------------------------
-+// ACCIONES (las usa el panel de Notificaciones de tcc.js)
-+// Devuelven { ok, error?, evento? }.
-+// ------------------------------------------------------------
-+
-+// Posponer: sin fecha confirmada. El aviso se oculta hasta el día elegido.
-+export function posponerAviso(amparoId, fecha, ahora = new Date()) {
-+  if (!fecha) {
-+    return { ok: false, error: "Elige en el calendario hasta qué día se pospone el aviso." };
-+  }
-+
-+  const hasta = aFechaLocal(fecha);
-+
-+  if (hasta <= ahora) {
-+    return { ok: false, error: "Para posponer, elige un día posterior a hoy." };
-+  }
-+
-+  if (!obtenerAmparo(amparoId)) {
-+    return { ok: false, error: "No se encontró el amparo." };
-+  }
-+
-+  actualizarSeg(amparoId, (seg) => {
-+    seg.tcc = seg.tcc && typeof seg.tcc === "object" ? seg.tcc : {};
-+    seg.tcc.alerta = seg.tcc.alerta || { activa: true, pospuestaHasta: null };
-+    seg.tcc.alerta.activa = true;
-+    seg.tcc.alerta.pospuestaHasta = hasta.toISOString();
-+    seg.tcc.alerta.pospuestaFecha = fecha;
-+
-+    logSeg(seg, `Aviso pospuesto hasta el ${fechaCorta(fecha)} (sin fecha confirmada)`);
-+  });
-+
-+  return { ok: true };
-+}
-+
-+// Agendar: la fecha ya está confirmada. Se crea el evento y el aviso
-+// vuelve a aparecer el día del evento. Si ya estaba agendado, se
-+// reprograma el mismo evento.
-+export function agendarAviso(amparoId, { fecha, hora, nota = "" }, ahora = new Date()) {
-+  if (!fecha || !hora) {
-+    return { ok: false, error: "Para agendar, indica la fecha confirmada y la hora." };
-+  }
-+
-+  if (aFechaLocal(fecha, hora) <= ahora) {
-+    return { ok: false, error: "La fecha y hora confirmadas deben ser posteriores a este momento." };
-+  }
-+
-+  const datos = obtenerAmparo(amparoId);
-+
-+  if (!datos) {
-+    return { ok: false, error: "No se encontró el amparo." };
-+  }
-+
-+  const eventos = eventosAgendaDirectos();
-+  const previoId = datos.seg.tcc?.alerta?.agenda?.eventoId;
-+  let evento = eventos.find((item) => item.id === previoId);
-+
-+  if (evento) {
-+    Object.assign(evento, {
-+      fecha,
-+      hora,
-+      nota: String(nota || "").trim(),
-+      actualizadoEn: ahora.toISOString(),
-+    });
-+  } else {
-+    evento = {
-+      id: createId(),
-+      amparoId: String(amparoId),
-+      expediente: datos.amparo.expediente || "",
-+      fecha,
-+      hora,
-+      nota: String(nota || "").trim(),
-+      creadoEn: ahora.toISOString(),
-+      creadoPor: nombreUsuario(),
-+    };
-+
-+    eventos.push(evento);
-+  }
-+
-+  guardarEventos(eventos);
-+
-+  actualizarSeg(amparoId, (seg) => {
-+    seg.tcc = seg.tcc && typeof seg.tcc === "object" ? seg.tcc : {};
-+    seg.tcc.alerta = seg.tcc.alerta || { activa: true, pospuestaHasta: null };
-+    seg.tcc.alerta.activa = true;
-+    seg.tcc.alerta.agenda = { eventoId: evento.id, fecha, hora };
-+    seg.tcc.alerta.pospuestaHasta = aFechaLocal(fecha).toISOString();
-+    delete seg.tcc.alerta.pospuestaFecha;
-+
-+    logSeg(seg, `Agendado el ${fechaCorta(fecha)} a las ${hora} (fecha confirmada)`);
-+  });
-+
-+  return { ok: true, evento };
-+}
-+
-+// Quita el evento de la agenda y vuelve a mostrar el aviso.
-+export function quitarDeAgenda(eventoId) {
-+  const eventos = eventosAgendaDirectos();
-+  const evento = eventos.find((item) => item.id === eventoId);
-+
-+  if (!evento) return { ok: false, error: "El evento ya no existe." };
-+
-+  guardarEventos(eventos.filter((item) => item.id !== eventoId));
-+
-+  if (obtenerAmparo(evento.amparoId)) {
-+    actualizarSeg(evento.amparoId, (seg) => {
-+      const alerta = seg.tcc?.alerta;
-+
-+      if (alerta?.agenda?.eventoId === eventoId) {
-+        delete alerta.agenda;
-+        alerta.pospuestaHasta = null;
-+      }
-+
-+      logSeg(seg, `Se quitó de la agenda el evento del ${fechaCorta(evento.fecha)}`);
-+    });
-+  }
-+
-+  return { ok: true };
-+}
-+
-+// ------------------------------------------------------------
-+// RENDER
-+// ------------------------------------------------------------
-+export function renderAgendaDirectos(host, deps = {}) {
-+  if (!host) return;
-+
-+  const refrescar = () => renderAgendaDirectos(host, deps);
-+
-+  const hoy = new Date();
-+  const hoyISO = fechaLocalISO(hoy);
-+
-+  if (!vista) vista = { anio: hoy.getFullYear(), mes: hoy.getMonth() };
-+
-+  const eventos = eventosAgendaDirectos().slice().sort(ordenar);
-+  const proximos = eventos.filter((e) => e.fecha >= hoyISO);
-+  const pospuestos = pospuestosSinFecha();
-+  const mensaje = aviso;
-+
-+  aviso = null;
-+
-+  host.innerHTML = `
-+    <section class="mesas-fase4-section mampd-agenda">
-+      <div class="mesas-fase4-header">
-+        <div>
-+          <span class="mesas-mini-eyebrow">Agenda</span>
-+          <h2>Agenda de Amparos Directos</h2>
-+          <p>
-+            Fechas confirmadas desde el panel de Notificaciones ("Agendar").
-+            Lo pospuesto sin fecha confirmada se lista aparte.
-+          </p>
-+        </div>
-+      </div>
-+
-+      ${
-+        mensaje
-+          ? `<p class="${mensaje.tipo === "ok" ? "mesas-fase6-notice" : "mesas-fase6-error"}" data-agenda-aviso>${escapeHTML(mensaje.texto)}</p>`
-+          : ""
-+      }
-+
-+      <div class="mampd-agenda-layout">
-+        <section class="mesas-secretaria-table-card mampd-agenda-calendario">
-+          <header class="mampd-agenda-mes">
-+            <button type="button" class="mesas-secondary-btn" data-agd-action="mes-anterior" aria-label="Mes anterior">
-+              <i class="fa-solid fa-chevron-left"></i>
-+            </button>
-+            <strong data-agd-mes>${MESES[vista.mes]} ${vista.anio}</strong>
-+            <button type="button" class="mesas-secondary-btn" data-agd-action="mes-siguiente" aria-label="Mes siguiente">
-+              <i class="fa-solid fa-chevron-right"></i>
-+            </button>
-+            <button type="button" class="mesas-secondary-btn" data-agd-action="hoy">Hoy</button>
-+          </header>
-+          <div class="mampd-agenda-semana">
-+            ${DIAS_SEMANA.map((dia) => `<span>${dia}</span>`).join("")}
-+          </div>
-+          <div class="mampd-agenda-grid">
-+            ${htmlDiasMes(vista.anio, vista.mes, eventos, hoyISO)}
-+          </div>
-+        </section>
-+
-+        <aside class="mampd-agenda-lateral">
-+          <section class="mesas-secretaria-table-card mampd-agenda-bloque">
-+            <h3><i class="fa-regular fa-calendar-check"></i> Próximos (fecha confirmada)</h3>
-+            ${
-+              proximos.length
-+                ? `<ul class="mampd-agenda-lista" data-agd-proximos>
-+                    ${proximos.map(htmlItemEvento).join("")}
-+                  </ul>`
-+                : `<p class="mampd-agenda-vacio">No hay eventos agendados.</p>`
-+            }
-+          </section>
-+
-+          <section class="mesas-secretaria-table-card mampd-agenda-bloque">
-+            <h3><i class="fa-regular fa-clock"></i> Pospuestos (sin fecha confirmada)</h3>
-+            ${
-+              pospuestos.length
-+                ? `<ul class="mampd-agenda-lista" data-agd-pospuestos>
-+                    ${pospuestos
-+                      .map(
-+                        ({ amparo, seg }) => `
-+                      <li>
-+                        <strong>Amparo ${escapeHTML(amparo.id)}</strong>
-+                        <span>Expediente ${escapeHTML(amparo.expediente || "—")}</span>
-+                        <small>Se vuelve a avisar el ${escapeHTML(
-+                          fechaCorta(
-+                            seg.tcc.alerta.pospuestaFecha ||
-+                              fechaLocalISO(new Date(seg.tcc.alerta.pospuestaHasta)),
-+                          ),
-+                        )}</small>
-+                      </li>`,
-+                      )
-+                      .join("")}
-+                  </ul>`
-+                : `<p class="mampd-agenda-vacio">No hay avisos pospuestos.</p>`
-+            }
-+          </section>
-+        </aside>
-+      </div>
-+    </section>
-+  `;
-+
-+  host.onclick = (event) => {
-+    const boton = event.target.closest("[data-agd-action]");
-+
-+    if (!boton) return;
-+
-+    switch (boton.dataset.agdAction) {
-+      case "mes-anterior":
-+        vista = vista.mes === 0
-+          ? { anio: vista.anio - 1, mes: 11 }
-+          : { anio: vista.anio, mes: vista.mes - 1 };
-+        refrescar();
-+        break;
-+
-+      case "mes-siguiente":
-+        vista = vista.mes === 11
-+          ? { anio: vista.anio + 1, mes: 0 }
-+          : { anio: vista.anio, mes: vista.mes + 1 };
-+        refrescar();
-+        break;
-+
-+      case "hoy":
-+        vista = { anio: hoy.getFullYear(), mes: hoy.getMonth() };
-+        refrescar();
-+        break;
-+
-+      case "ver-evento":
-+        abrirEvento(boton.dataset.eventoId, deps, refrescar);
-+        break;
-+    }
++function todoMarcado() {
++  return {
++    campos: Object.fromEntries(CAMPOS_LISTA.map((c) => [c.clave, true])),
++    tipos: Object.fromEntries(TIPOS_LISTA.map((t) => [t.clave, true])),
 +  };
 +}
 +
-+// Lleva el calendario al mes de una fecha (al agendar desde el panel).
-+export function mostrarMesDe(fecha) {
-+  const d = aFechaLocal(fecha);
++function leerTodo() {
++  const datos = getData(KEY_CONFIG, {});
 +
-+  vista = { anio: d.getFullYear(), mes: d.getMonth() };
++  return datos && typeof datos === "object" && !Array.isArray(datos) ? datos : {};
 +}
 +
-+function htmlDiasMes(anio, mes, eventos, hoyISO) {
-+  const primerDia = new Date(anio, mes, 1);
-+  const totalDias = new Date(anio, mes + 1, 0).getDate();
-+  const espaciosAntes = (primerDia.getDay() + 6) % 7; // lunes = 0
-+  const celdas = [];
-+
-+  for (let i = 0; i < espaciosAntes; i += 1) {
-+    celdas.push(`<div class="mampd-agenda-dia vacio" aria-hidden="true"></div>`);
-+  }
-+
-+  for (let dia = 1; dia <= totalDias; dia += 1) {
-+    const fecha = fechaLocalISO(new Date(anio, mes, dia));
-+    const delDia = eventos.filter((e) => e.fecha === fecha);
-+
-+    celdas.push(`
-+      <div class="mampd-agenda-dia ${fecha === hoyISO ? "hoy" : ""}" data-agd-fecha="${fecha}">
-+        <span class="mampd-agenda-num">${dia}</span>
-+        ${delDia
-+          .map(
-+            (evento) => `
-+          <button type="button" class="mampd-agenda-evento" data-agd-action="ver-evento" data-evento-id="${escapeHTML(evento.id)}"
-+            title="Amparo ${escapeHTML(evento.amparoId)} · ${escapeHTML(evento.hora || "")}">
-+            <b>${escapeHTML(evento.hora || "")}</b> ${escapeHTML(evento.amparoId)}
-+          </button>`,
-+          )
-+          .join("")}
-+      </div>
-+    `);
-+  }
-+
-+  return celdas.join("");
-+}
-+
-+function htmlItemEvento(evento) {
-+  return `
-+    <li>
-+      <button type="button" class="mampd-agenda-item" data-agd-action="ver-evento" data-evento-id="${escapeHTML(evento.id)}">
-+        <strong>${escapeHTML(fechaCorta(evento.fecha))} · ${escapeHTML(evento.hora || "")}</strong>
-+        <span>Amparo ${escapeHTML(evento.amparoId)} · Expediente ${escapeHTML(evento.expediente || "—")}</span>
-+        ${evento.nota ? `<small>${escapeHTML(evento.nota)}</small>` : ""}
-+      </button>
-+    </li>`;
-+}
-+
-+function abrirEvento(eventoId, deps, refrescar) {
-+  const evento = eventosAgendaDirectos().find((item) => item.id === eventoId);
-+
-+  if (!evento) return;
-+
-+  showModal(`
-+    <div class="mesas-modal-shell">
-+      <header class="mesas-modal-header">
-+        <div class="mesas-modal-step"><i class="fa-regular fa-calendar-check"></i></div>
-+        <div class="mesas-modal-header-text">
-+          <h2>Amparo ${escapeHTML(evento.amparoId)}</h2>
-+          <p>Expediente ${escapeHTML(evento.expediente || "—")}</p>
-+        </div>
-+      </header>
-+      <div class="mesas-modal-body">
-+        <dl class="mampd-agenda-detalle">
-+          <div><dt>Fecha confirmada</dt><dd>${escapeHTML(fechaCorta(evento.fecha))}</dd></div>
-+          <div><dt>Hora</dt><dd>${escapeHTML(evento.hora || "—")}</dd></div>
-+          <div><dt>Nota</dt><dd>${escapeHTML(evento.nota || "—")}</dd></div>
-+          <div><dt>Agendó</dt><dd>${escapeHTML(evento.creadoPor || "—")}</dd></div>
-+        </dl>
-+      </div>
-+      <footer class="mesas-modal-footer">
-+        <button type="button" class="mesas-modal-cancel" id="mampdAgendaCerrar">Cerrar</button>
-+        ${
-+          deps.abrirAmparo
-+            ? `<button type="button" class="mesas-secondary-btn" id="mampdAgendaVerAmparo">
-+                 <i class="fa-regular fa-folder-open"></i> Ver amparo
-+               </button>`
-+            : ""
-+        }
-+        <button type="button" class="mesas-modal-confirm mampd-agenda-quitar" id="mampdAgendaQuitar">
-+          <i class="fa-regular fa-calendar-xmark"></i> Quitar de la agenda
-+        </button>
-+      </footer>
-+    </div>
-+  `);
-+
-+  document.getElementById("mampdAgendaCerrar").onclick = closeForm;
-+
-+  const ver = document.getElementById("mampdAgendaVerAmparo");
-+
-+  if (ver) {
-+    ver.onclick = () => {
-+      closeForm();
-+      deps.abrirAmparo(evento.amparoId);
-+    };
-+  }
-+
-+  document.getElementById("mampdAgendaQuitar").onclick = () => {
-+    const resultado = quitarDeAgenda(eventoId);
-+
-+    aviso = resultado.ok
-+      ? { tipo: "ok", texto: "Se quitó el evento de la agenda; el aviso vuelve a mostrarse en Notificaciones." }
-+      : { tipo: "error", texto: resultado.error };
-+
-+    closeForm();
-+    refrescar();
-+    deps.alCambiarAgenda?.();
-+  };
-+}
-diff --git a/assets/js/modules/amparosDirectos/index.js b/assets/js/modules/amparosDirectos/index.js
-index 187e178..330fc0a 100644
---- a/assets/js/modules/amparosDirectos/index.js
-+++ b/assets/js/modules/amparosDirectos/index.js
-@@ -7,6 +7,7 @@
- // de la página "mesas-amparos-directos": no son rutas nuevas, así que
- // los permisos de auth.js no cambian.
- //   Pendientes de realizar · Amparos · Cuadernillos · Plantillas · Listas
-+//   · Agenda (fechas confirmadas con "Agendar" en Notificaciones)
- // El apartado "Amparos" es la tabla de siempre (en mesasAmparos.js);
- // los otros tres los dibujan los módulos de esta carpeta.
- // ============================================================
-@@ -26,6 +27,7 @@ import { renderEnviosTcc } from "./enviosTcc.js";
- import { renderNiegaAmparo } from "./niegaAmparo.js";
- 
- import { renderAmparaProtege } from "./amparaProtege.js";
-+import { renderAgendaDirectos } from "./agendaDirectos.js";
- 
- const PAGINA = "mesas-amparos-directos";
- 
-@@ -40,6 +42,7 @@ export const SECCIONES_DIRECTOS = [
-     etiqueta: "Pendiente de enviar al TCC",
-     icono: "fa-building-columns",
-   },
-+  { id: "agenda", etiqueta: "Agenda", icono: "fa-calendar-days" },
-   { id: "envios-tcc", etiqueta: "Envíos del TCC", icono: "fa-inbox" },
-   { id: "niega-amparo", etiqueta: "Niega Amparo", icono: "fa-ban" },
-   {
-@@ -209,6 +212,12 @@ export function renderSeccionesDirectos(deps = {}) {
- 
-       break;
- 
-+    case "agenda":
-+      renderAgendaDirectos(host("mampdAgendaHost"), {
-+        ...deps,
-+        alCambiarAgenda: marcarAlertasTcc,
-+      });
-+      break;
-     case "envios-tcc":
-       renderEnviosTcc(host("mampdEnviosTccHost"), deps);
-       break;
-diff --git a/assets/js/modules/amparosDirectos/tcc.js b/assets/js/modules/amparosDirectos/tcc.js
-index f16d0ab..baaf7a1 100644
---- a/assets/js/modules/amparosDirectos/tcc.js
-+++ b/assets/js/modules/amparosDirectos/tcc.js
-@@ -16,11 +16,17 @@
- //   - "Enviar al TCC" se habilita con el documento del informe subido y
- //     lo pasa a la etapa de Resolución (Tribunal Colegiado).
- //   - Al llegar se avisa que hay 3 DÍAS HÁBILES para presentar el informe.
--//     La alerta se puede posponer 24 h, 48 h, 3 días o 1 semana, o
--//     desactivar (con confirmación).
-+//     Cada aviso trae un calendario (fecha y hora) y dos botones:
-+//       · "Posponer": NO hay fecha asignada; solo se oculta el aviso
-+//         hasta el día elegido (atajos: 24 h, 48 h, 3 días, 1 semana).
-+//       · "Agendar": la fecha YA está confirmada; se crea el evento en la
-+//         Agenda de Amparos Directos (agendaDirectos.js) y el aviso vuelve
-+//         a aparecer el día del evento.
-+//     También se puede desactivar (con confirmación).
- //
- // Datos en el seguimiento del amparo:
--//   seg.tcc = { llegadaEn?, alerta: { activa, pospuestaHasta?, desactivadaEn? } }
-+//   seg.tcc = { llegadaEn?, alerta: { activa, pospuestaHasta?, pospuestaFecha?,
-+//               agenda?: { eventoId, fecha, hora }, desactivadaEn? } }
- //   (si no hay llegadaEn se usa seg.desde: cuando pasó a Informe)
- // ============================================================
- 
-@@ -49,6 +55,15 @@ import {
-   textoVencimiento,
- } from "./tablaAmparos.js";
- 
-+import {
-+  posponerAviso,
-+  agendarAviso,
-+  fechaLocalISO,
-+  fechaCorta,
-+  sumarDias,
-+  mostrarMesDe,
-+} from "./agendaDirectos.js";
-+
- export const OPCIONES_POSPONER = [
-   { horas: 24, etiqueta: "24 horas" },
-   { horas: 48, etiqueta: "48 horas" },
-@@ -231,23 +246,57 @@ export function renderTccDirectos(host, deps = {}) {
-         break;
-       }
- 
--      case "posponer":
--        cambiarAlerta(id, (alerta) => {
--          alerta.activa = true;
-+      // Atajo: llena el calendario (no pospone por sí solo).
-+      case "rapida": {
-+        const campo = boton
-+          .closest(".mampd-tcc-alerta")
-+          ?.querySelector("[data-tcc-fecha]");
-+
-+        if (campo) {
-+          campo.value = fechaLocalISO(
-+            sumarDias(new Date(), Math.max(1, Math.round(Number(boton.dataset.horas) / 24))),
-+          );
-+          campo.dispatchEvent(new Event("change", { bubbles: true }));
-+        }
- 
--          alerta.pospuestaHasta = new Date(
--            Date.now() + Number(boton.dataset.horas) * 3600000,
--          ).toISOString();
--        });
-+        break;
-+      }
- 
--        aviso = {
--          tipo: "ok",
--          texto: `Alerta pospuesta ${boton.dataset.etiqueta}.`,
--        };
-+      // Sin fecha asignada: solo se pospone el aviso hasta el día elegido.
-+      case "posponer": {
-+        const { fecha } = leerCalendario(boton);
-+        const resultado = posponerAviso(id, fecha);
-+
-+        aviso = resultado.ok
-+          ? {
-+              tipo: "ok",
-+              texto: `Aviso pospuesto hasta el ${fechaCorta(fecha)} (sin fecha confirmada).`,
-+            }
-+          : { tipo: "error", texto: resultado.error };
-+
-+        refrescar();
-+
-+        break;
-+      }
-+
-+      // Fecha confirmada: se agrega a la Agenda de Amparos Directos.
-+      case "agendar": {
-+        const { fecha, hora } = leerCalendario(boton);
-+        const resultado = agendarAviso(id, { fecha, hora });
-+
-+        if (resultado.ok) mostrarMesDe(fecha);
-+
-+        aviso = resultado.ok
-+          ? {
-+              tipo: "ok",
-+              texto: `Agendado el ${fechaCorta(fecha)} a las ${hora}. Ya aparece en la Agenda.`,
-+            }
-+          : { tipo: "error", texto: resultado.error };
- 
-         refrescar();
- 
-         break;
-+      }
- 
-       case "desactivar":
-         confirmarDesactivar(id, filas, () => {
-@@ -306,6 +355,41 @@ export function renderTccDirectos(host, deps = {}) {
-   };
- }
- 
-+// Lee el calendario (fecha y hora) de la tarjeta del aviso.
-+function leerCalendario(boton) {
-+  const tarjeta = boton.closest(".mampd-tcc-alerta");
++// Configuración efectiva de una mesa (lo no guardado = marcado).
++export function configListas(mesa) {
++  const base = todoMarcado();
++  const guardada = leerTodo()[String(mesa)] || {};
 +
 +  return {
-+    fecha: tarjeta?.querySelector("[data-tcc-fecha]")?.value || "",
-+    hora: tarjeta?.querySelector("[data-tcc-hora]")?.value || "",
++    campos: { ...base.campos, ...(guardada.campos || {}) },
++    tipos: { ...base.tipos, ...(guardada.tipos || {}) },
 +  };
 +}
 +
-+// Leyenda de la fila: agendado (fecha confirmada) o pospuesto (sin fecha).
-+function htmlEstadoAviso(seg) {
-+  const alerta = seg.tcc?.alerta;
++export function guardarConfigListas(mesa, config) {
++  const todo = leerTodo();
 +
-+  if (!alerta || alerta.activa === false) return "";
++  todo[String(mesa)] = {
++    campos: { ...config.campos },
++    tipos: { ...config.tipos },
++  };
 +
-+  if (alerta.agenda?.fecha) {
-+    return `<small class="mampd-pend-sub mampd-tcc-agendado" data-tcc-agendado>
-+      <i class="fa-regular fa-calendar-check"></i>
-+      Agendado: ${escapeHTML(fechaCorta(alerta.agenda.fecha))} · ${escapeHTML(alerta.agenda.hora || "")}
-+    </small>`;
-+  }
-+
-+  if (alerta.pospuestaHasta && Date.parse(alerta.pospuestaHasta) > Date.now()) {
-+    return `<small class="mampd-pend-sub" data-tcc-pospuesto>
-+      <i class="fa-regular fa-clock"></i>
-+      Aviso pospuesto hasta el ${escapeHTML(
-+        fechaCorta(alerta.pospuestaFecha || fechaLocalISO(new Date(alerta.pospuestaHasta))),
-+      )} (sin fecha confirmada)
-+    </small>`;
-+  }
-+
-+  return "";
++  saveData(KEY_CONFIG, todo);
 +}
 +
- function htmlFila({ amparo, seg }) {
-   const id = escapeHTML(amparo.id);
-   const desactivada = seg.tcc?.alerta?.activa === false;
-@@ -339,6 +423,7 @@ function htmlFila({ amparo, seg }) {
-               ? `<small class="mampd-pend-sub">Informe justificado pendiente</small>`
-               : ""
-           }
-+          ${htmlEstadoAviso(seg)}
-           ${
-             desactivada
-               ? `<button type="button" class="mesas-secondary-btn" data-tcc-action="reactivar" data-amparo-id="${id}">
-@@ -356,6 +441,10 @@ function htmlAlerta({ amparo, seg }) {
- 
-   const vencida = (venceInforme(seg)?.getTime() ?? Infinity) <= Date.now();
- 
-+  const agenda = seg.tcc?.alerta?.agenda || null;
-+  const hoy = fechaLocalISO(new Date());
-+  const manana = fechaLocalISO(sumarDias(new Date(), 1));
++export function restablecerConfigListas(mesa) {
++  const todo = leerTodo();
 +
-   return `
-     <article class="mampd-tcc-alerta ${vencida ? "vencida" : ""}">
-       <div class="mampd-tcc-alerta-cabecera">
-@@ -376,17 +465,45 @@ function htmlAlerta({ amparo, seg }) {
++  delete todo[String(mesa)];
++  saveData(KEY_CONFIG, todo);
++}
++
++// Columnas del PDF, en orden, según los campos marcados.
++export function columnasDeConfig(config) {
++  return CAMPOS_LISTA.filter((c) => c.columna && config.campos[c.clave] !== false).map(
++    (c) => c.clave,
++  );
++}
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js b/work/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
+index d2a2210..922bee4 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
+@@ -104,6 +104,8 @@ export function mesaDeExpediente(expediente) {
+   const texto = [
+     numero,
+     expediente?.tipo,
++    // Órgano capturado por Oficialía (TAE / OJC / OCL) ⚠️
++    expediente?.organo,
+     expediente?.clasificacion,
+     expediente?.asunto,
+   ]
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js b/work/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
+index 5983b4c..ef39c0c 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
+@@ -15,7 +15,28 @@ const ANCHOS = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,
+ // Hoja tamaño oficio, como el formato que usan las mesas.
+ const PAGINA = { ancho: 612, alto: 964 };
+ const MARGEN = { x: 60, arriba: 70, abajo: 60 };
+-const COLUMNAS = [26, 88, 104, 104, 170];
++// Ancho base de cada columna (la primera, sin título, siempre va).
++const ANCHOS_COLUMNA = { margen: 26, expediente: 88, actor: 104, demandado: 104, acuerdo: 170 };
++const TITULOS_COLUMNA = { margen: "", expediente: "EXP.", actor: "ACTOR", demandado: "DEMANDADO", acuerdo: "ACUERDO" };
++const TODAS_LAS_COLUMNAS = ["expediente", "actor", "demandado", "acuerdo"];
++const ANCHO_TOTAL = 492;
++
++// Columnas de la lista (configuración del Administrador guardada en la
++// lista). Las listas anteriores, sin configuración, salen completas.
++function columnasDeLista(lista) {
++  const elegidas = Array.isArray(lista.columnas) && lista.columnas.length
++    ? TODAS_LAS_COLUMNAS.filter((c) => lista.columnas.includes(c))
++    : TODAS_LAS_COLUMNAS;
++  const claves = ["margen", ...elegidas];
++  const base = claves.reduce((suma, c) => suma + ANCHOS_COLUMNA[c], 0);
++
++  // Se reparte el ancho total en proporción a los anchos base.
++  return claves.map((clave) => ({
++    clave,
++    titulo: TITULOS_COLUMNA[clave],
++    ancho: (ANCHOS_COLUMNA[clave] * ANCHO_TOTAL) / base,
++  }));
++}
+ const TAMANO = 8.5;
+ const INTERLINEA = 10.5;
+ const RELLENO = 4;
+@@ -201,6 +222,9 @@ function ensamblarPdf(paginas, pagina) {
+ // GENERADOR
+ // ------------------------------------------------------------
+ export function generarPdfLista(lista) {
++  const columnas = columnasDeLista(lista);
++  const COLUMNAS = columnas.map((c) => c.ancho);
++  const conTerceros = lista.conTerceros !== false;
+   const anchoTabla = COLUMNAS.reduce((a, b) => a + b, 0);
+   const x0 = (PAGINA.ancho - anchoTabla) / 2;
+   const tope = PAGINA.alto - MARGEN.arriba;
+@@ -250,9 +274,9 @@ export function generarPdfLista(lista) {
  
-       <span class="mampd-tcc-alerta-fecha">${escapeHTML(textoVencimiento(seg))}</span>
+   const encabezadoColumnas = () => {
+     fila(
+-      ["", "EXP.", "ACTOR", "DEMANDADO", "ACUERDO"].map((titulo, i) => ({
+-        ancho: COLUMNAS[i],
+-        renglones: [titulo],
++      columnas.map((columna) => ({
++        ancho: columna.ancho,
++        renglones: [columna.titulo],
+       })),
+     );
+     y -= 6;
+@@ -285,16 +309,19 @@ export function generarPdfLista(lista) {
+   }
  
-+      ${
-+        agenda?.fecha
-+          ? `<span class="mampd-tcc-alerta-agendado">
-+               <i class="fa-regular fa-calendar-check"></i>
-+               Agendado: ${escapeHTML(fechaCorta(agenda.fecha))} · ${escapeHTML(agenda.hora || "")}
-+             </span>`
-+          : ""
+   filas.forEach((registro) => {
+-    const celdas = [
+-      [""],
+-      partir(mayus(registro.expediente), COLUMNAS[1] - RELLENO * 2),
+-      partir(mayus(registro.actor), COLUMNAS[2] - RELLENO * 2),
+-      partir(mayus(registro.demandado), COLUMNAS[3] - RELLENO * 2),
+-      partir(
+-        (registro.acuerdos || []).map(mayus).join("\n\n"),
+-        COLUMNAS[4] - RELLENO * 2,
+-      ),
+-    ];
++    const textoCelda = (clave) => {
++      if (clave === "margen") return "";
++      if (clave === "acuerdo") return (registro.acuerdos || []).map(mayus).join("\n\n");
++      if (clave === "demandado" && conTerceros && (registro.terceros || []).length) {
++        return `${mayus(registro.demandado)}\n\nTERCERO(S): ${mayus(registro.terceros.join(", "))}`;
 +      }
-+
-       <div class="mampd-tcc-alerta-acciones">
--        <span>Posponer</span>
--        <div class="mampd-tcc-alerta-botones">
-+        <span>Fecha</span>
-+        <div class="mampd-tcc-alerta-calendario">
-+          <input type="date" data-tcc-fecha aria-label="Fecha"
-+            min="${hoy}" value="${escapeHTML(agenda?.fecha || manana)}">
-+          <input type="time" data-tcc-hora aria-label="Hora"
-+            value="${escapeHTML(agenda?.hora || "10:00")}">
-+        </div>
-+        <div class="mampd-tcc-alerta-rapidas">
-           ${OPCIONES_POSPONER.map(
-             (opcion) => `
--          <button type="button" class="mesas-secondary-btn" data-tcc-action="posponer"
--            data-amparo-id="${id}" data-horas="${opcion.horas}" data-etiqueta="${escapeHTML(opcion.etiqueta)}">
-+          <button type="button" class="mesas-secondary-btn" data-tcc-action="rapida"
-+            data-amparo-id="${id}" data-horas="${opcion.horas}" title="Poner la fecha a ${escapeHTML(opcion.etiqueta)}">
-             ${escapeHTML(opcion.etiqueta)}
-           </button>`,
-           ).join("")}
-         </div>
-+        <div class="mampd-tcc-alerta-botones">
-+          <button type="button" class="mesas-secondary-btn" data-tcc-action="posponer" data-amparo-id="${id}"
-+            title="Aún no hay fecha asignada: solo se pospone el aviso hasta el día elegido">
-+            <i class="fa-regular fa-clock"></i> Posponer
-+          </button>
-+          <button type="button" class="mesas-primary-btn" data-tcc-action="agendar" data-amparo-id="${id}"
-+            title="La fecha ya está confirmada: se agrega a la Agenda">
-+            <i class="fa-regular fa-calendar-plus"></i> Agendar
-+          </button>
-+        </div>
-+        <small class="mampd-tcc-alerta-ayuda">
-+          Posponer: sin fecha asignada. Agendar: fecha confirmada (queda en la Agenda).
-+        </small>
-         <button type="button" class="mesas-secondary-btn mampd-tcc-desactivar" data-tcc-action="desactivar" data-amparo-id="${id}">
-           <i class="fa-solid fa-bell-slash"></i> Desactivar alerta
-         </button>
-diff --git a/assets/js/modules/mesas/listas.js b/assets/js/modules/mesas/listas.js
-index 0e6176e..b708801 100644
---- a/assets/js/modules/mesas/listas.js
-+++ b/assets/js/modules/mesas/listas.js
-@@ -111,8 +111,22 @@ function estaPendienteDeLista(registro, campo) {
-   return Boolean(registro.firmadoEn) || registro[campo] === "en-lista";
- }
++      return mayus(registro[clave]);
++    };
++    const celdas = columnas.map((columna) =>
++      columna.clave === "margen"
++        ? [""]
++        : partir(textoCelda(columna.clave), columna.ancho - RELLENO * 2),
++    );
  
--const concepto = (registro, respaldo) =>
--  String(registro?.acuerdo?.concepto || "").trim() || respaldo;
-+// Texto de la columna ACUERDO. Orden ⚠️:
-+//   1. "Extracto" capturado al enviar a firma (Demanda lo guarda en
-+//      acuerdo.extracto; el modal común lo guarda en acuerdo.concepto).
-+//   2. acuerdo.concepto, salvo la etiqueta genérica "Acuerdo" que
-+//      algunas secciones guardan por defecto.
-+//   3. Frase de respaldo según el tipo de asunto.
-+const concepto = (registro, respaldo) => {
-+  const acuerdo = registro?.acuerdo || {};
-+  const extracto = String(acuerdo.extracto || "").trim();
-+  const texto = String(acuerdo.concepto || "").trim();
-+
-+  if (extracto) return extracto;
-+  if (texto && texto.toLowerCase() !== "acuerdo") return texto;
-+
-+  return respaldo;
-+};
+     const total = Math.max(...celdas.map((c) => c.length));
  
- // Devuelve los acuerdos de la mesa aún no listados:
- // [{ fuente, clave, expediente, actor, demandado, acuerdo }]
-diff --git a/assets/js/modules/mesas/promociones.js b/assets/js/modules/mesas/promociones.js
-index a2b4d73..b5f73da 100644
---- a/assets/js/modules/mesas/promociones.js
-+++ b/assets/js/modules/mesas/promociones.js
-@@ -13,7 +13,12 @@ import {
-   sincronizarBarraFiltros,
- } from "./filtros.js";
+diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js b/work/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
+index 91be0e9..1aeeb3d 100644
+--- a/base/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
+@@ -30,6 +30,8 @@ import { showModal, closeForm } from "../../forms/formHelper.js";
  
--import { aplicarAccion, renderEstadoBadge } from "./flujoEstados.js";
-+import {
-+  aplicarAccion,
-+  renderEstadoBadge,
-+  renderBotonesFlujo,
-+} from "./flujoEstados.js";
+ import { reactivarPorPromocionNueva } from "./flujoEstados.js";
+ 
++import { textoTerceros } from "./terceros.js";
++
+ import {
+   getNumeroExpediente,
+   mesaDeExpediente,
+@@ -228,8 +230,8 @@ export function getPendientesRecepcion() {
+ 
+         demandado: expediente.demandado || "—",
+ 
+-        terceros:
+-          expediente.terceros ||
++                terceros:
++          textoTerceros(getNumeroExpediente(expediente)) ||
+           expediente.tercerosInteresados ||
+           expediente.codemandado ||
+           "—",
+diff --git a/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js b/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js
+new file mode 100644
+index 0000000..9165908
+--- /dev/null
++++ b/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js
+@@ -0,0 +1,169 @@
++// ============================================================
++// TERCEROS DE LA DEMANDA (Mesas)
++// assets/js/modules/mesas/terceros.js
++//
++// Los terceros los captura Oficialía al registrar la demanda
++// (demandas[].terceros = [{ id, tipo, nombre }]). En Mesas, a cada
++// tercero se le puede poner la etiqueta "Se niega a llamamiento":
++// un tercero con esa etiqueta NO sale en las listas de acuerdos.
++//
++// La etiqueta se guarda en mesasDemandas[numero].tercerosNegados
++// (ids de los terceros) junto con quién y cuándo la puso.
++// ============================================================
++
++import { getData, saveData } from "../../storage.js";
++import { escapeHTML } from "../../utils.js";
 +import { showModal, closeForm } from "../../forms/formHelper.js";
- 
- import { abrirEnvioFirma } from "./documentosFirma.js";
- 
-@@ -931,6 +936,35 @@ function renderAccionesPromocion(item) {
- 
-   const situacion = item.situacionVisual?.clave || "por-acordar";
- 
-+  // Botones del flujo común (firma de la Magistrada, Actuaría,
-+  // Archivo, regresar a Mesa). Se usan en "En firma" y "Acordada".
-+  const botonesFlujo = renderBotonesFlujo(item.estadoAcuerdo, {
-+    actionAttr: "data-promociones-action",
-+    attrs: `data-promocion-id="${id}"`,
-+    acuerdo: item.promocion?.acuerdo || null,
-+  });
++import { getSession } from "../../auth.js";
++import { getNumeroExpediente } from "./mesaUtils.js";
 +
-+  // El acuerdo generado en "Acordar" es texto: se puede revisar antes
-+  // de firmar aunque no tenga documento adjunto.
-+  const textoAcuerdo =
-+    typeof item.promocion?.acuerdo === "object"
-+      ? String(item.promocion.acuerdo.texto || "").trim()
-+      : "";
-+  const botonVerAcuerdo =
-+    textoAcuerdo && !item.promocion?.acuerdo?.documentoId
-+      ? `
-+        <button
-+          type="button"
-+          class="mesas-secondary-btn mesas-promocion-action-btn"
-+          data-promociones-action="ver-acuerdo"
-+          data-promocion-id="${id}"
-+        >
-+          <i class="fa-regular fa-file-lines"></i>
-+          <span>Ver acuerdo</span>
-+        </button>
-+      `
-+      : "";
++const KEY_DEMANDAS_MESA = "mesasDemandas";
 +
-   const audienciaButton = `
-     <button
-       type="button"
-@@ -1056,21 +1090,10 @@ function renderAccionesPromocion(item) {
-     return `
-       <div class="mesas-promociones-actions">
- 
-+        <!-- Firma de la Magistrada (Mesa ve "Pendiente de firma") -->
-+        ${botonesFlujo}
- 
--        <button
--          type="button"
--          class="mesas-secondary-btn mesas-promocion-action-btn"
--          disabled
--        >
--
--          <i class="fa-solid fa-hourglass-half"></i>
--
--          <span>
--            En firma
--          </span>
--
--        </button>
--
-+        ${botonVerAcuerdo}
- 
-         ${audienciaButton}
- 
-@@ -1101,6 +1124,8 @@ function renderAccionesPromocion(item) {
- 
-       </button>
- 
-+      <!-- Después de la firma: Actuaría / Archivo / Regresar a Mesa -->
-+      ${botonesFlujo}
- 
-       ${audienciaButton}
- 
-@@ -1236,6 +1261,22 @@ function configurarEventosPromociones(vista) {
- 
-         break;
- 
-+      // ====================================================
-+      // FLUJO COMÚN: firmar, Actuaría, Archivo, regresar
-+      // ====================================================
-+      case "flujo":
-+        ejecutarAccionPromocion(promocionId, button.dataset.flujo);
++function arreglo(clave) {
++  const datos = getData(clave, []);
 +
-+        break;
++  return Array.isArray(datos) ? datos : [];
++}
 +
-+      // ====================================================
-+      // VER EL TEXTO DEL ACUERDO (antes de firmar)
-+      // ====================================================
-+      case "ver-acuerdo":
-+        abrirTextoAcuerdo(promocionId);
++const claveTercero = (tercero, indice) =>
++  String(tercero?.id || tercero?.nombre || `t${indice}`);
 +
-+        break;
++// Terceros registrados por Oficialía para el expediente.
++export function tercerosDeExpediente(numero) {
++  const numeroTexto = String(numero || "");
++  const expediente = arreglo("expedientes").find(
++    (item) => getNumeroExpediente(item) === numeroTexto,
++  );
++  const demanda = arreglo("demandas").find(
++    (item) =>
++      (expediente?.demandaId && item.id === expediente.demandaId) ||
++      String(item.expediente || "") === numeroTexto,
++  );
++  const lista = Array.isArray(demanda?.terceros) ? demanda.terceros : [];
 +
-       // ====================================================
-       // AUDIENCIA
-       // ====================================================
-@@ -1392,6 +1433,48 @@ function ejecutarAccionPromocion(id, accion) {
- 
-   renderPromociones();
- }
-+// ============================================================
-+// VER TEXTO DEL ACUERDO (solo lectura)
-+// ============================================================
-+function abrirTextoAcuerdo(id) {
-+  const promociones = getData(KEY_PROMOCIONES, []);
-+  const promocion = Array.isArray(promociones)
-+    ? promociones.find((item) => String(item.id) === String(id))
-+    : null;
-+  const texto =
-+    typeof promocion?.acuerdo === "object"
-+      ? String(promocion.acuerdo.texto || "")
-+      : "";
++  return lista
++    .map((tercero, indice) => ({
++      clave: claveTercero(tercero, indice),
++      nombre: String(tercero?.nombre || tercero || "").trim(),
++    }))
++    .filter((tercero) => tercero.nombre);
++}
 +
-+  if (!promocion || !texto) {
-+    return;
-+  }
++export function tercerosNegados(numero) {
++  const registro = (getData(KEY_DEMANDAS_MESA, {}) || {})[String(numero)];
++
++  return new Set(
++    Array.isArray(registro?.tercerosNegados) ? registro.tercerosNegados : [],
++  );
++}
++
++// Terceros que SÍ se publican en listas (sin la etiqueta).
++export function tercerosParaLista(numero) {
++  const negados = tercerosNegados(numero);
++
++  return tercerosDeExpediente(numero)
++    .filter((tercero) => !negados.has(tercero.clave))
++    .map((tercero) => tercero.nombre);
++}
++
++// Texto corto para tablas: "Nombre, Otro".
++export function textoTerceros(numero) {
++  const terceros = tercerosDeExpediente(numero);
++
++  return terceros.length ? terceros.map((t) => t.nombre).join(", ") : "";
++}
++
++function guardarNegados(numero, claves) {
++  const demandas = getData(KEY_DEMANDAS_MESA, {}) || {};
++  const registro = demandas[numero] || {
++    radicacion: "en-proceso",
++    categoria: "por-radicar",
++    calificacion: null,
++    acuerdo: null,
++  };
++
++  registro.tercerosNegados = claves;
++  registro.tercerosNegadosEn = new Date().toISOString();
++  registro.tercerosNegadosPor = getSession()?.nombre || "";
++
++  demandas[numero] = registro;
++  saveData(KEY_DEMANDAS_MESA, demandas);
++}
++
++// Modal para poner o quitar la etiqueta.
++export function abrirTerceros(numero, alGuardar = () => {}) {
++  const terceros = tercerosDeExpediente(numero);
++  const negados = tercerosNegados(numero);
 +
 +  showModal(`
 +    <div class="mesas-modal-shell">
 +      <header class="mesas-modal-header">
-+        <div class="mesas-modal-step">
-+          <i class="fa-regular fa-file-lines"></i>
-+        </div>
++        <div class="mesas-modal-step"><i class="fa-solid fa-users"></i></div>
 +        <div class="mesas-modal-header-text">
-+          <h2>Acuerdo de la promoción</h2>
-+          <p>Expediente ${escapeHTML(promocion.expediente || promocion.numero || "")}</p>
++          <h2>Terceros</h2>
++          <p>Expediente ${escapeHTML(numero)}</p>
 +        </div>
 +      </header>
 +      <div class="mesas-modal-body">
-+        <pre class="mesas-promocion-texto-acuerdo" id="promocionTextoLectura">${escapeHTML(texto)}</pre>
++        ${
++          terceros.length
++            ? `
++          <p class="mesas-terceros-ayuda">
++            Marca <strong>"Se niega a llamamiento"</strong> en los terceros que no deben
++            aparecer en las listas de acuerdos.
++          </p>
++          <ul class="mesas-terceros-lista" id="mesasTercerosLista">
++            ${terceros
++              .map(
++                (tercero) => `
++              <li>
++                <span class="mesas-terceros-nombre">${escapeHTML(tercero.nombre)}</span>
++                <label class="mesas-terceros-toggle">
++                  <input type="checkbox" data-tercero-clave="${escapeHTML(tercero.clave)}"
++                    ${negados.has(tercero.clave) ? "checked" : ""}>
++                  <span>Se niega a llamamiento</span>
++                </label>
++              </li>`,
++              )
++              .join("")}
++          </ul>`
++            : `<p class="mesas-terceros-ayuda">Oficialía no registró terceros en esta demanda.</p>`
++        }
 +      </div>
 +      <footer class="mesas-modal-footer">
-+        <button type="button" class="mesas-modal-cancel" id="promocionTextoCerrar">
-+          Cerrar
-+        </button>
++        <button type="button" class="mesas-modal-cancel" id="mesasTercerosCancelar">Cancelar</button>
++        ${
++          terceros.length
++            ? `<button type="button" class="mesas-modal-confirm" id="mesasTercerosGuardar">Guardar</button>`
++            : ""
++        }
 +      </footer>
 +    </div>
 +  `);
 +
-+  document.getElementById("promocionTextoCerrar").onclick = closeForm;
++  document.getElementById("mesasTercerosCancelar").onclick = closeForm;
++
++  const guardar = document.getElementById("mesasTercerosGuardar");
++
++  if (guardar) {
++    guardar.onclick = () => {
++      const claves = Array.from(
++        document.querySelectorAll("#mesasTercerosLista [data-tercero-clave]:checked"),
++      ).map((input) => input.dataset.terceroClave);
++
++      guardarNegados(numero, claves);
++      closeForm();
++      alGuardar();
++    };
++  }
 +}
 +
- // ============================================================
- // IR AL EXPEDIENTE PRIORITARIO
- // ============================================================
-diff --git a/assets/js/modules/mesas/recepcionPromociones.js b/assets/js/modules/mesas/recepcionPromociones.js
-index ea15847..91be0e9 100644
---- a/assets/js/modules/mesas/recepcionPromociones.js
-+++ b/assets/js/modules/mesas/recepcionPromociones.js
-@@ -24,7 +24,7 @@ import { getData, saveData } from "../../storage.js";
- 
- import { escapeHTML, createId } from "../../utils.js";
- 
--import { getSession } from "../../auth.js";
-+import { getSession, canSign } from "../../auth.js";
- 
- import { showModal, closeForm } from "../../forms/formHelper.js";
- 
-@@ -48,6 +48,9 @@ const KEY_SEGUIMIENTO = "mesasSeguimiento";
- 
- const KEY_DEMANDAS = "mesasDemandas";
- 
-+// La Magistrada consulta lo pendiente, pero solo la Mesa lo recibe.
-+const puedeRecibir = () => !canSign();
++// Etiquetas para mostrar en tablas/detalle: [{ nombre, negado }]
++export function tercerosConEtiqueta(numero) {
++  const negados = tercerosNegados(numero);
 +
- // ============================================================
- // RENDER PRINCIPAL
- // ============================================================
-@@ -108,7 +111,7 @@ export function renderRecepcionPromociones() {
++  return tercerosDeExpediente(numero).map((tercero) => ({
++    nombre: tercero.nombre,
++    negado: negados.has(tercero.clave),
++  }));
++}
+diff --git a/base/tae-prototype-mesas/assets/js/router.js b/work/tae-prototype-mesas/assets/js/router.js
+index a25235d..d764ad9 100644
+--- a/base/tae-prototype-mesas/assets/js/router.js
++++ b/work/tae-prototype-mesas/assets/js/router.js
+@@ -23,6 +23,7 @@ import {
+ } from "./modules/admin.js";
  
-                 <i class="fa-solid fa-inbox"></i>
+ import { renderPerfil } from "./modules/perfil.js";
++import { renderAdminListas } from "./modules/adminListas.js";
+ import { renderMesas } from "./modules/mesas.js";
  
--                Recibir todo
-+                ${puedeRecibir() ? "Recibir todo" : "Ver pendientes"}
+ // =====================================================
+@@ -100,7 +101,8 @@ const routes = {
  
-               </button>
-             `
-@@ -376,7 +379,7 @@ export function openRecepcionTodoModal() {
+   admin: "pages/admin.html",
  
+-  usuarios: "pages/usuarios.html",
++    usuarios: "pages/usuarios.html",
++  "admin-listas": "pages/admin-listas.html",
  
-         ${
--          pendientes.length
-+          pendientes.length && puedeRecibir()
-             ? `
-               <button
-                 type="button"
-@@ -724,6 +727,11 @@ function renderSinPendientes() {
- // ============================================================
+   // PERFIL
  
- function recibirTodo() {
-+  // Candado real (no solo el botón): la Magistrada no recibe.
-+  if (!puedeRecibir()) {
-+    return;
-+  }
+@@ -349,12 +351,18 @@ function initializePage(page) {
+ 
+       break;
+ 
+-    case "usuarios":
++        case "usuarios":
+ 
+       renderUsuarios();
+ 
+       break;
+ 
++    case "admin-listas":
 +
-   const pendientes = getPendientesRecepcion();
++      renderAdminListas();
++
++      break;
++
+     // ================================================
+     // PERFIL
+     // ================================================
+diff --git a/base/tae-prototype-mesas/components/sidebar.html b/work/tae-prototype-mesas/components/sidebar.html
+index 30c942a..dcdfae0 100644
+--- a/base/tae-prototype-mesas/components/sidebar.html
++++ b/work/tae-prototype-mesas/components/sidebar.html
+@@ -32,12 +32,21 @@
+     <button
+       type="button"
+       class="nav-item"
+-      data-page="usuarios"
++            data-page="usuarios"
+     >
+       <i class="fa-solid fa-users-gear"></i>
+       <span>Usuarios</span>
+     </button>
  
-   if (!pendientes.length) {
-diff --git a/pages/mesas-amparos-directos.html b/pages/mesas-amparos-directos.html
-index 9eed191..7a4cad7 100644
---- a/pages/mesas-amparos-directos.html
-+++ b/pages/mesas-amparos-directos.html
-@@ -23,6 +23,11 @@
-     <div id="mampdTccHost"></div>
-   </div>
++    <button
++      type="button"
++      class="nav-item"
++      data-page="admin-listas"
++    >
++      <i class="fa-solid fa-list-check"></i>
++      <span>Listas</span>
++    </button>
++
  
-+  <!-- Apartado: Agenda (lo dibuja amparosDirectos/agendaDirectos.js) -->
-+  <div data-mamp-vista="agenda" hidden>
-+    <div id="mampdAgendaHost"></div>
+     <button
+       type="button"
+diff --git a/work/tae-prototype-mesas/pages/admin-listas.html b/work/tae-prototype-mesas/pages/admin-listas.html
+new file mode 100644
+index 0000000..a293909
+--- /dev/null
++++ b/work/tae-prototype-mesas/pages/admin-listas.html
+@@ -0,0 +1,10 @@
++<div class="page" id="adminListasPage">
++  <div class="page-heading">
++    <div>
++      <span class="eyebrow">Administración del sistema</span>
++      <h1>Listas</h1>
++      <p>Elige qué se publica en el PDF de la lista de acuerdos de cada mesa.</p>
++    </div>
 +  </div>
-+
-   <div data-mamp-vista="envios-tcc" hidden>
-     <div id="mampdEnviosTccHost"></div>
-   </div>
++  <div id="adminListasContenido"></div>
++</div>

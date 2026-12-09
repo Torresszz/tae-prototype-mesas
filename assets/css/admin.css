@@ -141,3 +141,16 @@
   text-align: center;
   font-size: 12px;
 }
+
+/* Administrador · Listas */
+.admin-listas-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
+.admin-listas-tab { padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: #64748b; font: inherit; font-weight: 600; cursor: pointer; }
+.admin-listas-tab.active { border-bottom-color: #1d4ed8; color: #1d4ed8; }
+.admin-listas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.admin-listas-grid h3 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
+.admin-listas-grid .section-subtitle { margin-bottom: 12px; }
+.admin-listas-opcion { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; cursor: pointer; }
+.admin-listas-opcion input { margin-top: 3px; }
+.admin-listas-opcion strong { display: block; color: #0f172a; font-size: 13px; }
+.admin-listas-opcion small { display: block; margin-top: 2px; color: #64748b; font-size: 11px; }
+.admin-listas-pie { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; color: #64748b; }

@@ -133,6 +133,10 @@ export function renderAdminDashboard() {
             <i class="fa-solid fa-users-gear"></i>
             <span><strong>Usuarios</strong>Ver usuarios, cambiar contraseñas y eliminar</span>
           </button>
+                    <button type="button" class="admin-action nav-item-link" data-admin-ir="admin-listas">
+            <i class="fa-solid fa-list-check"></i>
+            <span><strong>Listas</strong>Elegir qué se publica en la lista de acuerdos de cada mesa</span>
+          </button>
           <button type="button" class="admin-action nav-item-link" data-admin-ir="catalogos">
             <i class="fa-solid fa-list"></i>
             <span><strong>Catálogos</strong>Ver y editar entes públicos y actos demandados</span>

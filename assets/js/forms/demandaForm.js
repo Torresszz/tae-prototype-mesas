@@ -81,7 +81,7 @@ async function loadCatalogs() {
     // 2. Cargar Actos Demandados: primero catálogo administrable en localStorage.
     const actosLocales = getData("actosDemandados", null);
     if (Array.isArray(actosLocales) && actosLocales.length) {
-      catalogoAcciones = actosLocales;
+      catalogoAcciones = agregarActosNuevos(actosLocales);
     } else {
       const accionesURL = new URL(
         "../../data/acciones-reclamadas.json",
@@ -195,6 +195,28 @@ export async function openDemandaForm() {
                                 >
 
                             </div>
+
+                            <div class="demanda-field">
+
+                                <label for="demOrgano">
+
+                                    Órgano
+
+                                    <span>*</span>
+
+                                </label>
+
+                                <select
+                                    id="demOrgano"
+                                    required
+                                >
+                                    <option value="TAE" selected>TAE</option>
+                                    <option value="OJC">OJC</option>
+                                    <option value="OCL">OCL</option>
+                                </select>
+
+                            </div>
+
 
 
                             <div class="demanda-field full">
@@ -326,11 +348,29 @@ export async function openDemandaForm() {
 
                                     </label>
 
-                                    <input
-                                        id="demActorNombre"
-                                        type="text"
-                                        placeholder="Nombre completo del actor"
+
+                                    <div
+                                        class="demanda-nombres"
+                                        id="demActorNombres"
+                                        data-parte="actor"
                                     >
+                                        <input
+                                            id="demActorNombre"
+                                            type="text"
+                                            class="demanda-nombre-input"
+                                            placeholder="Nombre completo del actor"
+                                        >
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="demanda-nombre-add"
+                                        data-agregar-nombre="demActorNombres"
+                                        hidden
+                                    >
+                                        <i class="fa-solid fa-plus"></i>
+                                        Agregar otro actor
+                                    </button>
 
                                 </div>
 
@@ -414,11 +454,29 @@ export async function openDemandaForm() {
 
                                     </label>
 
-                                    <input
-                                        id="demDemandadoNombre"
-                                        type="text"
-                                        placeholder="Nombre completo del demandado"
+
+                                    <div
+                                        class="demanda-nombres"
+                                        id="demDemandadoNombres"
+                                        data-parte="demandado"
                                     >
+                                        <input
+                                            id="demDemandadoNombre"
+                                            type="text"
+                                            class="demanda-nombre-input"
+                                            placeholder="Nombre completo del demandado"
+                                        >
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="demanda-nombre-add"
+                                        data-agregar-nombre="demDemandadoNombres"
+                                        hidden
+                                    >
+                                        <i class="fa-solid fa-plus"></i>
+                                        Agregar otro demandado
+                                    </button>
 
                                 </div>
 
@@ -928,6 +986,9 @@ function setToday() {
 // PERSONA FÍSICA / MORAL
 // ============================================================
 function setupPartySelectors() {
+  setupNombresMultiples("demActorNombres");
+  setupNombresMultiples("demDemandadoNombres");
+
   setupPartySelector({
     tipo: "demActorTipo",
     fisica: "actorFisicaContainer",
@@ -1237,6 +1298,9 @@ function saveDemanda(event) {
 
     fecha: document.getElementById("demFecha").value,
 
+    // Órgano que conoce del asunto: TAE, OJC u OCL.
+    organo: document.getElementById("demOrgano")?.value || "TAE",
+
     observacionesFecha: document
       .getElementById("demObservacionesFecha")
       .value.trim(),
@@ -1251,6 +1315,9 @@ function saveDemanda(event) {
 
     actor: actor.nombre,
 
+    // Persona física: cada nombre por separado (actor = nombres unidos).
+    actores: actor.nombres,
+
     demandadoTipo: demandado.tipo,
 
     demandadoNombre: demandado.nombre,
@@ -1260,6 +1327,8 @@ function saveDemanda(event) {
     demandadoCategoria: demandado.categoria,
 
     demandado: demandado.nombre,
+
+    demandados: demandado.nombres,
 
     terceros: [...tercerosTemporales],
 
@@ -1289,6 +1358,7 @@ function saveDemanda(event) {
     fechaRecepcion: nuevaDemanda.fecha,
     actor: nuevaDemanda.actor,
     demandado: nuevaDemanda.demandado,
+        organo: nuevaDemanda.organo,
     actoDemandado: nuevaDemanda.actos || nuevaDemanda.accion || "",
     estado: nuevaDemanda.estado,
     clasificacion: "",
@@ -1321,9 +1391,17 @@ function getPartyData(tipoId, nombreId, base) {
   const tipo = document.getElementById(tipoId)?.value || "";
 
   if (tipo === "fisica") {
+    // Todos los nombres capturados (el primero y los agregados con "+").
+    const nombres = Array.from(
+      document.querySelectorAll(`#${base}Nombres .demanda-nombre-input`),
+    )
+      .map((input) => input.value.trim())
+      .filter(Boolean);
+
     return {
       tipo: "fisica",
-      nombre: document.getElementById(nombreId)?.value.trim() || "",
+      nombre: nombres.join(", "),
+      nombres,
       enteId: null,
       categoria: "",
     };
@@ -1357,4 +1435,118 @@ function getPartyData(tipoId, nombreId, base) {
   }
 
   return { tipo: "", nombre: "", enteId: null, categoria: "" };
+}
+
+// ============================================================
+// VARIOS NOMBRES (PERSONA FÍSICA)
+// Al escribir un nombre aparece "+ Agregar otro"; cada clic agrega un
+// recuadro nuevo. Así no se separan los nombres con comas.
+// ============================================================
+
+function setupNombresMultiples(contenedorId) {
+  const contenedor = document.getElementById(contenedorId);
+  const boton = document.querySelector(`[data-agregar-nombre="${contenedorId}"]`);
+
+  if (!contenedor || !boton) {
+    return;
+  }
+
+  const parte = contenedor.dataset.parte || "";
+
+  // El botón se muestra cuando el último recuadro ya tiene texto.
+  const sync = () => {
+    const inputs = contenedor.querySelectorAll(".demanda-nombre-input");
+    const ultimo = inputs[inputs.length - 1];
+
+    boton.hidden = !ultimo || !ultimo.value.trim();
+  };
+
+  contenedor.addEventListener("input", sync);
+
+  contenedor.addEventListener("click", (event) => {
+    const quitar = event.target.closest("[data-quitar-nombre]");
+
+    if (!quitar) {
+      return;
+    }
+
+    quitar.closest(".demanda-nombre-extra")?.remove();
+    sync();
+  });
+
+  boton.addEventListener("click", () => {
+    const fila = document.createElement("div");
+
+    fila.className = "demanda-nombre-extra";
+    fila.innerHTML = `
+      <input
+        type="text"
+        class="demanda-nombre-input"
+        placeholder="Nombre completo de otro ${escapeHTML(parte)}"
+      >
+      <button
+        type="button"
+        class="demanda-nombre-quitar"
+        data-quitar-nombre
+        title="Quitar este nombre"
+        aria-label="Quitar este nombre"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    `;
+
+    contenedor.appendChild(fila);
+    fila.querySelector("input").focus();
+    sync();
+  });
+}
+
+// ============================================================
+// ACTOS DEMANDADOS NUEVOS
+// Opciones agregadas al catálogo después de que el navegador ya lo
+// guardó. Se agregan una sola vez: si el Administrador las borra,
+// no vuelven a aparecer.
+// ============================================================
+
+const ACTOS_NUEVOS = [
+  { id: "antiguedad", nombre: "Antigüedad", activo: true },
+];
+
+function agregarActosNuevos(catalogo) {
+  const agregados = getData("actosDemandadosAgregados", []);
+  const yaAgregados = new Set(Array.isArray(agregados) ? agregados : []);
+  let cambio = false;
+
+  ACTOS_NUEVOS.forEach((acto) => {
+    if (yaAgregados.has(acto.id)) {
+      return;
+    }
+
+    yaAgregados.add(acto.id);
+    cambio = true;
+
+    const existe = catalogo.some(
+      (item) =>
+        String(item.id) === acto.id ||
+        String(item.nombre || "").toLowerCase() === acto.nombre.toLowerCase(),
+    );
+
+    if (!existe) {
+      // Antes de "Otros", que siempre va al final.
+      const otros = catalogo.findIndex((item) => item.id === "otros");
+
+      if (otros >= 0) {
+        catalogo.splice(otros, 0, { ...acto });
+      } else {
+        catalogo.push({ ...acto });
+      }
+    }
+  });
+
+  if (cambio) {
+    saveData("actosDemandados", catalogo);
+    saveData("actosDemandadosAgregados", [...yaAgregados]);
+  }
+
+  return catalogo;
 }

@@ -47,6 +47,8 @@ import {
   mesaRomano,
 } from "./pdfLista.js";
 import { renderVistaPrevia } from "./vistaPrevia.js";
+import { configListas, columnasDeConfig } from "./listasConfig.js";
+import { tercerosParaLista } from "./terceros.js";
 
 const KEY_LISTAS = "mesasListas";
 // Fecha de la última revisión automática por mesa: { [mesa]: "AAAA-MM-DD" }
@@ -215,7 +217,44 @@ export function acuerdosPendientes(mesa) {
     });
   });
 
-  return pendientes;
+  // Tipos de asunto que el Administrador decidió publicar para esta mesa.
+  const { tipos } = configListas(mesa);
+
+  return pendientes.filter((pendiente) => tipos[pendiente.fuente] !== false);
+}
+
+// Columnas y terceros según la configuración del Administrador.
+function formatoDeMesa(mesa) {
+  const config = configListas(mesa);
+
+  return {
+    columnas: columnasDeConfig(config),
+    conTerceros: config.campos.terceros !== false,
+  };
+}
+
+const ETIQUETAS_COLUMNA = {
+  expediente: "Exp.",
+  actor: "Actor",
+  demandado: "Demandado",
+  acuerdo: "Acuerdo",
+};
+
+function celdaLista(fila, columna, conTerceros) {
+  if (columna === "expediente") {
+    return `<strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong>`;
+  }
+
+  if (columna === "acuerdo") {
+    return fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("");
+  }
+
+  if (columna === "demandado" && conTerceros && (fila.terceros || []).length) {
+    return `${escapeHTML(fila.demandado)}
+      <p class="mesas-listas-terceros">Tercero(s): ${escapeHTML(fila.terceros.join(", "))}</p>`;
+  }
+
+  return escapeHTML(fila[columna]);
 }
 
 // Agrupa por expediente y ordena por año y número (como la lista en papel).
@@ -241,6 +280,8 @@ function construirFilas(pendientes) {
         conPrefijo: /^[a-z]/i.test(String(pendiente.expediente).trim()),
         actor: pendiente.actor,
         demandado: pendiente.demandado,
+        terceros:
+          pendiente.fuente === "exhorto" ? [] : tercerosParaLista(pendiente.expediente),
         acuerdos: [],
       });
     }
@@ -337,6 +378,7 @@ export function crearLista({ origen = "manual", ahora = new Date() } = {}) {
     origen: origen === "automatica" ? "automatica" : "manual",
     generadaEn: ahora.toISOString(),
     filas: construirFilas(pendientes),
+    ...formatoDeMesa(mesa),
   };
 
   saveData(KEY_LISTAS, [...leerListas(), lista]);
@@ -464,6 +506,7 @@ export function renderListas() {
   const deHoy = puedeCrear ? listaDeHoy(mesa, hoy) : null;
   const pendientes = puedeCrear ? acuerdosPendientes(mesa) : [];
   const filasPendientes = construirFilas(pendientes);
+  const formato = puedeCrear ? formatoDeMesa(mesa) : { columnas: [], conTerceros: true };
   const hora = String(MESAS_CONFIG.LISTA_HORA_AUTOMATICA).padStart(2, "0");
 
   const listas = aplicarFiltrosGlobales(listasDelUsuario(), {
@@ -525,16 +568,17 @@ export function renderListas() {
               ? `
             <div class="mesas-table-wrapper">
               <table class="mesas-fase6-table mesas-listas-table" data-listas-pendientes>
-                <thead><tr><th>Exp.</th><th>Actor</th><th>Demandado</th><th>Acuerdo</th></tr></thead>
+                <thead><tr>${formato.columnas
+                  .map((columna) => `<th>${ETIQUETAS_COLUMNA[columna]}</th>`)
+                  .join("")}</tr></thead>
                 <tbody>
                   ${filasPendientes
                     .map(
                       (fila) => `
                     <tr>
-                      <td><strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong></td>
-                      <td>${escapeHTML(fila.actor)}</td>
-                      <td>${escapeHTML(fila.demandado)}</td>
-                      <td>${fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("")}</td>
+                      ${formato.columnas
+                        .map((columna) => `<td>${celdaLista(fila, columna, formato.conTerceros)}</td>`)
+                        .join("")}
                     </tr>`,
                     )
                     .join("")}

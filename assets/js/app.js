@@ -385,6 +385,7 @@ function cleanupEmptyNavGroups() {
 const PAGINAS_ADMIN = [
   "admin",
   "usuarios",
+  "admin-listas",
   "catalogos"
 ];
 
@@ -700,7 +701,7 @@ function applyAccessControl() {
 
     document
       .querySelectorAll(
-        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"]'
+        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"], .nav-item[data-page="admin-listas"]'
       )
       .forEach(
         button =>

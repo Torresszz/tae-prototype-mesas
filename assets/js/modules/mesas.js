@@ -67,6 +67,7 @@ import { renderIntersindicales } from "./mesas/intersindicales.js";
 import { renderOficiosMesas } from "./mesas/oficios.js";
 import { renderEstadistica } from "./mesas/estadistica.js";
 import { renderListas, iniciarListasAutomaticas } from "./mesas/listas.js";
+import { mesaDeExpediente as mesaDeExpedienteRegla } from "./mesas/mesaUtils.js";
 import { sembrarDemoFases } from "./mesas/demo.js";
 
 import { renderRecepcionPromociones } from "./mesas/recepcionPromociones.js";
@@ -2354,40 +2355,9 @@ function parseNumero(numero) {
   };
 }
 
+// La regla vive en un solo lugar: mesas/mesaUtils.js
 function mesaDeExpediente(expediente) {
-  const numero = getNumero(expediente);
-
-  const { consecutivo, anio } = parseNumero(numero);
-
-  const anioFecha = Number(
-    String(
-      expediente.fechaRecepcion ||
-        expediente.fecha ||
-        expediente.creadoEn ||
-        "",
-    ).slice(0, 4),
-  );
-
-  const anioEfectivo = anio || anioFecha || null;
-
-  const texto = [
-    numero,
-    expediente.tipo,
-    expediente.clasificacion,
-    expediente.asunto,
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  if (/\bOJC\b/i.test(texto) || (anioEfectivo && anioEfectivo <= 2021)) {
-    return 3;
-  }
-
-  if (consecutivo === null) {
-    return 1;
-  }
-
-  return consecutivo % 2 === 0 ? 1 : 2;
+  return mesaDeExpedienteRegla(expediente);
 }
 
 // ============================================================
@@ -2403,9 +2373,9 @@ function mesaUsuario() {
 // ============================================================
 
 const MESA_TITULOS = {
-  1: ["Mesa 1", "Expedientes pares."],
+  1: ["Mesa 1", "Expedientes impares."],
 
-  2: ["Mesa 2", "Expedientes impares."],
+  2: ["Mesa 2", "Expedientes pares."],
 
   3: ["Mesa 3", "Acuerdos con OJC y expedientes de 2021 y anteriores."],
 };

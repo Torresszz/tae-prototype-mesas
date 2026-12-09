@@ -519,7 +519,7 @@ function sembrarExhortos(usuarioDe) {
   const nuevos = EXHORTOS.map(([estado, senal, llegada], indice) => {
     consecutivo += 1;
 
-    const mesa = consecutivo % 2 === 0 ? 1 : 2;
+    const mesa = consecutivo % 2 === 0 ? 2 : 1; // impar -> Mesa 1, par -> Mesa 2 (mesaUtils.js)
     const id = `demo-exh-${indice + 1}`;
     const ahora = new Date().toISOString();
 

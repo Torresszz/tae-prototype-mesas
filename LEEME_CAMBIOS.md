@@ -1,33 +1,34 @@
-# Cambios de esta ronda (27 nov 2026)
+# Cambios del 4 de diciembre de 2026
 
-Copiar la carpeta `tae-prototype-mesas/` de este zip **encima** del proyecto: solo trae los archivos que cambiaron (8 modificados + 1 nuevo). `cambios.diff` muestra línea por línea qué se cambió (sin contar saltos de línea).
+Copia la carpeta `tae-prototype-mesas/` de este zip **encima** del proyecto. Trae 20 archivos: 16 modificados y 4 nuevos. Antes hay que haber aplicado `cambios-3dic.zip`, porque este zip parte de esa versión. En `cambios.diff` está cada línea que cambió.
 
-## 1. Simulación real: demanda desde Oficialía hasta Actuaría
+## Oficialía · Registrar nueva demanda
+- **Órgano** (en la sección 1, Identificación): TAE, OJC u OCL. TAE viene seleccionado. Se guarda en la demanda y en el expediente.
+  - ⚠️ Un expediente con Órgano **OJC** va a la **Mesa 3**, igual que los números OJC-xxx (`mesaUtils.js`). TAE y OCL siguen la regla de impares y pares. Si OCL debe ir a otra mesa, hay que definirlo.
+- **Varios nombres en persona física** (actor y demandado): al escribir un nombre aparece **"+ Agregar otro actor"** o **"+ Agregar otro demandado"**. Cada clic agrega un recuadro, y cada recuadro extra tiene su botón para quitarlo.
+  - Se guardan por separado (`actores` / `demandados`) y también juntos con coma en `actor` / `demandado`, para que el resto del sistema siga funcionando igual.
+- **Antigüedad** en Acto demandado: se agregó al catálogo base y también a los catálogos ya guardados en el navegador, antes de "Otros". Se agrega una sola vez: si el Administrador la borra, no vuelve a aparecer.
 
-Se probó por la interfaz, con cada usuario, como sería con backend:
-Oficialía registra la demanda → Mesa la recibe → Atender/Calificar → Enviar a firma (extracto) → la Magistrada firma → Lista del día (PDF) → Actuaría → Oficialía registra una promoción → Mesa la recibe y la acuerda con audiencia (agenda + aviso a Actuaría) → la Magistrada la firma → Calificación → lista automática del siguiente día hábil a las 15:00 → Actuaría → Archivo → consulta del expediente en Mesa y en Oficialía.
+## Mesas
+- **Atender / Calificar**: "Rechazar" ahora dice **"Incompetencia"**. Internamente se sigue guardando como `rechazar`, así que los registros anteriores no se afectan.
+- **Terceros**: en Demanda, cada expediente con terceros tiene el botón **"Terceros (N)"**. Ahí se marca **"Se niega a llamamiento"**, y la fila indica cuántos se niegan.
+  - Un tercero con esa etiqueta **no sale en las listas**.
+  - La etiqueta se guarda en `mesasDemandas[expediente].tercerosNegados`.
+- **Por recibir** ahora muestra los terceros que capturó Oficialía. Antes decía "—".
+- **Listas**: los terceros se publican dentro de la columna DEMANDADO como "TERCERO(S): …".
 
-**Antes de corregir, la simulación NO se completaba.** Se corrigió:
+## Administrador · Listas (nuevo)
+- Nuevo apartado **Listas** en el menú y en el Panel. Tiene una pestaña por mesa (Mesa 1, 2 y 3) y casillas que empiezan **todas marcadas**:
+  - **Datos que se publican:** No. de expediente, Actor, Demandado, Terceros y Acuerdo.
+  - **Asuntos que entran a la lista:** Demandas, Acuerdos del expediente y audiencias, Promociones, Calificaciones y Exhortos.
+- Se guarda al marcar o desmarcar. "Marcar todo" restablece la mesa. No se puede dejar sin columnas ni sin asuntos.
+- Aplica a las listas que se generen **después** del cambio. Cada lista guarda sus columnas, así que una lista ya publicada no cambia.
+- ⚠️ Un asunto desmarcado no se publica, pero tampoco se da por listado: si se vuelve a marcar, sale en la siguiente lista.
 
-| # | Problema | Archivo |
-|---|---|---|
-| 1 | Una promoción enviada a firma desde "Acordar" quedaba atorada: la Magistrada solo veía "En firma" (sin botón **Firmar**) y, ya firmada, no había **Pasar a Actuaría / Archivo / Regresar a Mesa**. Ahora usa los botones del flujo común y la Magistrada puede **Ver acuerdo** (texto generado) antes de firmar. | `assets/js/modules/mesas/promociones.js`, `assets/css/mesasFase4.css` |
-| 2 | La lista de acuerdos ponía "Acuerdo" en la columna ACUERDO en lugar del **extracto** capturado al enviar a firma (Demanda lo guarda en `acuerdo.extracto`). Ahora usa el extracto; si no hay, el concepto escrito; si solo dice "Acuerdo", una frase según el tipo ("Radicación.", "Se acuerda promoción.", etc.) ⚠️ | `assets/js/modules/mesas/listas.js` |
-| 3 | En la recepción unificada, la **Magistrada** tenía el botón "Recibir todo" (podía recibir lo de todas las mesas). Ahora ve "Ver pendientes" sin botón para recibir (con candado también en el código). | `assets/js/modules/mesas/recepcionPromociones.js` |
+## Archivos nuevos
+`assets/js/modules/mesas/listasConfig.js`, `assets/js/modules/mesas/terceros.js`, `assets/js/modules/adminListas.js`, `pages/admin-listas.html`.
 
-## 2. Amparos Directos: Posponer y Agendar con calendario
-
-En "Pendiente de enviar al TCC" → panel **Notificaciones**, cada aviso trae ahora:
-- **Calendario** (fecha y hora; no permite días pasados) y atajos 24 h / 48 h / 3 días / 1 semana que solo llenan la fecha.
-- **Posponer**: aún no hay fecha asignada; el aviso se oculta hasta el día elegido. No entra a la agenda.
-- **Agendar**: la fecha ya está confirmada; se crea el evento en la nueva **Agenda** y el aviso vuelve a aparecer el día del evento con la leyenda "Agendado".
-- La fila del amparo indica "Agendado: fecha · hora" o "Aviso pospuesto hasta…".
-
-Nuevo apartado **Agenda** (barra lateral de Amparos Directos): calendario mensual con los eventos agendados, lista de próximos, lista de pospuestos (sin fecha confirmada) y, al abrir un evento, "Ver amparo" y "Quitar de la agenda" (el aviso vuelve a Notificaciones).
-
-Archivos: `amparosDirectos/agendaDirectos.js` (nuevo), `amparosDirectos/tcc.js`, `amparosDirectos/index.js`, `pages/mesas-amparos-directos.html`, `assets/css/mesasAmparosDirectos.css`.
-Datos: llave nueva `amparosDirectosAgenda`; en el seguimiento, `seg.tcc.alerta.agenda = { eventoId, fecha, hora }` y `pospuestaFecha`.
-
-## 3. Pruebas (todas sin fallos ni errores de consola)
-Simulación real (52), Agenda de Amparos Directos (33), fases 6 (34), 7-8 (33), ronda 3 (15), flujo Oficialía (24), vista previa (18), agendas (10), ronda 5 (74), integral (77).
-Algunas pruebas anteriores se actualizaron porque el equipo cambió el flujo (recepción unificada, "Atender / Calificar" en Demanda, "Acordar" en Promociones, la sección Expedientes sin barra de filtros); no fueron errores de la aplicación.
+## Pruebas
+- Esta ronda: 25 comprobaciones sin fallos.
+- Demanda de punta a punta (52), promoción + calificación (28), agendas (10) y vista previa (18): sin fallos.
+- Las demás pruebas anteriores siguen igual. Lo único que falla en ellas son textos que esperaban la regla vieja de mesas y el menú del Administrador, que ahora tiene "Listas".

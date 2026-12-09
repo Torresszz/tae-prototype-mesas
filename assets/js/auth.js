@@ -130,7 +130,7 @@ const USERS = [
 
     // ========================================================
     // SECRETARÍA DE ACUERDOS POR MESA
-    // Mesa 1 = pares · Mesa 2 = impares
+    // Mesa 1 = impares · Mesa 2 = pares
     // Mesa 3 = OJC y expedientes de 2021 y anteriores
     // ========================================================
 
@@ -140,7 +140,7 @@ const USERS = [
         nombre: "Mesa 1",
         rol: "mesa",
         mesa: 1,
-        area: "Secretaría de Acuerdos · Mesa 1 (pares)",
+        area: "Secretaría de Acuerdos · Mesa 1 (impares)",
         paginaInicial: "mesas"
     },
 
@@ -150,7 +150,7 @@ const USERS = [
         nombre: "Mesa 2",
         rol: "mesa",
         mesa: 2,
-        area: "Secretaría de Acuerdos · Mesa 2 (impares)",
+        area: "Secretaría de Acuerdos · Mesa 2 (pares)",
         paginaInicial: "mesas"
     },
 
@@ -727,7 +727,7 @@ export function canManageTemplatesAmparosDirectos() {
 // (function, no const: canAccessPage las usa desde arriba)
 // ============================================================
 
-const PAGINAS_SOLO_ADMIN = ["admin", "usuarios"];
+const PAGINAS_SOLO_ADMIN = ["admin", "usuarios", "admin-listas"];
 const PAGINAS_ADMIN = [...PAGINAS_SOLO_ADMIN, "catalogos"];
 
 export function isAdminUser() {

@@ -30,6 +30,8 @@ import { showModal, closeForm } from "../../forms/formHelper.js";
 
 import { reactivarPorPromocionNueva } from "./flujoEstados.js";
 
+import { textoTerceros } from "./terceros.js";
+
 import {
   getNumeroExpediente,
   mesaDeExpediente,
@@ -228,8 +230,8 @@ export function getPendientesRecepcion() {
 
         demandado: expediente.demandado || "—",
 
-        terceros:
-          expediente.terceros ||
+                terceros:
+          textoTerceros(getNumeroExpediente(expediente)) ||
           expediente.tercerosInteresados ||
           expediente.codemandado ||
           "—",

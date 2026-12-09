@@ -433,3 +433,11 @@
 .mesas-listas-table td p:last-child { margin-bottom: 0; }
 [data-mesas-vista="listas"] .mesas-fase4-header { align-items: flex-start; gap: 16px; }
 [data-mesas-vista="listas"] .mesas-primary-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Terceros de la demanda (Mesas) */
+.mesas-terceros-ayuda { margin: 0 0 14px; color: #4a5f75; font-size: 13px; }
+.mesas-terceros-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.mesas-terceros-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e3e9f0; border-radius: 8px; background: #f8fafc; }
+.mesas-terceros-nombre { color: #102b45; font-weight: 600; font-size: 13px; }
+.mesas-terceros-toggle { display: inline-flex; align-items: center; gap: 6px; color: #8a3b12; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.mesas-listas-terceros { margin: 6px 0 0 !important; color: #5b6f84; font-size: 12px; }

@@ -23,6 +23,7 @@ import {
 } from "./modules/admin.js";
 
 import { renderPerfil } from "./modules/perfil.js";
+import { renderAdminListas } from "./modules/adminListas.js";
 import { renderMesas } from "./modules/mesas.js";
 
 // =====================================================
@@ -100,7 +101,8 @@ const routes = {
 
   admin: "pages/admin.html",
 
-  usuarios: "pages/usuarios.html",
+    usuarios: "pages/usuarios.html",
+  "admin-listas": "pages/admin-listas.html",
 
   // PERFIL
 
@@ -349,9 +351,15 @@ function initializePage(page) {
 
       break;
 
-    case "usuarios":
+        case "usuarios":
 
       renderUsuarios();
+
+      break;
+
+    case "admin-listas":
+
+      renderAdminListas();
 
       break;
 

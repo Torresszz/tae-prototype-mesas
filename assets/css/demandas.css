@@ -2013,3 +2013,53 @@
     grid-column: auto;
   }
 }
+
+/* ============================================================
+   VARIOS NOMBRES (PERSONA FÍSICA)
+   ============================================================ */
+.demanda-nombres {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.demanda-nombre-extra {
+  display: flex !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+.demanda-nombre-extra input {
+  flex: 1 !important;
+}
+.demanda-nombre-quitar {
+  flex: 0 0 34px !important;
+  height: 34px !important;
+  border: 1px solid #d3dde7 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: #8a9bb0 !important;
+  cursor: pointer !important;
+}
+.demanda-nombre-quitar:hover {
+  color: #df4953 !important;
+  border-color: #df4953 !important;
+}
+.demanda-nombre-add {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+  padding: 6px 12px !important;
+  border: 1px dashed #2b6cb0 !important;
+  border-radius: 7px !important;
+  background: #f2f7fd !important;
+  color: #2b6cb0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+.demanda-nombre-add[hidden] {
+  display: none !important;
+}
+.demanda-nombre-add:hover {
+  background: #e3eefb !important;
+}
