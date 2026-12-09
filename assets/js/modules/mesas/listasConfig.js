@@ -1,93 +1,79 @@
 // ============================================================
-// CONFIGURACIÓN DE LAS LISTAS DE ACUERDOS (la edita el Administrador)
+// LISTAS DE ACUERDOS: QUÉ ACUERDOS SE PUBLICAN (lo decide el Administrador)
 // assets/js/modules/mesas/listasConfig.js
 //
-// Por cada mesa (1, 2 y 3) el Administrador decide:
-//   - qué DATOS se publican en el PDF (columnas y terceros);
-//   - qué TIPOS de asunto entran a la lista.
-// Por omisión todo está marcado (la lista sale como antes).
+// El Administrador ve, por mesa, los acuerdos firmados que van a
+// salir en la siguiente lista y desmarca los que NO deben publicarse.
+// Todo empieza marcado. El formato del PDF (columnas) no cambia.
 //
-// localStorage "mesasListasConfig" = { "1": { campos: {...}, tipos: {...} }, ... }
+// localStorage "mesasListasExcluidos" = {
+//   "<fuente>:<clave>:<firmadoEn>": { mesa, expediente, excluidoEn, excluidoPor }
+// }
+// La llave incluye la fecha de firma: si el mismo expediente tiene
+// después otro acuerdo, ese nuevo acuerdo sí se publica.
 //
-// ⚠️ Un tipo desmarcado no se publica y tampoco se marca como listado:
-// si después se vuelve a marcar, lo pendiente aparece en la siguiente lista.
-// Cada lista guarda la configuración con la que se generó, para que el
-// PDF ya publicado no cambie después.
+// ⚠️ Un acuerdo desmarcado no se publica y tampoco se da por listado:
+// si el Administrador lo vuelve a marcar, sale en la siguiente lista.
 // ============================================================
 
 import { getData, saveData } from "../../storage.js";
+import { getSession } from "../../auth.js";
 
-const KEY_CONFIG = "mesasListasConfig";
+const KEY_EXCLUIDOS = "mesasListasExcluidos";
 
 export const MESAS_CON_LISTA = [1, 2, 3];
 
-// Columnas del PDF (en orden) y datos adicionales.
-export const CAMPOS_LISTA = [
-  { clave: "expediente", etiqueta: "No. de expediente", columna: true },
-  { clave: "actor", etiqueta: "Actor", columna: true },
-  { clave: "demandado", etiqueta: "Demandado", columna: true },
-  {
-    clave: "terceros",
-    etiqueta: "Terceros",
-    ayuda: "Se publican dentro de la columna Demandado. Los marcados en Mesas con \"Se niega a llamamiento\" nunca salen.",
-  },
-  { clave: "acuerdo", etiqueta: "Acuerdo (extracto)", columna: true },
-];
+// Columnas del PDF, en orden (siempre todas).
+export const COLUMNAS_LISTA = ["expediente", "actor", "demandado", "acuerdo"];
 
-// Tipos de asunto (coinciden con "fuente" en listas.js).
-export const TIPOS_LISTA = [
-  { clave: "demanda", etiqueta: "Demandas (radicación)" },
-  { clave: "seguimiento", etiqueta: "Acuerdos del expediente y audiencias" },
-  { clave: "promocion", etiqueta: "Promociones" },
-  { clave: "calificacion", etiqueta: "Calificaciones" },
-  { clave: "exhorto", etiqueta: "Exhortos" },
-];
+export const ETIQUETAS_FUENTE = {
+  demanda: "Demanda (radicación)",
+  seguimiento: "Acuerdo del expediente / audiencia",
+  promocion: "Promoción",
+  calificacion: "Calificación",
+  exhorto: "Exhorto",
+};
 
-function todoMarcado() {
-  return {
-    campos: Object.fromEntries(CAMPOS_LISTA.map((c) => [c.clave, true])),
-    tipos: Object.fromEntries(TIPOS_LISTA.map((t) => [t.clave, true])),
-  };
+export function claveAcuerdo(pendiente) {
+  return `${pendiente.fuente}:${pendiente.clave}:${pendiente.firmadoEn || ""}`;
 }
 
-function leerTodo() {
-  const datos = getData(KEY_CONFIG, {});
+function leer() {
+  const datos = getData(KEY_EXCLUIDOS, {});
 
   return datos && typeof datos === "object" && !Array.isArray(datos) ? datos : {};
 }
 
-// Configuración efectiva de una mesa (lo no guardado = marcado).
-export function configListas(mesa) {
-  const base = todoMarcado();
-  const guardada = leerTodo()[String(mesa)] || {};
-
-  return {
-    campos: { ...base.campos, ...(guardada.campos || {}) },
-    tipos: { ...base.tipos, ...(guardada.tipos || {}) },
-  };
+export function acuerdoExcluido(pendiente) {
+  return Boolean(leer()[claveAcuerdo(pendiente)]);
 }
 
-export function guardarConfigListas(mesa, config) {
-  const todo = leerTodo();
+export function marcarPublicacion(pendiente, mesa, publicar) {
+  const datos = leer();
+  const clave = claveAcuerdo(pendiente);
 
-  todo[String(mesa)] = {
-    campos: { ...config.campos },
-    tipos: { ...config.tipos },
-  };
+  if (publicar) {
+    delete datos[clave];
+  } else {
+    const sesion = getSession();
 
-  saveData(KEY_CONFIG, todo);
+    datos[clave] = {
+      mesa: Number(mesa),
+      expediente: pendiente.expediente,
+      excluidoEn: new Date().toISOString(),
+      excluidoPor: sesion?.nombre || sesion?.email || "Administrador",
+    };
+  }
+
+  saveData(KEY_EXCLUIDOS, datos);
 }
 
-export function restablecerConfigListas(mesa) {
-  const todo = leerTodo();
+export function publicarTodos(mesa) {
+  const datos = leer();
 
-  delete todo[String(mesa)];
-  saveData(KEY_CONFIG, todo);
-}
+  Object.keys(datos).forEach((clave) => {
+    if (Number(datos[clave]?.mesa) === Number(mesa)) delete datos[clave];
+  });
 
-// Columnas del PDF, en orden, según los campos marcados.
-export function columnasDeConfig(config) {
-  return CAMPOS_LISTA.filter((c) => c.columna && config.campos[c.clave] !== false).map(
-    (c) => c.clave,
-  );
+  saveData(KEY_EXCLUIDOS, datos);
 }

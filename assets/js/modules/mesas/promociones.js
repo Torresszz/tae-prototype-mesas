@@ -941,6 +941,7 @@ function renderAccionesPromocion(item) {
   const botonesFlujo = renderBotonesFlujo(item.estadoAcuerdo, {
     actionAttr: "data-promociones-action",
     attrs: `data-promocion-id="${id}"`,
+    expediente: item.numero,
     acuerdo: item.promocion?.acuerdo || null,
   });
 

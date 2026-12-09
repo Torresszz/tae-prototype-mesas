@@ -6,6 +6,7 @@
 
 import { getData, saveData } from "../../storage.js";
 import { escapeHTML } from "../../utils.js";
+import { prepararCalificaciones } from "./calificacion.js";
 
 import {
   aplicarFiltrosGlobales,
@@ -24,7 +25,10 @@ import {
 import {
   getExpedientesMesaActual,
   getNumeroExpediente,
+  mesaDeExpediente,
 } from "./mesaUtils.js";
+
+import { estatusDeExpediente } from "./expedienteExtras.js";
 
 import {
   montarAgendaEn,
@@ -56,6 +60,70 @@ const ESTADOS_EXPEDIENTE_AUDIENCIA = [
 
 let busquedaExpediente = "";
 let estadoAudienciaActivo = "todas";
+
+// División para la Magistrada (y usuarios sin mesa):
+// "todas" | "1" | "2" | "3" | "actuaria"
+let divisionActiva = "todas";
+
+const DIVISIONES = [
+  { clave: "todas", etiqueta: "Todas" },
+  { clave: "1", etiqueta: "Mesa 1" },
+  { clave: "2", etiqueta: "Mesa 2" },
+  { clave: "3", etiqueta: "Mesa 3" },
+  { clave: "actuaria", etiqueta: "Actuaría" },
+];
+
+const verDivisiones = () => !getSession()?.mesa;
+
+// Mesa de la audiencia: la del expediente (regla vigente y excusas);
+// si no hay número, la que guardó el evento.
+function mesaDeAudiencia(evento) {
+  return evento?.expediente
+    ? mesaDeExpediente({ numero: evento.expediente })
+    : Number(evento?.mesa) || null;
+}
+
+// ⚠️ Interpretación: una audiencia es de Actuaría cuando se avisó a
+// Actuaría al agendarla o cuando el expediente está "En Actuaría".
+function esDeActuaria(evento) {
+  const avisos = getData("mesasNotificaciones", []);
+  const seguimiento = getData(KEY_SEGUIMIENTO, {});
+
+  return (
+    (Array.isArray(avisos) ? avisos : []).some(
+      (aviso) => aviso.eventoId === evento?.id && aviso.destinatario === "actuaria",
+    ) || seguimiento?.[evento?.expediente]?.estado === "en-actuaria"
+  );
+}
+
+function enDivision(evento, division = divisionActiva) {
+  if (division === "todas") return true;
+
+  if (division === "actuaria") return esDeActuaria(evento);
+
+  return mesaDeAudiencia(evento) === Number(division);
+}
+
+function renderDivisiones(registros) {
+  if (!verDivisiones()) return "";
+
+  return `
+    <div class="mesas-audiencia-divisiones" role="tablist" aria-label="Audiencias por mesa">
+      ${DIVISIONES.map(
+        (d) => `
+        <button
+          type="button"
+          role="tab"
+          class="mesas-audiencia-division ${divisionActiva === d.clave ? "active" : ""}"
+          data-audiencia-action="division"
+          data-division="${d.clave}"
+        >
+          ${d.etiqueta}
+          <span>${registros.filter((item) => enDivision(item.evento, d.clave)).length}</span>
+        </button>`,
+      ).join("")}
+    </div>`;
+}
 
 
 // ============================================================
@@ -115,6 +183,11 @@ export function renderAudiencia() {
 
       </div>
 
+
+      <!-- ================================================
+      DIVISIÓN POR MESA / ACTUARÍA (Magistrada)
+      ================================================= -->
+      ${renderDivisiones(registros)}
 
       <!-- ================================================
       CONTADORES
@@ -219,6 +292,7 @@ export function renderAudiencia() {
                 <th>Tipo de audiencia</th>
                 <th>Estado audiencia</th>
                 <th>Estado expediente</th>
+                <th>Estatus</th>
                 <th>Notas</th>
                 <th>Acciones</th>
               </tr>
@@ -315,6 +389,8 @@ export function renderAudiencia() {
         "audiencia",
       titulo:
         "Agenda de audiencias",
+      filtroExtra:
+        (evento) => !verDivisiones() || enDivision(evento),
     },
   );
 
@@ -601,6 +677,15 @@ function getRegistrosVisibles() {
       );
   }
 
+  // División por mesa / Actuaría (Magistrada).
+  if (verDivisiones()) {
+    registros =
+      registros.filter(
+        (item) =>
+          enDivision(item.evento),
+      );
+  }
+
 
   return registros;
 }
@@ -720,6 +805,11 @@ function renderFilasAudiencia(
                   : "—"
               }
 
+            </td>
+
+
+            <td>
+              ${escapeHTML(estatusDeExpediente(item.numero) || "—")}
             </td>
 
 
@@ -899,6 +989,14 @@ function configurarEventosAudiencia(
           renderAudiencia();
           break;
 
+        case "division":
+          divisionActiva =
+            button.dataset.division ||
+            "todas";
+
+          renderAudiencia();
+          break;
+
 
         case "flujo": {
           const accion = accionDeBoton(button);
@@ -1053,6 +1151,9 @@ function toggleEstadoAudiencia(
     KEY_AGENDA,
     agenda,
   );
+
+  // Trifásica desahogada: el expediente pasa a Calificación.
+  prepararCalificaciones();
 
 
   renderAudiencia();

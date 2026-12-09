@@ -12,6 +12,19 @@
 
 import { montarAgendaEn } from "./agenda.js";
 import { AGENDAS, TIPOS_AGENDA_PROMOCIONES } from "./catalogos.js";
+import {
+  AGENDAS_PRESIDENCIA,
+  montarAgendaPresidencia,
+  puedeVerPersonal,
+} from "./agendaPresidencia.js";
+
+// Agenda interna (todos) y personal (Presidencia), además de las de
+// Promociones / Calificaciones / Exhortos.
+function agendasExtra() {
+  return AGENDAS_PRESIDENCIA.filter(
+    (agenda) => agenda.clave !== "personal" || puedeVerPersonal(),
+  );
+}
 
 let agendaActiva = "auxiliar";
 
@@ -19,6 +32,10 @@ export function renderAgendaCombinada() {
   const vista = document.querySelector('[data-mesas-vista="agenda"]');
 
   if (!vista) return;
+
+  if (![...AGENDAS, ...agendasExtra()].some((a) => a.clave === agendaActiva)) {
+    agendaActiva = "auxiliar";
+  }
 
   vista.innerHTML = `
     <section class="mesas-fase4-section">
@@ -34,7 +51,7 @@ export function renderAgendaCombinada() {
       </div>
 
       <div class="mesas-fase4-counters" role="tablist">
-        ${AGENDAS.map(
+        ${[...AGENDAS, ...agendasExtra()].map(
           (agenda) => `
           <button type="button" role="tab"
             class="mesas-fase4-counter ${agendaActiva === agenda.clave ? "active" : ""}"
@@ -44,7 +61,7 @@ export function renderAgendaCombinada() {
         ).join("")}
       </div>
 
-      ${AGENDAS.map(
+      ${[...AGENDAS, ...agendasExtra()].map(
         (agenda) => `
         <div data-agenda-panel="${agenda.clave}" ${agendaActiva === agenda.clave ? "" : "hidden"}></div>`,
       ).join("")}
@@ -59,6 +76,13 @@ export function renderAgendaCombinada() {
       titulo: agenda.etiqueta,
       agenda: agenda.clave,
     });
+  });
+
+  agendasExtra().forEach((agenda) => {
+    montarAgendaPresidencia(
+      vista.querySelector(`[data-agenda-panel="${agenda.clave}"]`),
+      agenda.clave,
+    );
   });
 
   vista.querySelectorAll("[data-agenda-tab]").forEach((boton) => {

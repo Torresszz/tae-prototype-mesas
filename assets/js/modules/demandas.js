@@ -7,11 +7,18 @@ import { getData } from "../storage.js";
 
 import { escapeHTML, escapeJS, formatDate } from "../utils.js";
 
+import { renderCandadoAnexo } from "./anexos.js";
+
 // =====================================================
 // VARIABLES
 // =====================================================
 
 let demandas = [];
+
+// Pestañas: "demandas" (TAE / OJC / OCL) o "registral" (sindicatos)
+let pestanaDemandas = "demandas";
+
+const esRegistral = (demanda) => demanda?.organo === "Registral";
 
 // =====================================================
 // INICIALIZAR
@@ -51,6 +58,8 @@ export function renderDemandas() {
   }
 
   actualizarResumen();
+
+  montarPestanasDemandas();
 
   const search = document.getElementById("demandasSearch");
 
@@ -106,7 +115,9 @@ function crearFilaDemanda(demanda) {
 
   const demandado = demanda.demandado || "—";
 
-  const actos = demanda.actos || demanda.actosDemanda || "—";
+  const actos = esRegistral(demanda)
+    ? "Solicitud registral (sindicato)"
+    : demanda.actos || demanda.actosDemanda || "—";
 
   return `
 
@@ -119,6 +130,8 @@ function crearFilaDemanda(demanda) {
                     ${escapeHTML(expediente)}
 
                 </strong>
+
+                ${demanda.anexadoA ? renderCandadoAnexo(demanda) : ""}
 
             </td>
 
@@ -175,6 +188,56 @@ function crearFilaDemanda(demanda) {
 }
 
 // =====================================================
+// PESTAÑAS: DEMANDAS / REGISTRAL
+// =====================================================
+
+function montarPestanasDemandas() {
+  const tabla = document.querySelector(".demandas-table-container");
+
+  if (!tabla) {
+    return;
+  }
+
+  let barra = document.getElementById("demandasPestanas");
+
+  if (!barra) {
+    barra = document.createElement("div");
+    barra.id = "demandasPestanas";
+    barra.className = "demandas-pestanas";
+    tabla.before(barra);
+
+    barra.addEventListener("click", (event) => {
+      const boton = event.target.closest("[data-demandas-pestana]");
+
+      if (!boton) {
+        return;
+      }
+
+      pestanaDemandas = boton.dataset.demandasPestana;
+      renderDemandas();
+    });
+  }
+
+  const registrales = demandas.filter(esRegistral).length;
+
+  barra.innerHTML = [
+    ["demandas", "Demandas", demandas.length - registrales],
+    ["registral", "Registral", registrales],
+  ]
+    .map(
+      ([clave, texto, total]) => `
+        <button
+          type="button"
+          class="demandas-pestana ${pestanaDemandas === clave ? "activa" : ""}"
+          data-demandas-pestana="${clave}"
+        >
+          ${texto} <span>${total}</span>
+        </button>`,
+    )
+    .join("");
+}
+
+// =====================================================
 // BUSQUEDA
 // =====================================================
 
@@ -197,11 +260,15 @@ export function searchDemandas(texto = "") {
 function filtrarDemandas(texto) {
   const termino = texto.toLowerCase().trim();
 
+  const dePestana = demandas.filter((demanda) =>
+    pestanaDemandas === "registral" ? esRegistral(demanda) : !esRegistral(demanda),
+  );
+
   if (!termino) {
-    return demandas;
+    return dePestana;
   }
 
-  return demandas.filter((demanda) => {
+  return dePestana.filter((demanda) => {
     const expediente = String(demanda.expediente || "").toLowerCase();
 
     const demandante = String(

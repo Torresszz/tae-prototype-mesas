@@ -18,6 +18,7 @@
 // ============================================================
 
 import { getData, saveData } from "../storage.js";
+import { datosEjemploVisibles } from "./datosEjemplo.js";
 
 import {
   createId,
@@ -155,6 +156,8 @@ function getMovimientosLocales() {
       fecha: item.creadoEn || item.fecha,
       tipo: "Demanda",
       referencia: item.expediente || "Sin expediente",
+      // Registral va a Presidencia, no a Mesas.
+      organo: item.organo || "",
     });
   });
 
@@ -223,7 +226,11 @@ function getMovimientos() {
    * podemos eliminar movimientosEjemplo.
    */
 
-  const todos = [...reales, ...movimientosEjemplo];
+  // Los movimientos de ejemplo solo salen con los datos de ejemplo
+  // activos (Administrador › Datos de ejemplo).
+  const todos = datosEjemploVisibles()
+    ? [...reales, ...movimientosEjemplo]
+    : reales;
 
   const mapa = new Map();
 
@@ -251,6 +258,12 @@ function getMovimientos() {
 function resolverDestino(item) {
   switch (item.tipo) {
     case "Demanda":
+      if (item.organo === "Registral") {
+        return { grupo: "presidencia", etiqueta: "Presidencia" };
+      }
+
+      return { grupo: "mesas", etiqueta: "Mesas" };
+
     case "Exhorto":
     case "Promoción":
       return { grupo: "mesas", etiqueta: "Mesas" };
@@ -313,13 +326,67 @@ function getEnviados() {
     });
   });
 
+  // Lo que las mesas ya recibieron ("Recibir todo").
+  mapa.recibidos = getRecibidosPorMesas();
+
   return mapa;
+}
+
+// Mapa clave -> fecha en que Mesas recibió el documento.
+function getRecibidosPorMesas() {
+  const recibidos = new Map();
+
+  const expedientesRecibidos = new Map();
+
+  getData("expedientes", []).forEach((expediente) => {
+    if (expediente?.recibidoMesa === true && expediente.demandaId) {
+      expedientesRecibidos.set(
+        String(expediente.demandaId),
+        expediente.recibidoMesaEn || "",
+      );
+    }
+  });
+
+  getData("demandas", []).forEach((demanda) => {
+    if (expedientesRecibidos.has(String(demanda.id))) {
+      recibidos.set(
+        `Demanda::${demanda.id}`,
+        expedientesRecibidos.get(String(demanda.id)),
+      );
+    }
+  });
+
+  getData("promociones", []).forEach((promocion) => {
+    if (promocion?.recibidaMesa === true) {
+      recibidos.set(`Promoción::${promocion.id}`, promocion.recibidaMesaEn || "");
+    }
+  });
+
+  getData("exhortos", []).forEach((exhorto) => {
+    if (exhorto?.recibidoMesa === true) {
+      recibidos.set(`Exhorto::${exhorto.id}`, exhorto.recibidoMesaEn || "");
+    }
+  });
+
+  return recibidos;
 }
 
 function getEstado(item, enviados) {
   const destino = resolverDestino(item);
 
-  const envio = enviados.get(claveMovimiento(item));
+  const clave = claveMovimiento(item);
+
+  if (destino?.grupo === "mesas" && enviados.recibidos?.has(clave)) {
+    const fecha = enviados.recibidos.get(clave);
+
+    return {
+      clase: "recibido",
+      texto: "Recibido por mesas",
+      detalle: fecha ? formatDateTime(fecha) : "",
+    };
+  }
+
+  const envio = enviados.get(clave);
 
   if (envio) {
     return {

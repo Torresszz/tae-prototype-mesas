@@ -8,6 +8,12 @@
 
 import { getData } from "../../storage.js";
 import { getSession } from "../../auth.js";
+import { anexadoA, expedientePorNumero } from "../anexos.js";
+import {
+  asignadoPorExcusa,
+  bloqueadoPorExcusa,
+  mesaPorExcusa,
+} from "./excusas.js";
 
 
 // ============================================================
@@ -76,6 +82,28 @@ export function parseNumeroExpediente(numero) {
 export function mesaDeExpediente(expediente) {
   const numero =
     getNumeroExpediente(expediente);
+
+
+  // Excusa del secretario redirigida por la Magistrada a un usuario
+  // de otra mesa: el expediente pasa a esa mesa.
+  const mesaExcusa =
+    numero ? mesaPorExcusa(numero) : null;
+
+  if (mesaExcusa) {
+    return mesaExcusa;
+  }
+
+
+  // Expediente anexado: va a la mesa del expediente al que se anexó. ⚠️
+  const principal =
+    numero && !expediente?._anexoVisto ? anexadoA(expediente?.anexadoA ? expediente : numero) : "";
+
+  if (principal && principal !== numero) {
+    return mesaDeExpediente({
+      ...(expedientePorNumero(principal) || { numero: principal }),
+      _anexoVisto: true,
+    });
+  }
 
   const {
     consecutivo,
@@ -172,11 +200,20 @@ export function getExpedientesMesaActual() {
       [],
     );
 
+  // Los expedientes de los que el usuario se excusó no se muestran
+  // (candado).
   const expedientes =
     (Array.isArray(datos)
       ? datos
       : []
-    ).filter(expedienteRecibidoEnMesa);
+    )
+      .filter(expedienteRecibidoEnMesa)
+      .filter(
+        (expediente) =>
+          !bloqueadoPorExcusa(
+            getNumeroExpediente(expediente),
+          ),
+      );
 
   const mesa =
     mesaUsuarioActual();
@@ -187,10 +224,14 @@ export function getExpedientesMesaActual() {
   }
 
 
+  // También los que la Magistrada le redirigió por una excusa.
   return expedientes.filter(
     (expediente) =>
       mesaDeExpediente(expediente) ===
-      Number(mesa),
+        Number(mesa) ||
+      asignadoPorExcusa(
+        getNumeroExpediente(expediente),
+      ),
   );
 }
 

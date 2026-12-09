@@ -21,7 +21,11 @@ import {
   eliminarUsuario,
   restablecerUsuariosDemo,
 } from "../auth.js";
-import { cargarTodosLosDatosDemo } from "./demoGlobal.js";
+import {
+  cargarDatosEjemplo,
+  quitarDatosEjemplo,
+  resumenDatosEjemplo,
+} from "./datosEjemplo.js";
 
 export const ROLES = {
   admin: "Administrador",
@@ -135,7 +139,7 @@ export function renderAdminDashboard() {
           </button>
                     <button type="button" class="admin-action nav-item-link" data-admin-ir="admin-listas">
             <i class="fa-solid fa-list-check"></i>
-            <span><strong>Listas</strong>Elegir qué se publica en la lista de acuerdos de cada mesa</span>
+            <span><strong>Listas</strong>Elegir qué acuerdos se publican en la lista de cada mesa</span>
           </button>
           <button type="button" class="admin-action nav-item-link" data-admin-ir="catalogos">
             <i class="fa-solid fa-list"></i>
@@ -147,7 +151,7 @@ export function renderAdminDashboard() {
           </button>
           <button type="button" class="admin-action" data-admin-demo>
             <i class="fa-solid fa-flask"></i>
-            <span><strong>Cargar datos de prueba</strong>Genera datos de demostración para todas las secciones del sistema</span>
+            <span><strong>Datos de ejemplo</strong>Cargar o quitar los datos de ejemplo de todos los módulos (se guardan aparte, no se borran)</span>
           </button>
         </div>
       </div>
@@ -417,36 +421,68 @@ function abrirEliminar(email) {
   };
 }
 
-function abrirDatosDemo() {
+async function abrirDatosDemo() {
+  const resumen = await resumenDatosEjemplo();
+
+  const estado = resumen.visibles
+    ? "Los datos de ejemplo <strong>están cargados</strong> y se ven en todos los módulos."
+    : `Los datos de ejemplo <strong>no se muestran</strong>.${
+        resumen.hayRespaldo
+          ? ` Hay ${resumen.apartados} registros guardados aparte, listos para volver a cargarse.`
+          : " Al cargarlos se generan desde cero."
+      }`;
+
   showModal(`
     <div class="form-header">
-      <span>Datos de prueba</span>
-      <h2>Cargar datos de prueba en todo el sistema</h2>
+      <span>Administrador</span>
+      <h2>Datos de ejemplo</h2>
     </div>
     <div class="form-body" id="demoCuerpo">
-      <p>
-        Genera datos de demostración para Oficialía, Secretaría de Acuerdos y
-        Amparos Directos e Indirectos, con documentos y plantillas de ejemplo.
-        Está pensado para repetirse sin duplicar registros de demostración.
+      <p id="demoEstado">${estado}</p>
+      <p class="section-subtitle">
+        Abarca Oficialía, Secretaría de Acuerdos (Mesas y Magistrada) y Amparos
+        Directos e Indirectos. <strong>Quitar</strong> no borra nada: los registros
+        de ejemplo se guardan aparte y <strong>Cargar</strong> los regresa como estaban.
+        Usuarios, catálogos y la configuración de listas no cambian.
       </p>
       <div class="form-actions" style="margin-top: 20px;">
-        <button type="button" class="secondary-btn" id="demoCancelar">Cancelar</button>
-        <button type="button" class="primary-btn" id="demoConfirmar">Cargar datos</button>
+        <button type="button" class="secondary-btn" id="demoCancelar">Cerrar</button>
+        <button type="button" class="secondary-btn" id="demoQuitar">Quitar datos de ejemplo</button>
+        <button type="button" class="primary-btn" id="demoConfirmar">Cargar datos de ejemplo</button>
       </div>
     </div>
   `);
 
   document.getElementById("demoCancelar").onclick = closeForm;
 
+  document.getElementById("demoQuitar").onclick = async (evento) => {
+    evento.target.disabled = true;
+    evento.target.textContent = "Quitando...";
+
+    const total = await quitarDatosEjemplo();
+
+    terminarDemo(
+      `Se quitaron ${total} registros de ejemplo. Quedan guardados aparte; puedes volver a cargarlos cuando quieras.`,
+    );
+  };
+
   document.getElementById("demoConfirmar").onclick = async (evento) => {
     evento.target.disabled = true;
     evento.target.textContent = "Cargando...";
 
-    const resultados = await cargarTodosLosDatosDemo();
+    const resultado = await cargarDatosEjemplo();
 
-    document.getElementById("demoCuerpo").innerHTML = `
-      <ul style="list-style:none;padding:0;margin:0 0 16px;">
-        ${resultados
+    if (resultado.origen === "respaldo") {
+      terminarDemo(
+        `Se cargaron de nuevo ${resultado.total} registros de ejemplo, tal como estaban.`,
+      );
+
+      return;
+    }
+
+    terminarDemo(
+      `<ul style="list-style:none;padding:0;margin:0;">
+        ${resultado.resultados
           .map(
             (r) => `<li style="margin-bottom:8px;">
               <i class="fa-solid ${r.ok ? "fa-circle-check" : "fa-circle-xmark"}"
@@ -456,15 +492,22 @@ function abrirDatosDemo() {
             </li>`,
           )
           .join("")}
-      </ul>
-      <div class="form-actions">
-        <button type="button" class="primary-btn" id="demoCerrar">Cerrar</button>
-      </div>`;
+      </ul>`,
+      true,
+    );
+  };
+}
 
-    document.getElementById("demoCerrar").onclick = () => {
-      closeForm();
-      renderAdminDashboard();
-    };
+function terminarDemo(mensaje, esHTML = false) {
+  document.getElementById("demoCuerpo").innerHTML = `
+    <div style="margin-bottom:16px;">${esHTML ? mensaje : escapeHTML(mensaje)}</div>
+    <div class="form-actions">
+      <button type="button" class="primary-btn" id="demoCerrar">Cerrar</button>
+    </div>`;
+
+  document.getElementById("demoCerrar").onclick = () => {
+    closeForm();
+    renderAdminDashboard();
   };
 }
 

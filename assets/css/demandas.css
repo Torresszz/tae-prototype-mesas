@@ -2063,3 +2063,147 @@
 .demanda-nombre-add:hover {
   background: #e3eefb !important;
 }
+
+/* Varias personas morales (botón "+") */
+.demanda-morales-extra {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.demanda-moral-extra {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  padding: 12px 48px 12px 12px !important;
+  border: 1px dashed #c9d6e3 !important;
+  border-radius: 9px !important;
+  background: #f8fbfe !important;
+}
+.demanda-moral-extra [hidden] {
+  display: none !important;
+}
+.demanda-moral-quitar {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+}
+
+/* Pestañas Demandas / Registral (Oficialía) */
+.demandas-pestanas {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.demandas-pestana {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid #d3dde7;
+  border-radius: 8px;
+  background: #fff;
+  color: #4a5b70;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demandas-pestana span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef3f8;
+  font-size: 12px;
+}
+.demandas-pestana.activa {
+  border-color: #2b6cb0;
+  background: #2b6cb0;
+  color: #fff;
+}
+.demandas-pestana.activa span {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Anexar expediente */
+.demanda-anexo {
+  display: grid !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+  padding: 14px 16px !important;
+  border: 1px solid #f3c98b !important;
+  border-left: 4px solid #d97706 !important;
+  border-radius: 10px !important;
+  background: #fff8ec !important;
+  color: #7c4a03 !important;
+}
+.demanda-anexo[hidden] {
+  display: none !important;
+}
+.demanda-anexo-texto {
+  display: flex !important;
+  gap: 10px !important;
+}
+.demanda-anexo-texto strong {
+  display: block !important;
+}
+.demanda-anexo-texto span,
+.demanda-anexo small {
+  font-size: 12px !important;
+}
+.demanda-anexo-check {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+.demanda-anexo select {
+  max-width: 320px !important;
+  padding: 6px 10px !important;
+  border: 1px solid #e3c08e !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+}
+.demanda-anexo select[hidden] {
+  display: none !important;
+}
+
+/* Candado "Anexado a" (Oficialía y Mesas) */
+.anexo-candado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff1db;
+  color: #9a5b06;
+  font-size: 11px !important;
+  font-weight: 700;
+  line-height: 1.3;
+  max-width: 100%;
+}
+.anexo-aviso {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid #c7d7ea;
+  border-left: 4px solid #2b6cb0;
+  border-radius: 9px;
+  background: #f2f7fd;
+  color: #1e4f8a;
+}
+.anexo-aviso.anexado {
+  border-color: #f3c98b;
+  border-left-color: #d97706;
+  background: #fff8ec;
+  color: #7c4a03;
+}
+.anexo-aviso strong {
+  display: block;
+}
+.anexo-aviso p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}

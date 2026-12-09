@@ -2328,3 +2328,63 @@
     }
 
 }
+/* ===== Carpeta del expediente: amparos, exhortos internos, calificación ===== */
+.expediente-extra-subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 10px;
+  color: #1f3550;
+  font-size: 14px;
+}
+.expediente-extra-subtitulo span {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef3f8;
+  color: #4a5b70;
+  font-size: 12px;
+}
+.expediente-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.expediente-extra-vacio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed #d3dde7;
+  border-radius: 9px;
+  color: #6b7c90;
+  font-size: 13px;
+}
+.expediente-caratula-notificacion {
+  display: block;
+  margin-top: 6px;
+  color: #6b7c90;
+  font-size: 12px;
+}
+
+/* Acciones del listado: abrir + tipo de notificación */
+.expedientes-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.expedientes-notificacion-select {
+  max-width: 230px;
+  padding: 5px 8px;
+  border: 1px solid #d3dde7;
+  border-radius: 7px;
+  background: #fff;
+  color: #4a5b70;
+  font-size: 12px;
+}
+.expedientes-notificacion-select.personal {
+  border-color: #d97706;
+  background: #fff7ed;
+  color: #9a3412;
+  font-weight: 600;
+}

@@ -1,1299 +1,577 @@
-diff --git a/base/tae-prototype-mesas/assets/css/admin.css b/work/tae-prototype-mesas/assets/css/admin.css
-index 22a8e8f..69005e8 100644
---- a/base/tae-prototype-mesas/assets/css/admin.css
-+++ b/work/tae-prototype-mesas/assets/css/admin.css
-@@ -141,3 +141,16 @@
-   text-align: center;
-   font-size: 12px;
+--- a/assets/css/demandas.css
++++ b/assets/css/demandas.css
+@@ -2122,3 +2122,88 @@
+ .demandas-pestana.activa span {
+   background: rgba(255, 255, 255, 0.2);
  }
 +
-+/* Administrador · Listas */
-+.admin-listas-tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
-+.admin-listas-tab { padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: #64748b; font: inherit; font-weight: 600; cursor: pointer; }
-+.admin-listas-tab.active { border-bottom-color: #1d4ed8; color: #1d4ed8; }
-+.admin-listas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
-+.admin-listas-grid h3 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
-+.admin-listas-grid .section-subtitle { margin-bottom: 12px; }
-+.admin-listas-opcion { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; cursor: pointer; }
-+.admin-listas-opcion input { margin-top: 3px; }
-+.admin-listas-opcion strong { display: block; color: #0f172a; font-size: 13px; }
-+.admin-listas-opcion small { display: block; margin-top: 2px; color: #64748b; font-size: 11px; }
-+.admin-listas-pie { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; color: #64748b; }
-diff --git a/base/tae-prototype-mesas/assets/css/demandas.css b/work/tae-prototype-mesas/assets/css/demandas.css
-index 2408027..1f37a10 100644
---- a/base/tae-prototype-mesas/assets/css/demandas.css
-+++ b/work/tae-prototype-mesas/assets/css/demandas.css
-@@ -2013,3 +2013,53 @@
-     grid-column: auto;
-   }
- }
-+
-+/* ============================================================
-+   VARIOS NOMBRES (PERSONA FÍSICA)
-+   ============================================================ */
-+.demanda-nombres {
-+  display: flex !important;
-+  flex-direction: column !important;
-+  gap: 8px !important;
++/* Anexar expediente */
++.demanda-anexo {
++  display: grid !important;
++  gap: 10px !important;
++  margin-top: 14px !important;
++  padding: 14px 16px !important;
++  border: 1px solid #f3c98b !important;
++  border-left: 4px solid #d97706 !important;
++  border-radius: 10px !important;
++  background: #fff8ec !important;
++  color: #7c4a03 !important;
 +}
-+.demanda-nombre-extra {
-+  display: flex !important;
-+  gap: 6px !important;
-+  align-items: center !important;
-+}
-+.demanda-nombre-extra input {
-+  flex: 1 !important;
-+}
-+.demanda-nombre-quitar {
-+  flex: 0 0 34px !important;
-+  height: 34px !important;
-+  border: 1px solid #d3dde7 !important;
-+  border-radius: 7px !important;
-+  background: #fff !important;
-+  color: #8a9bb0 !important;
-+  cursor: pointer !important;
-+}
-+.demanda-nombre-quitar:hover {
-+  color: #df4953 !important;
-+  border-color: #df4953 !important;
-+}
-+.demanda-nombre-add {
-+  display: inline-flex !important;
-+  align-items: center !important;
-+  gap: 6px !important;
-+  margin-top: 8px !important;
-+  padding: 6px 12px !important;
-+  border: 1px dashed #2b6cb0 !important;
-+  border-radius: 7px !important;
-+  background: #f2f7fd !important;
-+  color: #2b6cb0 !important;
-+  font-size: 12px !important;
-+  font-weight: 600 !important;
-+  cursor: pointer !important;
-+}
-+.demanda-nombre-add[hidden] {
++.demanda-anexo[hidden] {
 +  display: none !important;
 +}
-+.demanda-nombre-add:hover {
-+  background: #e3eefb !important;
++.demanda-anexo-texto {
++  display: flex !important;
++  gap: 10px !important;
 +}
-diff --git a/base/tae-prototype-mesas/assets/css/mesasFase6.css b/work/tae-prototype-mesas/assets/css/mesasFase6.css
-index fe07e49..658af10 100644
---- a/base/tae-prototype-mesas/assets/css/mesasFase6.css
-+++ b/work/tae-prototype-mesas/assets/css/mesasFase6.css
-@@ -433,3 +433,11 @@
- .mesas-listas-table td p:last-child { margin-bottom: 0; }
- [data-mesas-vista="listas"] .mesas-fase4-header { align-items: flex-start; gap: 16px; }
- [data-mesas-vista="listas"] .mesas-primary-btn[disabled] { opacity: .5; cursor: not-allowed; }
++.demanda-anexo-texto strong {
++  display: block !important;
++}
++.demanda-anexo-texto span,
++.demanda-anexo small {
++  font-size: 12px !important;
++}
++.demanda-anexo-check {
++  display: inline-flex !important;
++  align-items: center !important;
++  gap: 8px !important;
++  font-weight: 700 !important;
++  cursor: pointer !important;
++}
++.demanda-anexo select {
++  max-width: 320px !important;
++  padding: 6px 10px !important;
++  border: 1px solid #e3c08e !important;
++  border-radius: 7px !important;
++  background: #fff !important;
++}
++.demanda-anexo select[hidden] {
++  display: none !important;
++}
 +
-+/* Terceros de la demanda (Mesas) */
-+.mesas-terceros-ayuda { margin: 0 0 14px; color: #4a5f75; font-size: 13px; }
-+.mesas-terceros-lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-+.mesas-terceros-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e3e9f0; border-radius: 8px; background: #f8fafc; }
-+.mesas-terceros-nombre { color: #102b45; font-weight: 600; font-size: 13px; }
-+.mesas-terceros-toggle { display: inline-flex; align-items: center; gap: 6px; color: #8a3b12; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-+.mesas-listas-terceros { margin: 6px 0 0 !important; color: #5b6f84; font-size: 12px; }
-diff --git a/base/tae-prototype-mesas/assets/data/acciones-reclamadas.json b/work/tae-prototype-mesas/assets/data/acciones-reclamadas.json
-index feeba97..cf34302 100644
---- a/base/tae-prototype-mesas/assets/data/acciones-reclamadas.json
-+++ b/work/tae-prototype-mesas/assets/data/acciones-reclamadas.json
-@@ -15,6 +15,7 @@
-     { "id": "pago-prestacion", "nombre": "Pago de prestación", "activo": true },
-     { "id": "pago-salarios", "nombre": "Pago de salarios", "activo": true },
-     { "id": "cuotas-imss", "nombre": "Cuotas IMSS", "activo": true },
-+    { "id": "antiguedad", "nombre": "Antigüedad", "activo": true },
-     { "id": "otros", "nombre": "Otros", "activo": true }
-   ]
- }
-\ No newline at end of file
-diff --git a/base/tae-prototype-mesas/assets/js/app.js b/work/tae-prototype-mesas/assets/js/app.js
-index a3b503e..e351b76 100644
---- a/base/tae-prototype-mesas/assets/js/app.js
-+++ b/work/tae-prototype-mesas/assets/js/app.js
-@@ -385,6 +385,7 @@ function cleanupEmptyNavGroups() {
- const PAGINAS_ADMIN = [
-   "admin",
-   "usuarios",
-+  "admin-listas",
-   "catalogos"
- ];
++/* Candado "Anexado a" (Oficialía y Mesas) */
++.anexo-candado {
++  display: inline-flex;
++  align-items: center;
++  gap: 5px;
++  margin-top: 4px;
++  padding: 2px 8px;
++  border-radius: 999px;
++  background: #fff1db;
++  color: #9a5b06;
++  font-size: 11px !important;
++  font-weight: 700;
++  line-height: 1.3;
++  max-width: 100%;
++}
++.anexo-aviso {
++  display: flex;
++  gap: 12px;
++  align-items: flex-start;
++  margin: 0 0 14px;
++  padding: 12px 16px;
++  border: 1px solid #c7d7ea;
++  border-left: 4px solid #2b6cb0;
++  border-radius: 9px;
++  background: #f2f7fd;
++  color: #1e4f8a;
++}
++.anexo-aviso.anexado {
++  border-color: #f3c98b;
++  border-left-color: #d97706;
++  background: #fff8ec;
++  color: #7c4a03;
++}
++.anexo-aviso strong {
++  display: block;
++}
++.anexo-aviso p {
++  margin: 2px 0 0;
++  font-size: 13px;
++}
+--- a/assets/js/forms/demandaForm.js
++++ b/assets/js/forms/demandaForm.js
+@@ -7,6 +7,10 @@
+ import { createId, escapeHTML } from "../utils.js";
  
-@@ -700,7 +701,7 @@ function applyAccessControl() {
+ import { getData, saveData } from "../storage.js";
++
++import { getSession } from "../auth.js";
++
++import { expedientesDelActor } from "../modules/anexos.js";
  
-     document
-       .querySelectorAll(
--        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"]'
-+        '.nav-item[data-page="admin"], .nav-item[data-page="usuarios"], .nav-item[data-page="admin-listas"]'
-       )
-       .forEach(
-         button =>
-diff --git a/base/tae-prototype-mesas/assets/js/auth.js b/work/tae-prototype-mesas/assets/js/auth.js
-index dbb1f05..da10611 100644
---- a/base/tae-prototype-mesas/assets/js/auth.js
-+++ b/work/tae-prototype-mesas/assets/js/auth.js
-@@ -727,7 +727,7 @@ export function canManageTemplatesAmparosDirectos() {
- // (function, no const: canAccessPage las usa desde arriba)
  // ============================================================
+ // CATÁLOGOS
+@@ -495,6 +499,10 @@
  
--const PAGINAS_SOLO_ADMIN = ["admin", "usuarios"];
-+const PAGINAS_SOLO_ADMIN = ["admin", "usuarios", "admin-listas"];
- const PAGINAS_ADMIN = [...PAGINAS_SOLO_ADMIN, "catalogos"];
+                         </div>
  
- export function isAdminUser() {
-diff --git a/base/tae-prototype-mesas/assets/js/forms/demandaForm.js b/work/tae-prototype-mesas/assets/js/forms/demandaForm.js
-index 678ce03..0408b84 100644
---- a/base/tae-prototype-mesas/assets/js/forms/demandaForm.js
-+++ b/work/tae-prototype-mesas/assets/js/forms/demandaForm.js
-@@ -81,7 +81,7 @@ async function loadCatalogs() {
-     // 2. Cargar Actos Demandados: primero catálogo administrable en localStorage.
-     const actosLocales = getData("actosDemandados", null);
-     if (Array.isArray(actosLocales) && actosLocales.length) {
--      catalogoAcciones = actosLocales;
-+      catalogoAcciones = agregarActosNuevos(actosLocales);
-     } else {
-       const accionesURL = new URL(
-         "../../data/acciones-reclamadas.json",
-@@ -196,6 +196,28 @@ export async function openDemandaForm() {
- 
-                             </div>
- 
-+                            <div class="demanda-field">
++                        <!-- ANEXAR EXPEDIENTE: aparece si el actor ya tiene expediente -->
 +
-+                                <label for="demOrgano">
++                        <div id="demAnexoBox" class="demanda-anexo" hidden></div>
 +
-+                                    Órgano
+                     </section>
+ 
+ 
+@@ -761,6 +769,8 @@
+   setupPartySelectors();
+ 
+   setupOrganoRegistral();
 +
-+                                    <span>*</span>
-+
-+                                </label>
-+
-+                                <select
-+                                    id="demOrgano"
-+                                    required
-+                                >
-+                                    <option value="TAE" selected>TAE</option>
-+                                    <option value="OJC">OJC</option>
-+                                    <option value="OCL">OCL</option>
-+                                </select>
-+
-+                            </div>
-+
-+
++  setupAnexarExpediente();
  
-                             <div class="demanda-field full">
+   setupTerceros();
  
-@@ -326,11 +348,29 @@ export async function openDemandaForm() {
- 
-                                     </label>
- 
--                                    <input
--                                        id="demActorNombre"
--                                        type="text"
--                                        placeholder="Nombre completo del actor"
-+
-+                                    <div
-+                                        class="demanda-nombres"
-+                                        id="demActorNombres"
-+                                        data-parte="actor"
-+                                    >
-+                                        <input
-+                                            id="demActorNombre"
-+                                            type="text"
-+                                            class="demanda-nombre-input"
-+                                            placeholder="Nombre completo del actor"
-+                                        >
-+                                    </div>
-+
-+                                    <button
-+                                        type="button"
-+                                        class="demanda-nombre-add"
-+                                        data-agregar-nombre="demActorNombres"
-+                                        hidden
-                                     >
-+                                        <i class="fa-solid fa-plus"></i>
-+                                        Agregar otro actor
-+                                    </button>
- 
-                                 </div>
- 
-@@ -414,11 +454,29 @@ export async function openDemandaForm() {
- 
-                                     </label>
- 
--                                    <input
--                                        id="demDemandadoNombre"
--                                        type="text"
--                                        placeholder="Nombre completo del demandado"
-+
-+                                    <div
-+                                        class="demanda-nombres"
-+                                        id="demDemandadoNombres"
-+                                        data-parte="demandado"
-                                     >
-+                                        <input
-+                                            id="demDemandadoNombre"
-+                                            type="text"
-+                                            class="demanda-nombre-input"
-+                                            placeholder="Nombre completo del demandado"
-+                                        >
-+                                    </div>
-+
-+                                    <button
-+                                        type="button"
-+                                        class="demanda-nombre-add"
-+                                        data-agregar-nombre="demDemandadoNombres"
-+                                        hidden
-+                                    >
-+                                        <i class="fa-solid fa-plus"></i>
-+                                        Agregar otro demandado
-+                                    </button>
- 
-                                 </div>
- 
-@@ -928,6 +986,9 @@ function setToday() {
- // PERSONA FÍSICA / MORAL
- // ============================================================
- function setupPartySelectors() {
-+  setupNombresMultiples("demActorNombres");
-+  setupNombresMultiples("demDemandadoNombres");
-+
-   setupPartySelector({
-     tipo: "demActorTipo",
-     fisica: "actorFisicaContainer",
-@@ -1237,6 +1298,9 @@ function saveDemanda(event) {
- 
-     fecha: document.getElementById("demFecha").value,
- 
-+    // Órgano que conoce del asunto: TAE, OJC u OCL.
-+    organo: document.getElementById("demOrgano")?.value || "TAE",
-+
-     observacionesFecha: document
-       .getElementById("demObservacionesFecha")
-       .value.trim(),
-@@ -1251,6 +1315,9 @@ function saveDemanda(event) {
- 
-     actor: actor.nombre,
- 
-+    // Persona física: cada nombre por separado (actor = nombres unidos).
-+    actores: actor.nombres,
-+
-     demandadoTipo: demandado.tipo,
- 
-     demandadoNombre: demandado.nombre,
-@@ -1261,6 +1328,8 @@ function saveDemanda(event) {
- 
-     demandado: demandado.nombre,
- 
-+    demandados: demandado.nombres,
-+
-     terceros: [...tercerosTemporales],
- 
-     accionesReclamadas: acciones,
-@@ -1289,6 +1358,7 @@ function saveDemanda(event) {
-     fechaRecepcion: nuevaDemanda.fecha,
-     actor: nuevaDemanda.actor,
-     demandado: nuevaDemanda.demandado,
-+        organo: nuevaDemanda.organo,
-     actoDemandado: nuevaDemanda.actos || nuevaDemanda.accion || "",
-     estado: nuevaDemanda.estado,
-     clasificacion: "",
-@@ -1321,9 +1391,17 @@ function getPartyData(tipoId, nombreId, base) {
-   const tipo = document.getElementById(tipoId)?.value || "";
- 
-   if (tipo === "fisica") {
-+    // Todos los nombres capturados (el primero y los agregados con "+").
-+    const nombres = Array.from(
-+      document.querySelectorAll(`#${base}Nombres .demanda-nombre-input`),
-+    )
-+      .map((input) => input.value.trim())
-+      .filter(Boolean);
-+
-     return {
-       tipo: "fisica",
--      nombre: document.getElementById(nombreId)?.value.trim() || "",
-+      nombre: nombres.join(", "),
-+      nombres,
-       enteId: null,
-       categoria: "",
-     };
-@@ -1358,3 +1436,117 @@ function getPartyData(tipoId, nombreId, base) {
- 
-   return { tipo: "", nombre: "", enteId: null, categoria: "" };
+@@ -1159,6 +1169,95 @@
  }
-+
-+// ============================================================
-+// VARIOS NOMBRES (PERSONA FÍSICA)
-+// Al escribir un nombre aparece "+ Agregar otro"; cada clic agrega un
-+// recuadro nuevo. Así no se separan los nombres con comas.
+ 
+ // ============================================================
++// ANEXAR EXPEDIENTE
++// Si el actor ya tiene un expediente guardado, aparece la casilla
++// "Anexar expediente". Solo se anexa si se marca.
 +// ============================================================
 +
-+function setupNombresMultiples(contenedorId) {
-+  const contenedor = document.getElementById(contenedorId);
-+  const boton = document.querySelector(`[data-agregar-nombre="${contenedorId}"]`);
++function setupAnexarExpediente() {
++  const form = document.getElementById("demandaFormElement");
++  const caja = document.getElementById("demAnexoBox");
 +
-+  if (!contenedor || !boton) {
++  if (!form || !caja) {
 +    return;
 +  }
 +
-+  const parte = contenedor.dataset.parte || "";
++  let firma = "";
 +
-+  // El botón se muestra cuando el último recuadro ya tiene texto.
-+  const sync = () => {
-+    const inputs = contenedor.querySelectorAll(".demanda-nombre-input");
-+    const ultimo = inputs[inputs.length - 1];
++  const actualizar = (event) => {
++    // Los cambios dentro de la propia caja no la vuelven a dibujar.
++    if (event && caja.contains(event.target)) {
++      return;
++    }
 +
-+    boton.hidden = !ultimo || !ultimo.value.trim();
++    const actor = esRegistral()
++      ? { nombres: [] }
++      : getPartyData("demActorTipo", "demActorNombre", "demActor");
++
++    const coincidencias = expedientesDelActor(actor.nombres || actor.nombre || "");
++    const nuevaFirma = coincidencias.map((e) => e.numero || e.expediente).join("|");
++
++    if (nuevaFirma === firma) {
++      return;
++    }
++
++    firma = nuevaFirma;
++
++    if (!coincidencias.length) {
++      caja.hidden = true;
++      caja.innerHTML = "";
++
++      return;
++    }
++
++    caja.hidden = false;
++    caja.innerHTML = `
++      <div class="demanda-anexo-texto">
++        <i class="fa-solid fa-paperclip"></i>
++        <div>
++          <strong>El actor ya tiene ${coincidencias.length === 1 ? "un expediente" : `${coincidencias.length} expedientes`}</strong>
++          <span>${coincidencias
++            .map((e) => `${escapeHTML(e.numero || e.expediente)} · ${escapeHTML(e.actor || "")}`)
++            .join("<br>")}</span>
++        </div>
++      </div>
++
++      <label class="demanda-anexo-check">
++        <input type="checkbox" id="demAnexar">
++        <span>Anexar expediente</span>
++      </label>
++
++      <select id="demAnexarA" ${coincidencias.length === 1 ? "hidden" : ""} aria-label="Expediente al que se anexa">
++        ${coincidencias
++          .map((e) => {
++            const numero = escapeHTML(e.numero || e.expediente);
++
++            return `<option value="${numero}">Anexar a ${numero}</option>`;
++          })
++          .join("")}
++      </select>
++
++      <small>
++        El expediente nuevo se registra con su propio número y queda con
++        candado: "Anexado a" el expediente elegido.
++      </small>
++    `;
 +  };
 +
-+  contenedor.addEventListener("input", sync);
-+
-+  contenedor.addEventListener("click", (event) => {
-+    const quitar = event.target.closest("[data-quitar-nombre]");
-+
-+    if (!quitar) {
-+      return;
-+    }
-+
-+    quitar.closest(".demanda-nombre-extra")?.remove();
-+    sync();
-+  });
-+
-+  boton.addEventListener("click", () => {
-+    const fila = document.createElement("div");
-+
-+    fila.className = "demanda-nombre-extra";
-+    fila.innerHTML = `
-+      <input
-+        type="text"
-+        class="demanda-nombre-input"
-+        placeholder="Nombre completo de otro ${escapeHTML(parte)}"
-+      >
-+      <button
-+        type="button"
-+        class="demanda-nombre-quitar"
-+        data-quitar-nombre
-+        title="Quitar este nombre"
-+        aria-label="Quitar este nombre"
-+      >
-+        <i class="fa-solid fa-xmark"></i>
-+      </button>
-+    `;
-+
-+    contenedor.appendChild(fila);
-+    fila.querySelector("input").focus();
-+    sync();
-+  });
++  form.addEventListener("input", actualizar);
++  form.addEventListener("change", actualizar);
 +}
 +
-+// ============================================================
-+// ACTOS DEMANDADOS NUEVOS
-+// Opciones agregadas al catálogo después de que el navegador ya lo
-+// guardó. Se agregan una sola vez: si el Administrador las borra,
-+// no vuelven a aparecer.
-+// ============================================================
-+
-+const ACTOS_NUEVOS = [
-+  { id: "antiguedad", nombre: "Antigüedad", activo: true },
-+];
-+
-+function agregarActosNuevos(catalogo) {
-+  const agregados = getData("actosDemandadosAgregados", []);
-+  const yaAgregados = new Set(Array.isArray(agregados) ? agregados : []);
-+  let cambio = false;
-+
-+  ACTOS_NUEVOS.forEach((acto) => {
-+    if (yaAgregados.has(acto.id)) {
-+      return;
-+    }
-+
-+    yaAgregados.add(acto.id);
-+    cambio = true;
-+
-+    const existe = catalogo.some(
-+      (item) =>
-+        String(item.id) === acto.id ||
-+        String(item.nombre || "").toLowerCase() === acto.nombre.toLowerCase(),
-+    );
-+
-+    if (!existe) {
-+      // Antes de "Otros", que siempre va al final.
-+      const otros = catalogo.findIndex((item) => item.id === "otros");
-+
-+      if (otros >= 0) {
-+        catalogo.splice(otros, 0, { ...acto });
-+      } else {
-+        catalogo.push({ ...acto });
-+      }
-+    }
-+  });
-+
-+  if (cambio) {
-+    saveData("actosDemandados", catalogo);
-+    saveData("actosDemandadosAgregados", [...yaAgregados]);
++// Número del expediente al que se anexa (solo si la casilla está marcada).
++function expedienteParaAnexar() {
++  if (esRegistral() || !document.getElementById("demAnexar")?.checked) {
++    return "";
 +  }
 +
-+  return catalogo;
++  return document.getElementById("demAnexarA")?.value || "";
 +}
-diff --git a/base/tae-prototype-mesas/assets/js/modules/admin.js b/work/tae-prototype-mesas/assets/js/modules/admin.js
-index 0bdcf6d..4b73324 100644
---- a/base/tae-prototype-mesas/assets/js/modules/admin.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/admin.js
-@@ -132,6 +132,10 @@ export function renderAdminDashboard() {
-           <button type="button" class="admin-action nav-item-link" data-admin-ir="usuarios">
-             <i class="fa-solid fa-users-gear"></i>
-             <span><strong>Usuarios</strong>Ver usuarios, cambiar contraseñas y eliminar</span>
-+          </button>
-+                    <button type="button" class="admin-action nav-item-link" data-admin-ir="admin-listas">
-+            <i class="fa-solid fa-list-check"></i>
-+            <span><strong>Listas</strong>Elegir qué se publica en la lista de acuerdos de cada mesa</span>
-           </button>
-           <button type="button" class="admin-action nav-item-link" data-admin-ir="catalogos">
-             <i class="fa-solid fa-list"></i>
-diff --git a/work/tae-prototype-mesas/assets/js/modules/adminListas.js b/work/tae-prototype-mesas/assets/js/modules/adminListas.js
-new file mode 100644
-index 0000000..d5e7b26
---- /dev/null
-+++ b/work/tae-prototype-mesas/assets/js/modules/adminListas.js
-@@ -0,0 +1,122 @@
++
 +// ============================================================
-+// ADMINISTRADOR · LISTAS
-+// assets/js/modules/adminListas.js
-+//
-+// El Administrador elige, por mesa, qué datos y qué tipos de asunto
-+// se publican en el PDF de la lista de acuerdos. Todo empieza
-+// marcado; al desmarcar se guarda al momento.
-+// La configuración se aplica a las listas que se generen DESPUÉS del
-+// cambio; las listas ya generadas no cambian.
-+// ============================================================
+ // ÓRGANO REGISTRAL
+ // Solicitud de un sindicato: el actor siempre es persona moral y
+ // no hay demandado, terceros ni acto demandado.
+@@ -1527,6 +1626,13 @@
+     estado: document.getElementById("demEstado").value,
+     creadoEn: new Date().toISOString(),
+   };
 +
-+import { escapeHTML } from "../utils.js";
-+import {
-+  MESAS_CON_LISTA,
-+  CAMPOS_LISTA,
-+  TIPOS_LISTA,
-+  configListas,
-+  guardarConfigListas,
-+  restablecerConfigListas,
-+  columnasDeConfig,
-+} from "./mesas/listasConfig.js";
++  // Anexar expediente (solo si la casilla se marcó).
++  const anexarA = expedienteParaAnexar();
 +
-+let mesaActiva = 1;
-+let aviso = "";
-+
-+function casilla(grupo, item, marcado) {
-+  return `
-+    <label class="admin-listas-opcion">
-+      <input type="checkbox" data-grupo="${grupo}" data-clave="${escapeHTML(item.clave)}" ${marcado ? "checked" : ""}>
-+      <span>
-+        <strong>${escapeHTML(item.etiqueta)}</strong>
-+        ${item.ayuda ? `<small>${escapeHTML(item.ayuda)}</small>` : ""}
-+      </span>
-+    </label>`;
-+}
-+
-+export function renderAdminListas() {
-+  const contenedor = document.getElementById("adminListasContenido");
-+
-+  if (!contenedor) return;
-+
-+  const config = configListas(mesaActiva);
-+  const mensaje = aviso;
-+
-+  aviso = "";
-+
-+  contenedor.innerHTML = `
-+    <div class="catalog-card">
-+      <div class="admin-listas-tabs" role="tablist">
-+        ${MESAS_CON_LISTA.map(
-+          (mesa) => `
-+          <button type="button" role="tab" class="admin-listas-tab ${mesa === mesaActiva ? "active" : ""}"
-+            data-listas-mesa="${mesa}" aria-selected="${mesa === mesaActiva}">
-+            Mesa ${mesa}
-+          </button>`,
-+        ).join("")}
-+      </div>
-+
-+      ${mensaje ? `<p class="admin-aviso" id="adminListasAviso">${escapeHTML(mensaje)}</p>` : ""}
-+
-+      <div class="admin-listas-grid" id="adminListasForm">
-+        <section>
-+          <h3>Datos que se publican</h3>
-+          <p class="section-subtitle">Columnas del PDF de la Mesa ${mesaActiva}.</p>
-+          ${CAMPOS_LISTA.map((c) => casilla("campos", c, config.campos[c.clave] !== false)).join("")}
-+        </section>
-+
-+        <section>
-+          <h3>Asuntos que entran a la lista</h3>
-+          <p class="section-subtitle">Lo desmarcado no se publica (queda pendiente por si se vuelve a marcar).</p>
-+          ${TIPOS_LISTA.map((t) => casilla("tipos", t, config.tipos[t.clave] !== false)).join("")}
-+        </section>
-+      </div>
-+
-+      <div class="admin-listas-pie">
-+        <small>Los cambios se guardan al marcar o desmarcar y se aplican a las listas que se generen a partir de ahora.</small>
-+        <button type="button" class="secondary-btn" data-listas-restablecer>Marcar todo</button>
-+      </div>
-+    </div>
-+  `;
-+
-+  contenedor.onclick = (event) => {
-+    const tab = event.target.closest("[data-listas-mesa]");
-+
-+    if (tab) {
-+      mesaActiva = Number(tab.dataset.listasMesa);
-+      renderAdminListas();
-+      return;
-+    }
-+
-+    if (event.target.closest("[data-listas-restablecer]")) {
-+      restablecerConfigListas(mesaActiva);
-+      aviso = `Mesa ${mesaActiva}: se marcaron todas las opciones.`;
-+      renderAdminListas();
-+    }
-+  };
-+
-+  contenedor.onchange = (event) => {
-+    const input = event.target.closest("input[data-grupo]");
-+
-+    if (!input) return;
-+
-+    const nueva = configListas(mesaActiva);
-+
-+    nueva[input.dataset.grupo][input.dataset.clave] = input.checked;
-+
-+    // Debe quedar al menos una columna y un tipo de asunto.
-+    const sinColumnas = !columnasDeConfig(nueva).length;
-+    const sinTipos = !Object.values(nueva.tipos).some(Boolean);
-+
-+    if (sinColumnas || sinTipos) {
-+      input.checked = true;
-+      aviso = sinColumnas
-+        ? "La lista debe tener al menos una columna."
-+        : "La lista debe incluir al menos un tipo de asunto.";
-+      renderAdminListas();
-+      return;
-+    }
-+
-+    guardarConfigListas(mesaActiva, nueva);
-+  };
-+}
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/demanda.js b/work/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
-index af6be76..d55b8ec 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/demanda.js
-@@ -30,6 +30,7 @@ import {
-   validarArchivoDocumento,
- } from "./documentosFirma.js";
- import { etiquetaCategoriaDemanda } from "./catalogos.js";
-+import { abrirTerceros, tercerosConEtiqueta } from "./terceros.js";
++  if (anexarA) {
++    nuevaDemanda.anexadoA = anexarA;
++  }
  
+   if (registral) {
+     // Va a Presidencia (Registrales), no a Mesas.
+@@ -1577,6 +1683,14 @@
+     demandaId: nuevaDemanda.id,
+     origen: "demanda",
+     creadoEn: nuevaDemanda.creadoEn,
++    // Anexado a un expediente anterior del mismo actor (candado).
++    ...(anexarA
++      ? {
++          anexadoA: anexarA,
++          anexadoEn: nuevaDemanda.creadoEn,
++          anexadoPor: getSession()?.nombre || "Oficialía de Partes",
++        }
++      : {}),
+   });
+ 
+   saveData("expedientes", expedientes);
+--- a/assets/js/modules/demandas.js
++++ b/assets/js/modules/demandas.js
+@@ -6,6 +6,8 @@
+ import { getData } from "../storage.js";
+ 
+ import { escapeHTML, escapeJS, formatDate } from "../utils.js";
++
++import { renderCandadoAnexo } from "./anexos.js";
+ 
+ // =====================================================
+ // VARIABLES
+@@ -128,6 +130,8 @@
+                     ${escapeHTML(expediente)}
+ 
+                 </strong>
++
++                ${demanda.anexadoA ? renderCandadoAnexo(demanda) : ""}
+ 
+             </td>
+ 
+--- a/assets/js/modules/expedientes.js
++++ b/assets/js/modules/expedientes.js
+@@ -12,6 +12,8 @@
+   formatDate,
+ } from "../utils.js";
+ 
++import { renderAvisoAnexo, renderCandadoAnexo } from "./anexos.js";
++
+ let expedientes = [];
+ 
+ // =====================================================
+@@ -71,6 +73,8 @@
+ ${escapeHTML(exp.numero)}
+ 
+ </strong>
++
++${renderCandadoAnexo(exp)}
+ 
+ </td>
+ 
+@@ -233,6 +237,7 @@
+       </header>
+ 
+       <div class="expediente-detail-content">
++        ${renderAvisoAnexo(numero)}
+         <section class="expediente-detail-section">
+           <div class="expediente-detail-section-title">
+             <div>
+--- a/assets/js/modules/mesas/demanda.js
++++ b/assets/js/modules/mesas/demanda.js
+@@ -4,6 +4,7 @@
+ // ============================================================
+ 
+ import { getData, saveData } from "../../storage.js";
++import { anexadoA, renderAvisoAnexo, renderCandadoAnexo } from "../anexos.js";
  import {
-   getExpedientesMesaActual,
-@@ -525,7 +526,25 @@ function renderAccionesDemanda(item) {
+   abrirMarcarExcusa,
+   activarTarjetaExcusas,
+@@ -478,6 +479,7 @@
+                 ${escapeHTML(item.numero)}
+               </strong>
+               ${renderEtiquetaExcusa(item.numero)}
++              ${renderCandadoAnexo(item.expediente)}
+             </td>
  
-   const acuerdoListo = tieneAcuerdoGuardado(registro);
  
--  const estado = registro.radicacion || "en-proceso";
-+    const estado = registro.radicacion || "en-proceso";
+@@ -532,6 +534,28 @@
+ 
+ function renderAccionesDemanda(item) {
+   const numero = escapeHTML(item.numero);
 +
-+  // Terceros registrados por Oficialía (botón solo si hay).
-+  const terceros = tercerosConEtiqueta(item.numero);
-+  const negados = terceros.filter((t) => t.negado).length;
-+  const botonTerceros = terceros.length
-+    ? `
++  // Expediente anexado a otro: candado, solo consulta.
++  if (anexadoA(item.expediente)) {
++    return `
++      <div class="mesas-actions">
 +        <button
 +          type="button"
 +          class="mesas-secondary-btn"
-+          data-demanda-action="terceros"
++          data-demanda-action="ver"
 +          data-expediente="${numero}"
-+          title="Terceros de la demanda"
 +        >
-+          <i class="fa-solid fa-users"></i>
-+          Terceros (${terceros.length})${negados ? ` · ${negados} se niega${negados > 1 ? "n" : ""}` : ""}
++          <i class="fa-regular fa-eye"></i>
++          Ver
 +        </button>
-+      `
-+    : "";
++        <button type="button" class="mesas-secondary-btn" disabled
++          title="Se trabaja en el expediente ${escapeHTML(anexadoA(item.expediente))}">
++          <i class="fa-solid fa-lock"></i>
++          Anexado
++        </button>
++      </div>
++    `;
++  }
  
-   if (estado === "en-proceso") {
-     return `
-@@ -537,10 +556,11 @@ function renderAccionesDemanda(item) {
-           data-demanda-action="ver"
-           data-expediente="${numero}"
-         >
--          <i class="fa-regular fa-eye"></i>
-+                    <i class="fa-regular fa-eye"></i>
-           Ver
-         </button>
+   const registro = item.demanda;
  
-+        ${botonTerceros}
+@@ -2254,6 +2278,8 @@
  
-         <button
-           type="button"
-@@ -586,10 +606,11 @@ function renderAccionesDemanda(item) {
-         data-demanda-action="ver"
-         data-expediente="${numero}"
-       >
--        <i class="fa-regular fa-eye"></i>
-+                <i class="fa-regular fa-eye"></i>
-         Ver
-       </button>
+         ${renderAlertaExcusa(numero)}
  
-+      ${botonTerceros}
- 
-       ${renderBotonesFlujo(estado, {
-         actionAttr: "data-demanda-action",
-@@ -690,6 +711,11 @@ function configurarEventosDemanda(vista) {
-       case "ver":
-         openDetalleDemanda(numero);
- 
-+        break;
++        ${renderAvisoAnexo(numero)}
 +
-+            case "terceros":
-+        abrirTerceros(numero, renderDemanda);
+ 
+         <div class="mesas-modal-info">
+ 
+--- a/assets/js/modules/mesas/expedienteDetalle.js
++++ b/assets/js/modules/mesas/expedienteDetalle.js
+@@ -24,6 +24,7 @@
+ } from "./expedienteActuaciones.js";
+ 
+ import { renderAlertaExcusa } from "./excusas.js";
++import { renderAvisoAnexo } from "../anexos.js";
+ 
+ import {
+   renderExpedienteAmparos,
+@@ -159,6 +160,8 @@
+ 
+       ${renderAlertaExcusa(expediente.numero)}
+ 
++      ${renderAvisoAnexo(expediente.numero)}
 +
-         break;
- 
-       case "atender":
-@@ -827,8 +853,8 @@ function openAtenderCalificar(numero) {
- 
-             ${renderOpcionCalificacion(
-               "rechazar",
--              "Rechazar",
--              "No procede la radicación de la demanda.",
-+              "Incompetencia",
-+              "El Tribunal no es competente para conocer de la demanda.",
-               resultado,
-             )}
- 
-@@ -967,7 +993,7 @@ function openAtenderCalificar(numero) {
-             id="demandaCalificacionNotas"
-             class="mesas-textarea"
-             rows="4"
--            placeholder="Opcional. Obligatorio únicamente para Rechazar u Otro."
-+            placeholder="Opcional. Obligatorio únicamente para Incompetencia u Otro."
-           >${escapeHTML(calificacion.notas || "")}</textarea>
+       ${renderCaratula(expediente)}
  
  
-@@ -1177,7 +1203,7 @@ async function guardarAtencionDemanda(numero) {
- 
-   if ((resultado === "rechazar" || resultado === "otro") && !notas) {
-     mostrarErrorCalificacion(
--      "Las observaciones son obligatorias cuando seleccionas Rechazar u Otro.",
-+      "Las observaciones son obligatorias cuando seleccionas Incompetencia u Otro.",
-     );
- 
-     return;
-@@ -2414,7 +2440,7 @@ function etiquetaCalificacion(value) {
- 
-     prevenir: "Prevenir",
- 
--    rechazar: "Rechazar",
-+    rechazar: "Incompetencia",
- 
-     otro: "Otro",
-   };
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js b/work/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
-index 02bfda2..3c681c2 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/expedienteDemanda.js
-@@ -274,8 +274,8 @@ function obtenerCalificacion(resultado) {
-     prevenida: "Prevenida",
-     prevenido: "Prevenida",
- 
--    rechazar: "Rechazada",
--    rechazada: "Rechazada",
-+    rechazar: "Incompetencia",
-+    rechazada: "Incompetencia",
- 
-     desechar: "Desechada",
-     desechada: "Desechada",
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/listas.js b/work/tae-prototype-mesas/assets/js/modules/mesas/listas.js
-index b708801..8abc25f 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/listas.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/listas.js
-@@ -47,6 +47,8 @@ import {
-   mesaRomano,
- } from "./pdfLista.js";
- import { renderVistaPrevia } from "./vistaPrevia.js";
-+import { configListas, columnasDeConfig } from "./listasConfig.js";
-+import { tercerosParaLista } from "./terceros.js";
- 
- const KEY_LISTAS = "mesasListas";
- // Fecha de la última revisión automática por mesa: { [mesa]: "AAAA-MM-DD" }
-@@ -215,7 +217,44 @@ export function acuerdosPendientes(mesa) {
-     });
-   });
- 
--  return pendientes;
-+  // Tipos de asunto que el Administrador decidió publicar para esta mesa.
-+  const { tipos } = configListas(mesa);
+--- a/assets/js/modules/mesas/expedientes.js
++++ b/assets/js/modules/mesas/expedientes.js
+@@ -22,6 +22,8 @@
+ import {
+   renderExpedienteDetalle,
+ } from "./expedienteDetalle.js";
 +
-+  return pendientes.filter((pendiente) => tipos[pendiente.fuente] !== false);
-+}
++import { renderCandadoAnexo } from "../anexos.js";
+ 
+ import {
+   renderSelectorNotificacion,
+@@ -544,6 +546,8 @@
+               ${escapeHTML(item.numero)}
+ 
+             </button>
 +
-+// Columnas y terceros según la configuración del Administrador.
-+function formatoDeMesa(mesa) {
-+  const config = configListas(mesa);
-+
-+  return {
-+    columnas: columnasDeConfig(config),
-+    conTerceros: config.campos.terceros !== false,
-+  };
-+}
-+
-+const ETIQUETAS_COLUMNA = {
-+  expediente: "Exp.",
-+  actor: "Actor",
-+  demandado: "Demandado",
-+  acuerdo: "Acuerdo",
-+};
-+
-+function celdaLista(fila, columna, conTerceros) {
-+  if (columna === "expediente") {
-+    return `<strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong>`;
++            ${renderCandadoAnexo(item.numero)}
+ 
+           </td>
+ 
+--- a/assets/js/modules/mesas/mesaUtils.js
++++ b/assets/js/modules/mesas/mesaUtils.js
+@@ -8,6 +8,7 @@
+ 
+ import { getData } from "../../storage.js";
+ import { getSession } from "../../auth.js";
++import { anexadoA, expedientePorNumero } from "../anexos.js";
+ import {
+   asignadoPorExcusa,
+   bloqueadoPorExcusa,
+@@ -90,6 +91,18 @@
+ 
+   if (mesaExcusa) {
+     return mesaExcusa;
 +  }
 +
-+  if (columna === "acuerdo") {
-+    return fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("");
-+  }
 +
-+  if (columna === "demandado" && conTerceros && (fila.terceros || []).length) {
-+    return `${escapeHTML(fila.demandado)}
-+      <p class="mesas-listas-terceros">Tercero(s): ${escapeHTML(fila.terceros.join(", "))}</p>`;
-+  }
++  // Expediente anexado: va a la mesa del expediente al que se anexó. ⚠️
++  const principal =
++    numero && !expediente?._anexoVisto ? anexadoA(expediente?.anexadoA ? expediente : numero) : "";
 +
-+  return escapeHTML(fila[columna]);
- }
- 
- // Agrupa por expediente y ordena por año y número (como la lista en papel).
-@@ -241,6 +280,8 @@ function construirFilas(pendientes) {
-         conPrefijo: /^[a-z]/i.test(String(pendiente.expediente).trim()),
-         actor: pendiente.actor,
-         demandado: pendiente.demandado,
-+        terceros:
-+          pendiente.fuente === "exhorto" ? [] : tercerosParaLista(pendiente.expediente),
-         acuerdos: [],
-       });
-     }
-@@ -337,6 +378,7 @@ export function crearLista({ origen = "manual", ahora = new Date() } = {}) {
-     origen: origen === "automatica" ? "automatica" : "manual",
-     generadaEn: ahora.toISOString(),
-     filas: construirFilas(pendientes),
-+    ...formatoDeMesa(mesa),
-   };
- 
-   saveData(KEY_LISTAS, [...leerListas(), lista]);
-@@ -464,6 +506,7 @@ export function renderListas() {
-   const deHoy = puedeCrear ? listaDeHoy(mesa, hoy) : null;
-   const pendientes = puedeCrear ? acuerdosPendientes(mesa) : [];
-   const filasPendientes = construirFilas(pendientes);
-+  const formato = puedeCrear ? formatoDeMesa(mesa) : { columnas: [], conTerceros: true };
-   const hora = String(MESAS_CONFIG.LISTA_HORA_AUTOMATICA).padStart(2, "0");
- 
-   const listas = aplicarFiltrosGlobales(listasDelUsuario(), {
-@@ -525,16 +568,17 @@ export function renderListas() {
-               ? `
-             <div class="mesas-table-wrapper">
-               <table class="mesas-fase6-table mesas-listas-table" data-listas-pendientes>
--                <thead><tr><th>Exp.</th><th>Actor</th><th>Demandado</th><th>Acuerdo</th></tr></thead>
-+                <thead><tr>${formato.columnas
-+                  .map((columna) => `<th>${ETIQUETAS_COLUMNA[columna]}</th>`)
-+                  .join("")}</tr></thead>
-                 <tbody>
-                   ${filasPendientes
-                     .map(
-                       (fila) => `
-                     <tr>
--                      <td><strong class="mesas-expediente-number">${escapeHTML(fila.expediente)}</strong></td>
--                      <td>${escapeHTML(fila.actor)}</td>
--                      <td>${escapeHTML(fila.demandado)}</td>
--                      <td>${fila.acuerdos.map((a) => `<p>${escapeHTML(a)}</p>`).join("")}</td>
-+                      ${formato.columnas
-+                        .map((columna) => `<td>${celdaLista(fila, columna, formato.conTerceros)}</td>`)
-+                        .join("")}
-                     </tr>`,
-                     )
-                     .join("")}
-diff --git a/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js b/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js
-new file mode 100644
-index 0000000..94c0b8b
---- /dev/null
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/listasConfig.js
-@@ -0,0 +1,93 @@
-+// ============================================================
-+// CONFIGURACIÓN DE LAS LISTAS DE ACUERDOS (la edita el Administrador)
-+// assets/js/modules/mesas/listasConfig.js
-+//
-+// Por cada mesa (1, 2 y 3) el Administrador decide:
-+//   - qué DATOS se publican en el PDF (columnas y terceros);
-+//   - qué TIPOS de asunto entran a la lista.
-+// Por omisión todo está marcado (la lista sale como antes).
-+//
-+// localStorage "mesasListasConfig" = { "1": { campos: {...}, tipos: {...} }, ... }
-+//
-+// ⚠️ Un tipo desmarcado no se publica y tampoco se marca como listado:
-+// si después se vuelve a marcar, lo pendiente aparece en la siguiente lista.
-+// Cada lista guarda la configuración con la que se generó, para que el
-+// PDF ya publicado no cambie después.
-+// ============================================================
-+
-+import { getData, saveData } from "../../storage.js";
-+
-+const KEY_CONFIG = "mesasListasConfig";
-+
-+export const MESAS_CON_LISTA = [1, 2, 3];
-+
-+// Columnas del PDF (en orden) y datos adicionales.
-+export const CAMPOS_LISTA = [
-+  { clave: "expediente", etiqueta: "No. de expediente", columna: true },
-+  { clave: "actor", etiqueta: "Actor", columna: true },
-+  { clave: "demandado", etiqueta: "Demandado", columna: true },
-+  {
-+    clave: "terceros",
-+    etiqueta: "Terceros",
-+    ayuda: "Se publican dentro de la columna Demandado. Los marcados en Mesas con \"Se niega a llamamiento\" nunca salen.",
-+  },
-+  { clave: "acuerdo", etiqueta: "Acuerdo (extracto)", columna: true },
-+];
-+
-+// Tipos de asunto (coinciden con "fuente" en listas.js).
-+export const TIPOS_LISTA = [
-+  { clave: "demanda", etiqueta: "Demandas (radicación)" },
-+  { clave: "seguimiento", etiqueta: "Acuerdos del expediente y audiencias" },
-+  { clave: "promocion", etiqueta: "Promociones" },
-+  { clave: "calificacion", etiqueta: "Calificaciones" },
-+  { clave: "exhorto", etiqueta: "Exhortos" },
-+];
-+
-+function todoMarcado() {
-+  return {
-+    campos: Object.fromEntries(CAMPOS_LISTA.map((c) => [c.clave, true])),
-+    tipos: Object.fromEntries(TIPOS_LISTA.map((t) => [t.clave, true])),
-+  };
-+}
-+
-+function leerTodo() {
-+  const datos = getData(KEY_CONFIG, {});
-+
-+  return datos && typeof datos === "object" && !Array.isArray(datos) ? datos : {};
-+}
-+
-+// Configuración efectiva de una mesa (lo no guardado = marcado).
-+export function configListas(mesa) {
-+  const base = todoMarcado();
-+  const guardada = leerTodo()[String(mesa)] || {};
-+
-+  return {
-+    campos: { ...base.campos, ...(guardada.campos || {}) },
-+    tipos: { ...base.tipos, ...(guardada.tipos || {}) },
-+  };
-+}
-+
-+export function guardarConfigListas(mesa, config) {
-+  const todo = leerTodo();
-+
-+  todo[String(mesa)] = {
-+    campos: { ...config.campos },
-+    tipos: { ...config.tipos },
-+  };
-+
-+  saveData(KEY_CONFIG, todo);
-+}
-+
-+export function restablecerConfigListas(mesa) {
-+  const todo = leerTodo();
-+
-+  delete todo[String(mesa)];
-+  saveData(KEY_CONFIG, todo);
-+}
-+
-+// Columnas del PDF, en orden, según los campos marcados.
-+export function columnasDeConfig(config) {
-+  return CAMPOS_LISTA.filter((c) => c.columna && config.campos[c.clave] !== false).map(
-+    (c) => c.clave,
-+  );
-+}
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js b/work/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
-index d2a2210..922bee4 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/mesaUtils.js
-@@ -104,6 +104,8 @@ export function mesaDeExpediente(expediente) {
-   const texto = [
-     numero,
-     expediente?.tipo,
-+    // Órgano capturado por Oficialía (TAE / OJC / OCL) ⚠️
-+    expediente?.organo,
-     expediente?.clasificacion,
-     expediente?.asunto,
-   ]
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js b/work/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
-index 5983b4c..ef39c0c 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/pdfLista.js
-@@ -15,7 +15,28 @@ const ANCHOS = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,
- // Hoja tamaño oficio, como el formato que usan las mesas.
- const PAGINA = { ancho: 612, alto: 964 };
- const MARGEN = { x: 60, arriba: 70, abajo: 60 };
--const COLUMNAS = [26, 88, 104, 104, 170];
-+// Ancho base de cada columna (la primera, sin título, siempre va).
-+const ANCHOS_COLUMNA = { margen: 26, expediente: 88, actor: 104, demandado: 104, acuerdo: 170 };
-+const TITULOS_COLUMNA = { margen: "", expediente: "EXP.", actor: "ACTOR", demandado: "DEMANDADO", acuerdo: "ACUERDO" };
-+const TODAS_LAS_COLUMNAS = ["expediente", "actor", "demandado", "acuerdo"];
-+const ANCHO_TOTAL = 492;
-+
-+// Columnas de la lista (configuración del Administrador guardada en la
-+// lista). Las listas anteriores, sin configuración, salen completas.
-+function columnasDeLista(lista) {
-+  const elegidas = Array.isArray(lista.columnas) && lista.columnas.length
-+    ? TODAS_LAS_COLUMNAS.filter((c) => lista.columnas.includes(c))
-+    : TODAS_LAS_COLUMNAS;
-+  const claves = ["margen", ...elegidas];
-+  const base = claves.reduce((suma, c) => suma + ANCHOS_COLUMNA[c], 0);
-+
-+  // Se reparte el ancho total en proporción a los anchos base.
-+  return claves.map((clave) => ({
-+    clave,
-+    titulo: TITULOS_COLUMNA[clave],
-+    ancho: (ANCHOS_COLUMNA[clave] * ANCHO_TOTAL) / base,
-+  }));
-+}
- const TAMANO = 8.5;
- const INTERLINEA = 10.5;
- const RELLENO = 4;
-@@ -201,6 +222,9 @@ function ensamblarPdf(paginas, pagina) {
- // GENERADOR
- // ------------------------------------------------------------
- export function generarPdfLista(lista) {
-+  const columnas = columnasDeLista(lista);
-+  const COLUMNAS = columnas.map((c) => c.ancho);
-+  const conTerceros = lista.conTerceros !== false;
-   const anchoTabla = COLUMNAS.reduce((a, b) => a + b, 0);
-   const x0 = (PAGINA.ancho - anchoTabla) / 2;
-   const tope = PAGINA.alto - MARGEN.arriba;
-@@ -250,9 +274,9 @@ export function generarPdfLista(lista) {
- 
-   const encabezadoColumnas = () => {
-     fila(
--      ["", "EXP.", "ACTOR", "DEMANDADO", "ACUERDO"].map((titulo, i) => ({
--        ancho: COLUMNAS[i],
--        renglones: [titulo],
-+      columnas.map((columna) => ({
-+        ancho: columna.ancho,
-+        renglones: [columna.titulo],
-       })),
-     );
-     y -= 6;
-@@ -285,16 +309,19 @@ export function generarPdfLista(lista) {
++  if (principal && principal !== numero) {
++    return mesaDeExpediente({
++      ...(expedientePorNumero(principal) || { numero: principal }),
++      _anexoVisto: true,
++    });
    }
  
-   filas.forEach((registro) => {
--    const celdas = [
--      [""],
--      partir(mayus(registro.expediente), COLUMNAS[1] - RELLENO * 2),
--      partir(mayus(registro.actor), COLUMNAS[2] - RELLENO * 2),
--      partir(mayus(registro.demandado), COLUMNAS[3] - RELLENO * 2),
--      partir(
--        (registro.acuerdos || []).map(mayus).join("\n\n"),
--        COLUMNAS[4] - RELLENO * 2,
--      ),
--    ];
-+    const textoCelda = (clave) => {
-+      if (clave === "margen") return "";
-+      if (clave === "acuerdo") return (registro.acuerdos || []).map(mayus).join("\n\n");
-+      if (clave === "demandado" && conTerceros && (registro.terceros || []).length) {
-+        return `${mayus(registro.demandado)}\n\nTERCERO(S): ${mayus(registro.terceros.join(", "))}`;
-+      }
-+      return mayus(registro[clave]);
-+    };
-+    const celdas = columnas.map((columna) =>
-+      columna.clave === "margen"
-+        ? [""]
-+        : partir(textoCelda(columna.clave), columna.ancho - RELLENO * 2),
-+    );
- 
-     const total = Math.max(...celdas.map((c) => c.length));
- 
-diff --git a/base/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js b/work/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
-index 91be0e9..1aeeb3d 100644
---- a/base/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/recepcionPromociones.js
-@@ -30,6 +30,8 @@ import { showModal, closeForm } from "../../forms/formHelper.js";
- 
- import { reactivarPorPromocionNueva } from "./flujoEstados.js";
- 
-+import { textoTerceros } from "./terceros.js";
-+
- import {
-   getNumeroExpediente,
-   mesaDeExpediente,
-@@ -228,8 +230,8 @@ export function getPendientesRecepcion() {
- 
-         demandado: expediente.demandado || "—",
- 
--        terceros:
--          expediente.terceros ||
-+                terceros:
-+          textoTerceros(getNumeroExpediente(expediente)) ||
-           expediente.tercerosInteresados ||
-           expediente.codemandado ||
-           "—",
-diff --git a/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js b/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js
-new file mode 100644
-index 0000000..9165908
+   const {
 --- /dev/null
-+++ b/work/tae-prototype-mesas/assets/js/modules/mesas/terceros.js
-@@ -0,0 +1,169 @@
++++ b/assets/js/modules/anexos.js
+@@ -0,0 +1,153 @@
 +// ============================================================
-+// TERCEROS DE LA DEMANDA (Mesas)
-+// assets/js/modules/mesas/terceros.js
++// ANEXAR EXPEDIENTE
++// assets/js/modules/anexos.js
 +//
-+// Los terceros los captura Oficialía al registrar la demanda
-+// (demandas[].terceros = [{ id, tipo, nombre }]). En Mesas, a cada
-+// tercero se le puede poner la etiqueta "Se niega a llamamiento":
-+// un tercero con esa etiqueta NO sale en las listas de acuerdos.
++// Al registrar una demanda, si el actor ya tiene un expediente, Oficialía
++// puede marcar "Anexar expediente". El expediente nuevo se crea igual
++// (con su propio número), pero queda con candado:
++//   "Anexado a: <número del expediente anterior>".
++// Solo se anexa si la casilla se marca.
 +//
-+// La etiqueta se guarda en mesasDemandas[numero].tercerosNegados
-+// (ids de los terceros) junto con quién y cuándo la puso.
++// Datos: expediente.anexadoA / anexadoEn / anexadoPor y
++//        demanda.anexadoA (llave "demandas").
++// ⚠️ Interpretación: se compara el nombre del ACTOR (cada nombre por
++// separado, sin importar mayúsculas ni acentos). El expediente anexado
++// va a la misma mesa que el expediente al que se anexó.
 +// ============================================================
 +
-+import { getData, saveData } from "../../storage.js";
-+import { escapeHTML } from "../../utils.js";
-+import { showModal, closeForm } from "../../forms/formHelper.js";
-+import { getSession } from "../../auth.js";
-+import { getNumeroExpediente } from "./mesaUtils.js";
++import { escapeHTML } from "../utils.js";
 +
-+const KEY_DEMANDAS_MESA = "mesasDemandas";
++let cacheTexto = null;
++let cacheExpedientes = [];
 +
-+function arreglo(clave) {
-+  const datos = getData(clave, []);
++// Lectura con caché: se usa en cada fila de las tablas.
++function expedientes() {
++  const texto = localStorage.getItem("expedientes") || "[]";
 +
-+  return Array.isArray(datos) ? datos : [];
++  if (texto !== cacheTexto) {
++    cacheTexto = texto;
++
++    try {
++      const datos = JSON.parse(texto);
++
++      cacheExpedientes = Array.isArray(datos) ? datos : [];
++    } catch {
++      cacheExpedientes = [];
++    }
++  }
++
++  return cacheExpedientes;
 +}
 +
-+const claveTercero = (tercero, indice) =>
-+  String(tercero?.id || tercero?.nombre || `t${indice}`);
++const numeroDe = (expediente) =>
++  String(expediente?.numero || expediente?.expediente || "").trim();
 +
-+// Terceros registrados por Oficialía para el expediente.
-+export function tercerosDeExpediente(numero) {
-+  const numeroTexto = String(numero || "");
-+  const expediente = arreglo("expedientes").find(
-+    (item) => getNumeroExpediente(item) === numeroTexto,
++export function normalizarNombre(texto) {
++  return String(texto || "")
++    .normalize("NFD")
++    .replace(/[̀-ͯ]/g, "")
++    .replace(/\s+/g, " ")
++    .trim()
++    .toUpperCase();
++}
++
++function nombresDe(valor) {
++  const lista = Array.isArray(valor) ? valor : String(valor || "").split(",");
++
++  return lista.map(normalizarNombre).filter((nombre) => nombre.length > 2);
++}
++
++// Expedientes guardados cuyo actor coincide con alguno de los nombres.
++// Si el expediente encontrado ya está anexado, se propone el principal.
++export function expedientesDelActor(nombres) {
++  const buscados = new Set(nombresDe(nombres));
++
++  if (!buscados.size) return [];
++
++  const porNumero = new Map(expedientes().map((e) => [numeroDe(e), e]));
++  const encontrados = new Map();
++
++  expedientes().forEach((expediente) => {
++    const actores = nombresDe(expediente.actores || expediente.actor);
++
++    if (!actores.some((nombre) => buscados.has(nombre))) return;
++
++    const principal = expediente.anexadoA
++      ? porNumero.get(String(expediente.anexadoA)) || expediente
++      : expediente;
++
++    encontrados.set(numeroDe(principal), principal);
++  });
++
++  // El más antiguo primero: es el que se propone para anexar.
++  return [...encontrados.values()].sort((a, b) =>
++    String(a.creadoEn || a.fecha || "").localeCompare(String(b.creadoEn || b.fecha || "")) ||
++    numeroDe(a).localeCompare(numeroDe(b)),
 +  );
-+  const demanda = arreglo("demandas").find(
-+    (item) =>
-+      (expediente?.demandaId && item.id === expediente.demandaId) ||
-+      String(item.expediente || "") === numeroTexto,
-+  );
-+  const lista = Array.isArray(demanda?.terceros) ? demanda.terceros : [];
-+
-+  return lista
-+    .map((tercero, indice) => ({
-+      clave: claveTercero(tercero, indice),
-+      nombre: String(tercero?.nombre || tercero || "").trim(),
-+    }))
-+    .filter((tercero) => tercero.nombre);
 +}
 +
-+export function tercerosNegados(numero) {
-+  const registro = (getData(KEY_DEMANDAS_MESA, {}) || {})[String(numero)];
++// Número del expediente al que está anexado (o "").
++export function anexadoA(numeroOExpediente) {
++  if (numeroOExpediente && typeof numeroOExpediente === "object" && numeroOExpediente.anexadoA) {
++    return String(numeroOExpediente.anexadoA);
++  }
 +
-+  return new Set(
-+    Array.isArray(registro?.tercerosNegados) ? registro.tercerosNegados : [],
-+  );
++  const numero =
++    typeof numeroOExpediente === "object" ? numeroDe(numeroOExpediente) : String(numeroOExpediente || "").trim();
++
++  if (!numero) return "";
++
++  const expediente = expedientes().find((e) => numeroDe(e) === numero);
++
++  return expediente?.anexadoA ? String(expediente.anexadoA) : "";
 +}
 +
-+// Terceros que SÍ se publican en listas (sin la etiqueta).
-+export function tercerosParaLista(numero) {
-+  const negados = tercerosNegados(numero);
++// Expedientes anexados a este.
++export function anexosDe(numero) {
++  const buscado = String(numero || "").trim();
 +
-+  return tercerosDeExpediente(numero)
-+    .filter((tercero) => !negados.has(tercero.clave))
-+    .map((tercero) => tercero.nombre);
++  return expedientes()
++    .filter((e) => String(e.anexadoA || "") === buscado)
++    .map(numeroDe);
 +}
 +
-+// Texto corto para tablas: "Nombre, Otro".
-+export function textoTerceros(numero) {
-+  const terceros = tercerosDeExpediente(numero);
++export function expedientePorNumero(numero) {
++  const buscado = String(numero || "").trim();
 +
-+  return terceros.length ? terceros.map((t) => t.nombre).join(", ") : "";
++  return expedientes().find((e) => numeroDe(e) === buscado) || null;
 +}
 +
-+function guardarNegados(numero, claves) {
-+  const demandas = getData(KEY_DEMANDAS_MESA, {}) || {};
-+  const registro = demandas[numero] || {
-+    radicacion: "en-proceso",
-+    categoria: "por-radicar",
-+    calificacion: null,
-+    acuerdo: null,
-+  };
++// Etiqueta con candado para listas y tablas.
++export function renderCandadoAnexo(numeroOExpediente) {
++  const principal = anexadoA(numeroOExpediente);
 +
-+  registro.tercerosNegados = claves;
-+  registro.tercerosNegadosEn = new Date().toISOString();
-+  registro.tercerosNegadosPor = getSession()?.nombre || "";
++  if (!principal) return "";
 +
-+  demandas[numero] = registro;
-+  saveData(KEY_DEMANDAS_MESA, demandas);
++  return `
++    <span class="anexo-candado" title="Expediente anexado a ${escapeHTML(principal)}">
++      <i class="fa-solid fa-lock"></i>
++      Anexado a: ${escapeHTML(principal)}
++    </span>`;
 +}
 +
-+// Modal para poner o quitar la etiqueta.
-+export function abrirTerceros(numero, alGuardar = () => {}) {
-+  const terceros = tercerosDeExpediente(numero);
-+  const negados = tercerosNegados(numero);
++// Aviso para la carátula / detalle del expediente.
++export function renderAvisoAnexo(numero) {
++  const principal = anexadoA(numero);
++  const anexos = anexosDe(numero);
 +
-+  showModal(`
-+    <div class="mesas-modal-shell">
-+      <header class="mesas-modal-header">
-+        <div class="mesas-modal-step"><i class="fa-solid fa-users"></i></div>
-+        <div class="mesas-modal-header-text">
-+          <h2>Terceros</h2>
-+          <p>Expediente ${escapeHTML(numero)}</p>
-+        </div>
-+      </header>
-+      <div class="mesas-modal-body">
++  if (!principal && !anexos.length) return "";
++
++  return `
++    <div class="anexo-aviso ${principal ? "anexado" : ""}">
++      <i class="fa-solid ${principal ? "fa-lock" : "fa-paperclip"}"></i>
++      <div>
 +        ${
-+          terceros.length
-+            ? `
-+          <p class="mesas-terceros-ayuda">
-+            Marca <strong>"Se niega a llamamiento"</strong> en los terceros que no deben
-+            aparecer en las listas de acuerdos.
-+          </p>
-+          <ul class="mesas-terceros-lista" id="mesasTercerosLista">
-+            ${terceros
-+              .map(
-+                (tercero) => `
-+              <li>
-+                <span class="mesas-terceros-nombre">${escapeHTML(tercero.nombre)}</span>
-+                <label class="mesas-terceros-toggle">
-+                  <input type="checkbox" data-tercero-clave="${escapeHTML(tercero.clave)}"
-+                    ${negados.has(tercero.clave) ? "checked" : ""}>
-+                  <span>Se niega a llamamiento</span>
-+                </label>
-+              </li>`,
-+              )
-+              .join("")}
-+          </ul>`
-+            : `<p class="mesas-terceros-ayuda">Oficialía no registró terceros en esta demanda.</p>`
++          principal
++            ? `<strong>Anexado a: ${escapeHTML(principal)}</strong>
++               <p>Este expediente se anexó al expediente ${escapeHTML(principal)}; se consulta, pero se trabaja en el expediente principal.</p>`
++            : `<strong>Expedientes anexados</strong>
++               <p>${anexos.map(escapeHTML).join(", ")}</p>`
 +        }
 +      </div>
-+      <footer class="mesas-modal-footer">
-+        <button type="button" class="mesas-modal-cancel" id="mesasTercerosCancelar">Cancelar</button>
-+        ${
-+          terceros.length
-+            ? `<button type="button" class="mesas-modal-confirm" id="mesasTercerosGuardar">Guardar</button>`
-+            : ""
-+        }
-+      </footer>
-+    </div>
-+  `);
-+
-+  document.getElementById("mesasTercerosCancelar").onclick = closeForm;
-+
-+  const guardar = document.getElementById("mesasTercerosGuardar");
-+
-+  if (guardar) {
-+    guardar.onclick = () => {
-+      const claves = Array.from(
-+        document.querySelectorAll("#mesasTercerosLista [data-tercero-clave]:checked"),
-+      ).map((input) => input.dataset.terceroClave);
-+
-+      guardarNegados(numero, claves);
-+      closeForm();
-+      alGuardar();
-+    };
-+  }
++    </div>`;
 +}
-+
-+// Etiquetas para mostrar en tablas/detalle: [{ nombre, negado }]
-+export function tercerosConEtiqueta(numero) {
-+  const negados = tercerosNegados(numero);
-+
-+  return tercerosDeExpediente(numero).map((tercero) => ({
-+    nombre: tercero.nombre,
-+    negado: negados.has(tercero.clave),
-+  }));
-+}
-diff --git a/base/tae-prototype-mesas/assets/js/router.js b/work/tae-prototype-mesas/assets/js/router.js
-index a25235d..d764ad9 100644
---- a/base/tae-prototype-mesas/assets/js/router.js
-+++ b/work/tae-prototype-mesas/assets/js/router.js
-@@ -23,6 +23,7 @@ import {
- } from "./modules/admin.js";
- 
- import { renderPerfil } from "./modules/perfil.js";
-+import { renderAdminListas } from "./modules/adminListas.js";
- import { renderMesas } from "./modules/mesas.js";
- 
- // =====================================================
-@@ -100,7 +101,8 @@ const routes = {
- 
-   admin: "pages/admin.html",
- 
--  usuarios: "pages/usuarios.html",
-+    usuarios: "pages/usuarios.html",
-+  "admin-listas": "pages/admin-listas.html",
- 
-   // PERFIL
- 
-@@ -349,12 +351,18 @@ function initializePage(page) {
- 
-       break;
- 
--    case "usuarios":
-+        case "usuarios":
- 
-       renderUsuarios();
- 
-       break;
- 
-+    case "admin-listas":
-+
-+      renderAdminListas();
-+
-+      break;
-+
-     // ================================================
-     // PERFIL
-     // ================================================
-diff --git a/base/tae-prototype-mesas/components/sidebar.html b/work/tae-prototype-mesas/components/sidebar.html
-index 30c942a..dcdfae0 100644
---- a/base/tae-prototype-mesas/components/sidebar.html
-+++ b/work/tae-prototype-mesas/components/sidebar.html
-@@ -32,12 +32,21 @@
-     <button
-       type="button"
-       class="nav-item"
--      data-page="usuarios"
-+            data-page="usuarios"
-     >
-       <i class="fa-solid fa-users-gear"></i>
-       <span>Usuarios</span>
-     </button>
- 
-+    <button
-+      type="button"
-+      class="nav-item"
-+      data-page="admin-listas"
-+    >
-+      <i class="fa-solid fa-list-check"></i>
-+      <span>Listas</span>
-+    </button>
-+
- 
-     <button
-       type="button"
-diff --git a/work/tae-prototype-mesas/pages/admin-listas.html b/work/tae-prototype-mesas/pages/admin-listas.html
-new file mode 100644
-index 0000000..a293909
---- /dev/null
-+++ b/work/tae-prototype-mesas/pages/admin-listas.html
-@@ -0,0 +1,10 @@
-+<div class="page" id="adminListasPage">
-+  <div class="page-heading">
-+    <div>
-+      <span class="eyebrow">Administración del sistema</span>
-+      <h1>Listas</h1>
-+      <p>Elige qué se publica en el PDF de la lista de acuerdos de cada mesa.</p>
-+    </div>
-+  </div>
-+  <div id="adminListasContenido"></div>
-+</div>

@@ -743,6 +743,11 @@
   color: #1c7a43;
 }
 
+.historico-estado.recibido {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
 .historico-estado.sin-destino {
   background: #fde8e8;
   color: #b03a3a;

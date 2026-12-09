@@ -69,6 +69,16 @@ const CONTEXTO_MESAS = {
   categoriaFiltro: "",
 };
 
+// Plantillas de Oficios: además de las mesas, Presidencia (Magistrada)
+// también las sube, edita y borra (manejo de plantillas en oficios).
+export const CONTEXTO_OFICIOS = {
+  ...CONTEXTO_MESAS,
+  puedeGestionar: () =>
+    canManageTemplates() || getSession()?.rol === "presidencia",
+  textoSoloGestores:
+    "Solo las mesas y Presidencia pueden subir o borrar plantillas de oficios.",
+};
+
 // ============================================================
 // RENDER
 // ============================================================

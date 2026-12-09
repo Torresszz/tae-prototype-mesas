@@ -989,3 +989,126 @@
 #mesasPage .mesas-agenda-legend-item.exhorto { background: #fff1e0; color: #b8610f; }
 #mesasPage .mesas-agenda-event.exhorto { border-left-color: #b8610f; background: #fff1e0; color: #9a520c; }
 #mesasPage .mesas-agenda-event.exhorto i { color: #b8610f; }
+
+/* ===== Agenda interna / personal (Presidencia) ===== */
+.agenda-pres {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #dde6ef;
+  border-radius: 14px;
+  background: #fff;
+}
+.agenda-pres-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.agenda-pres-header h3 {
+  margin: 0;
+  color: #1f3550;
+}
+.agenda-pres-header p {
+  margin: 4px 0 0;
+  color: #6b7c90;
+  font-size: 13px;
+}
+.agenda-pres-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agenda-pres-nav strong {
+  min-width: 130px;
+  text-align: center;
+}
+.agenda-pres-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.agenda-pres-cab {
+  padding: 4px;
+  color: #6b7c90;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.agenda-pres-dia {
+  min-height: 86px;
+  padding: 4px;
+  border: 1px solid #eef2f6;
+  border-radius: 8px;
+  background: #fbfdff;
+  cursor: pointer;
+  overflow: hidden;
+}
+.agenda-pres-dia.vacio {
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.agenda-pres-dia.hoy {
+  border-color: #2b6cb0;
+  box-shadow: inset 0 0 0 1px #2b6cb0;
+}
+.agenda-pres-num {
+  display: block;
+  color: #4a5b70;
+  font-size: 12px;
+  font-weight: 700;
+}
+.agenda-pres-evento {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: #e0ecfb;
+  color: #1e4f8a;
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.agenda-pres-evento.personal {
+  background: #efe3fb;
+  color: #5b2a86;
+}
+.agenda-pres-proximos {
+  margin-top: 14px;
+}
+.agenda-pres-proximos h4 {
+  margin: 0 0 6px;
+  color: #1f3550;
+  font-size: 14px;
+}
+.agenda-pres-proximos ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agenda-pres-proximos li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px dashed #e4ebf2;
+  font-size: 13px;
+}
+.agenda-pres-proximos li span {
+  color: #6b7c90;
+}
+.agenda-pres-proximos li em {
+  color: #2b6cb0;
+  font-style: normal;
+}
+.agenda-pres-vacio {
+  color: #6b7c90;
+  font-size: 13px;
+}

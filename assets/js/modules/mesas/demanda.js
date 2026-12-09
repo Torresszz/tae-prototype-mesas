@@ -4,6 +4,14 @@
 // ============================================================
 
 import { getData, saveData } from "../../storage.js";
+import { anexadoA, renderAvisoAnexo, renderCandadoAnexo } from "../anexos.js";
+import {
+  abrirMarcarExcusa,
+  activarTarjetaExcusas,
+  renderAlertaExcusa,
+  renderEtiquetaExcusa,
+  renderTarjetaExcusas,
+} from "./excusas.js";
 
 import { escapeHTML, todayISO } from "../../utils.js";
 
@@ -214,10 +222,10 @@ export function renderDemanda() {
       ></p>
 
 
+      <div id="demandaExcusas">${renderTarjetaExcusas()}</div>
+
       <section class="mesas-secretaria-table-card">
-
         <div class="mesas-table-wrapper">
-
           <table class="mesas-demanda-table">
 
             <thead>
@@ -270,6 +278,9 @@ export function renderDemanda() {
   `;
 
     renderListadoDemanda();
+
+  // Excusas: la Magistrada las redirige desde aquí.
+  activarTarjetaExcusas(vista.querySelector("#demandaExcusas"), renderDemanda);
 
   configurarEventosDemanda(
     vista,
@@ -467,6 +478,8 @@ function renderFilasDemanda(registros) {
               <strong class="mesas-expediente-number">
                 ${escapeHTML(item.numero)}
               </strong>
+              ${renderEtiquetaExcusa(item.numero)}
+              ${renderCandadoAnexo(item.expediente)}
             </td>
 
 
@@ -522,6 +535,28 @@ function renderFilasDemanda(registros) {
 function renderAccionesDemanda(item) {
   const numero = escapeHTML(item.numero);
 
+  // Expediente anexado a otro: candado, solo consulta.
+  if (anexadoA(item.expediente)) {
+    return `
+      <div class="mesas-actions">
+        <button
+          type="button"
+          class="mesas-secondary-btn"
+          data-demanda-action="ver"
+          data-expediente="${numero}"
+        >
+          <i class="fa-regular fa-eye"></i>
+          Ver
+        </button>
+        <button type="button" class="mesas-secondary-btn" disabled
+          title="Se trabaja en el expediente ${escapeHTML(anexadoA(item.expediente))}">
+          <i class="fa-solid fa-lock"></i>
+          Anexado
+        </button>
+      </div>
+    `;
+  }
+
   const registro = item.demanda;
 
   const acuerdoListo = tieneAcuerdoGuardado(registro);
@@ -546,9 +581,28 @@ function renderAccionesDemanda(item) {
       `
     : "";
 
+  // Excusarse: lo marca la Mesa y se envía a firma de la Magistrada.
+  const botonExcusa =
+    getSession()?.rol === "mesa"
+      ? `
+        <button
+          type="button"
+          class="mesas-secondary-btn"
+          data-demanda-action="excusa"
+          data-expediente="${numero}"
+          title="Excusarse"
+        >
+          <i class="fa-solid fa-lock"></i>
+          Excusarse
+        </button>
+      `
+      : "";
+
   if (estado === "en-proceso") {
     return `
       <div class="mesas-actions">
+
+        ${botonExcusa}
 
         <button
           type="button"
@@ -619,6 +673,8 @@ function renderAccionesDemanda(item) {
 
         acuerdo: registro.acuerdo,
       })}
+
+      ${botonExcusa}
 
     </div>
   `;
@@ -715,6 +771,11 @@ function configurarEventosDemanda(vista) {
 
             case "terceros":
         abrirTerceros(numero, renderDemanda);
+
+        break;
+
+      case "excusa":
+        abrirMarcarExcusa(numero, renderDemanda);
 
         break;
 
@@ -824,7 +885,7 @@ function openAtenderCalificar(numero) {
         >
 
           <label>
-            Resultado de la calificación
+            Estatus
           </label>
 
 
@@ -1190,7 +1251,7 @@ async function guardarAtencionDemanda(numero) {
   const nuevoArchivo = inputArchivo?.files?.[0] || null;
 
   if (!resultado) {
-    mostrarErrorCalificacion("Selecciona el resultado de la calificación.");
+    mostrarErrorCalificacion("Selecciona el estatus.");
 
     return;
   }
@@ -1432,7 +1493,7 @@ function openConfirmarEnvioFirma(numero) {
           <div class="mesas-modal-info-item">
 
             <span>
-              Calificación
+              Estatus
             </span>
 
             <strong>
@@ -2215,6 +2276,11 @@ function openDetalleDemanda(numero) {
 
       <div class="mesas-modal-body">
 
+        ${renderAlertaExcusa(numero)}
+
+        ${renderAvisoAnexo(numero)}
+
+
         <div class="mesas-modal-info">
 
           <div class="mesas-modal-info-item">
@@ -2298,7 +2364,7 @@ function openDetalleDemanda(numero) {
               >
 
                 <span>
-                  Calificación
+                  Estatus
                 </span>
 
                 <strong
@@ -2434,7 +2500,7 @@ function openDetalleDemanda(numero) {
 // CALIFICACIÓN
 // ============================================================
 
-function etiquetaCalificacion(value) {
+export function etiquetaCalificacion(value) {
   const etiquetas = {
     radicar: "Radicar",
 

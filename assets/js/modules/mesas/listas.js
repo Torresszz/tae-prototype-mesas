@@ -47,7 +47,7 @@ import {
   mesaRomano,
 } from "./pdfLista.js";
 import { renderVistaPrevia } from "./vistaPrevia.js";
-import { configListas, columnasDeConfig } from "./listasConfig.js";
+import { COLUMNAS_LISTA, acuerdoExcluido } from "./listasConfig.js";
 import { tercerosParaLista } from "./terceros.js";
 
 const KEY_LISTAS = "mesasListas";
@@ -132,7 +132,9 @@ const concepto = (registro, respaldo) => {
 
 // Devuelve los acuerdos de la mesa aún no listados:
 // [{ fuente, clave, expediente, actor, demandado, acuerdo }]
-export function acuerdosPendientes(mesa) {
+// Los acuerdos que el Administrador desmarcó (Administrador › Listas)
+// no se publican; con incluirExcluidos se devuelven todos.
+export function acuerdosPendientes(mesa, { incluirExcluidos = false } = {}) {
   const expedientes = arreglo("expedientes").filter(expedienteRecibidoEnMesa);
   const porNumero = new Map(
     expedientes.map((expediente) => [getNumeroExpediente(expediente), expediente]),
@@ -151,6 +153,7 @@ export function acuerdosPendientes(mesa) {
     actor: expediente.actor || expediente.promovente || "—",
     demandado: expediente.demandado || "—",
     acuerdo: concepto(registro, respaldo),
+    firmadoEn: registro?.firmadoEn || "",
   });
   const pendientes = [];
 
@@ -214,22 +217,22 @@ export function acuerdosPendientes(mesa) {
       actor: exhorto.actor || "—",
       demandado: exhorto.demandado || "—",
       acuerdo: concepto(exhorto, "Exhorto."),
+      firmadoEn: exhorto.firmadoEn || "",
     });
   });
 
-  // Tipos de asunto que el Administrador decidió publicar para esta mesa.
-  const { tipos } = configListas(mesa);
-
-  return pendientes.filter((pendiente) => tipos[pendiente.fuente] !== false);
+  // Acuerdos que el Administrador decidió no publicar.
+  return incluirExcluidos
+    ? pendientes
+    : pendientes.filter((pendiente) => !acuerdoExcluido(pendiente));
 }
 
-// Columnas y terceros según la configuración del Administrador.
-function formatoDeMesa(mesa) {
-  const config = configListas(mesa);
-
+// Formato del PDF: todas las columnas y los terceros dentro de
+// Demandado (salvo los que "Se niegan a llamamiento").
+function formatoDeMesa() {
   return {
-    columnas: columnasDeConfig(config),
-    conTerceros: config.campos.terceros !== false,
+    columnas: [...COLUMNAS_LISTA],
+    conTerceros: true,
   };
 }
 
@@ -505,6 +508,11 @@ export function renderListas() {
   const hoy = fechaLocal();
   const deHoy = puedeCrear ? listaDeHoy(mesa, hoy) : null;
   const pendientes = puedeCrear ? acuerdosPendientes(mesa) : [];
+
+  // Acuerdos que el Administrador marcó para no publicar.
+  const noPublicados = puedeCrear
+    ? acuerdosPendientes(mesa, { incluirExcluidos: true }).length - pendientes.length
+    : 0;
   const filasPendientes = construirFilas(pendientes);
   const formato = puedeCrear ? formatoDeMesa(mesa) : { columnas: [], conTerceros: true };
   const hora = String(MESAS_CONFIG.LISTA_HORA_AUTOMATICA).padStart(2, "0");
@@ -525,6 +533,10 @@ export function renderListas() {
     : pendientes.length
       ? `Hay <strong>${pendientes.length}</strong> acuerdo(s) firmado(s) en ${filasPendientes.length} expediente(s) pendientes de listar.`
       : "No hay acuerdos firmados pendientes de listar.";
+
+  const avisoNoPublicados = noPublicados
+    ? ` ${noPublicados} acuerdo(s) no se publican por decisión del Administrador.`
+    : "";
 
   vista.innerHTML = `
     <section class="mesas-fase4-section">
@@ -560,7 +572,7 @@ export function renderListas() {
           <div class="mesas-listas-hoy-head">
             <div>
               <strong>Lista de hoy · ${escapeHTML(formatDate(hoy))} · Mesa ${escapeHTML(mesaRomano(mesa))}</strong>
-              <span data-listas-estado-hoy>${estadoHoy}</span>
+              <span data-listas-estado-hoy>${estadoHoy}${escapeHTML(avisoNoPublicados)}</span>
             </div>
           </div>
           ${

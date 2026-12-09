@@ -21,6 +21,7 @@ import { showModal, closeForm } from "../forms/formHelper.js";
 import { getSession } from "../auth.js";
 
 import { cargarDemoAmparosIndirectos } from "./mesasAmparosIndirectosDemo.js";
+import { datosEjemploVisibles } from "./datosEjemplo.js";
 
 // ============================================================
 // LLAVES
@@ -249,7 +250,8 @@ export async function renderMesasAmparosIndirectos() {
 // ============================================================
 
 async function asegurarDatosDemo() {
-  if (getInformes().length > 0) {
+  // Solo con los datos de ejemplo activos (Administrador).
+  if (getInformes().length > 0 || !datosEjemploVisibles()) {
     return;
   }
 

@@ -20,6 +20,7 @@
 import { getData, saveData } from "../../storage.js";
 import { escapeHTML } from "../../utils.js";
 import { canSign } from "../../auth.js";
+import { puedeFirmarExpediente } from "./excusas.js";
 import { etiquetaEstado } from "./estados.js";
 import { getNumeroExpediente, mesaDeExpediente } from "./mesaUtils.js";
 import {
@@ -319,10 +320,20 @@ export function renderBotonesFlujo(
     actionAttr,
     attrs = "",
     tipo = "",
-    esMagistrada = canSign(),
+    // Expediente de la fila (si no se da, se lee de data-expediente).
+    expediente = "",
+    esMagistrada = undefined,
     acuerdo = null,
   } = {},
 ) {
+  const numeroFila =
+    expediente || String(attrs).match(/data-expediente="([^"]*)"/)?.[1] || "";
+
+  // Firma la Magistrada, o quien la sustituye por una excusa.
+  if (esMagistrada === undefined) {
+    esMagistrada = numeroFila ? puedeFirmarExpediente(numeroFila) : canSign();
+  }
+
   const acciones = accionesDisponibles(estado, { esMagistrada, tipo });
 
   // En la etapa de firma se puede revisar el documento antes de firmar.

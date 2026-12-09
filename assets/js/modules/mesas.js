@@ -63,11 +63,22 @@ import { renderPromociones } from "./mesas/promociones.js";
 import { renderConsultaExpedientes } from "./mesas/expedientes.js";
 import { renderCalificacion } from "./mesas/calificacion.js";
 import { renderConsultas } from "./mesas/consultas.js";
-import { renderIntersindicales } from "./mesas/intersindicales.js";
+// "Intersindicales" ahora es "Registrales" (Presidencia).
+import {
+  renderRegistrales,
+  renderProyectos,
+  renderIncidentes,
+  renderAmparosPresidencia,
+} from "./mesas/presidenciaSecciones.js";
 import { renderOficiosMesas } from "./mesas/oficios.js";
 import { renderEstadistica } from "./mesas/estadistica.js";
 import { renderListas, iniciarListasAutomaticas } from "./mesas/listas.js";
 import { mesaDeExpediente as mesaDeExpedienteRegla } from "./mesas/mesaUtils.js";
+import {
+  asignadoPorExcusa,
+  bloqueadoPorExcusa,
+  firmaPorExcusa,
+} from "./mesas/excusas.js";
 import { sembrarDemoFases } from "./mesas/demo.js";
 
 import { renderRecepcionPromociones } from "./mesas/recepcionPromociones.js";
@@ -105,7 +116,10 @@ registrarSeccion("demanda", renderDemanda);
 registrarSeccion("promociones", renderPromociones);
 registrarSeccion("calificacion", renderCalificacion);
 registrarSeccion("consultas", renderConsultas);
-registrarSeccion("intersindicales", renderIntersindicales);
+registrarSeccion("intersindicales", renderRegistrales);
+registrarSeccion("proyectos", renderProyectos);
+registrarSeccion("incidentes", renderIncidentes);
+registrarSeccion("amparos", renderAmparosPresidencia);
 registrarSeccion("oficios", renderOficiosMesas);
 registrarSeccion("estadistica", renderEstadistica);
 registrarSeccion("listas", renderListas);
@@ -261,7 +275,14 @@ function getRegistros() {
 
   return expedientes
     .filter((expediente) => expediente.recibidoMesa !== false)
-    .filter((expediente) => !mesa || mesaDeExpediente(expediente) === mesa)
+    .filter(
+      (expediente) =>
+        !mesa ||
+        mesaDeExpediente(expediente) === mesa ||
+        asignadoPorExcusa(getNumero(expediente)),
+    )
+    // Excusa: candado para la persona excusada.
+    .filter((expediente) => !bloqueadoPorExcusa(getNumero(expediente)))
     .map((expediente) => {
       const numero = getNumero(expediente);
 
@@ -641,7 +662,8 @@ function renderActions(item) {
 
   const estado = item.seguimiento.estado;
 
-  const esMagistrada = canSign();
+  // Firma la Magistrada, o quien la sustituye por una excusa.
+  const esMagistrada = canSign() || firmaPorExcusa(item.numero);
 
   const boton = (accion, texto, icono, clase = "mesas-secondary-btn") => `
     <button
@@ -1582,7 +1604,7 @@ function avanzarEstado(numero, nuevoEstado, movimiento, extra = {}) {
 // ============================================================
 
 function openFirmarAcuerdo(numero) {
-  if (!canSign()) {
+  if (!canSign() && !firmaPorExcusa(numero)) {
     return;
   }
 
@@ -1716,7 +1738,7 @@ function openFirmarAcuerdo(numero) {
 // ============================================================
 
 function firmarAcuerdo(numero) {
-  if (!canSign()) {
+  if (!canSign() && !firmaPorExcusa(numero)) {
     return;
   }
 

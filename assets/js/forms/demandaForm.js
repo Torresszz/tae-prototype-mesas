@@ -8,6 +8,10 @@ import { createId, escapeHTML } from "../utils.js";
 
 import { getData, saveData } from "../storage.js";
 
+import { getSession } from "../auth.js";
+
+import { expedientesDelActor } from "../modules/anexos.js";
+
 // ============================================================
 // CATÁLOGOS
 // ============================================================
@@ -213,7 +217,14 @@ export async function openDemandaForm() {
                                     <option value="TAE" selected>TAE</option>
                                     <option value="OJC">OJC</option>
                                     <option value="OCL">OCL</option>
+                                    <option value="Registral">Registral</option>
                                 </select>
+
+                                <small id="demOrganoAyuda" hidden>
+                                    Registral: solicitud de un sindicato. Lleva su
+                                    propio consecutivo (REG-001/${new Date().getFullYear()}),
+                                    sin demandado, terceros ni acto demandado.
+                                </small>
 
                             </div>
 
@@ -259,7 +270,7 @@ export async function openDemandaForm() {
 
                             <div>
 
-                                <h3>
+                                <h3 id="demPartesTitulo">
                                     Actor y demandado
                                 </h3>
 
@@ -383,7 +394,7 @@ export async function openDemandaForm() {
 
                             <!-- DEMANDADO -->
 
-                            <article class="demanda-party-card">
+                            <article class="demanda-party-card" id="demDemandadoCard">
 
                                 <div class="demanda-party-heading">
 
@@ -488,6 +499,10 @@ export async function openDemandaForm() {
 
                         </div>
 
+                        <!-- ANEXAR EXPEDIENTE: aparece si el actor ya tiene expediente -->
+
+                        <div id="demAnexoBox" class="demanda-anexo" hidden></div>
+
                     </section>
 
 
@@ -496,7 +511,7 @@ export async function openDemandaForm() {
                          3. TERCEROS
                     ===================================== -->
 
-                    <section class="demanda-form-section">
+                    <section class="demanda-form-section" id="demSeccionTerceros">
 
                         <div class="demanda-section-header">
 
@@ -594,7 +609,7 @@ export async function openDemandaForm() {
                          4. ACCIÓN RECLAMADA
                     ===================================== -->
 
-                    <section class="demanda-form-section">
+                    <section class="demanda-form-section" id="demSeccionActos">
 
                         <div class="demanda-section-header">
 
@@ -753,6 +768,10 @@ export async function openDemandaForm() {
 
   setupPartySelectors();
 
+  setupOrganoRegistral();
+
+  setupAnexarExpediente();
+
   setupTerceros();
 
   setupAccionOtro();
@@ -892,7 +911,52 @@ function renderMoralFields(containerId, base) {
                 >
             </div>
 
+            <!-- Otras personas morales (botón "+") -->
+            <div class="demanda-morales-extra" id="${base}MoralesExtra"></div>
+
+            <button
+                type="button"
+                class="demanda-nombre-add"
+                data-agregar-moral="${base}"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Agregar otra persona moral
+            </button>
         </div>
+    `;
+}
+
+// Fila extra de persona moral: Categoría -> Ente (o nombre si es "Otro")
+function renderMoralExtra() {
+  return `
+        <div class="demanda-field">
+            <label>Categoría <span>*</span></label>
+            <select class="moral-cat" required>
+                ${renderCategoriaOptions()}
+            </select>
+        </div>
+        <div class="demanda-field moral-ente-wrap" hidden>
+            <label>Ente <span>*</span></label>
+            <select class="moral-ente"></select>
+        </div>
+        <div class="demanda-field moral-otro-wrap" hidden>
+            <label>Nombre del ente <span>*</span></label>
+            <input
+                class="moral-otro"
+                type="text"
+                placeholder="Escribe el nombre del ente"
+                autocomplete="off"
+            >
+        </div>
+        <button
+            type="button"
+            class="demanda-nombre-quitar demanda-moral-quitar"
+            data-quitar-moral
+            title="Quitar esta persona moral"
+            aria-label="Quitar esta persona moral"
+        >
+            <i class="fa-solid fa-xmark"></i>
+        </button>
     `;
 }
 
@@ -1022,10 +1086,18 @@ function setupPartySelector({ tipo, fisica, moral, nombre, base }) {
     return;
   }
 
+  const extras = document.getElementById(`${base}MoralesExtra`);
+  const agregarMoral = document.querySelector(`[data-agregar-moral="${base}"]`);
+
   // Muestra/oculta campos y ajusta cuáles son obligatorios
   const sync = () => {
     const esFisica = selector.value === "fisica";
     const esMoral = selector.value === "moral";
+
+    // Las personas morales extra solo existen mientras sea "moral".
+    if (!esMoral && extras) {
+      extras.innerHTML = "";
+    }
     const cat = categoria.value;
     const esOtro = cat === CATEGORIA_OTRO;
 
@@ -1056,6 +1128,209 @@ function setupPartySelector({ tipo, fisica, moral, nombre, base }) {
 
     if (categoria.value === CATEGORIA_OTRO) {
       otro.focus();
+    }
+  });
+
+  // Varias personas morales: cada fila con su Categoría -> Ente.
+  agregarMoral?.addEventListener("click", () => {
+    const fila = document.createElement("div");
+
+    fila.className = "demanda-moral-extra";
+    fila.innerHTML = renderMoralExtra();
+    extras.appendChild(fila);
+    fila.querySelector(".moral-cat").focus();
+  });
+
+  extras?.addEventListener("change", (event) => {
+    const cat = event.target.closest(".moral-cat");
+
+    if (!cat) {
+      return;
+    }
+
+    const fila = cat.closest(".demanda-moral-extra");
+    const enteSel = fila.querySelector(".moral-ente");
+    const otroInput = fila.querySelector(".moral-otro");
+    const esOtro = cat.value === CATEGORIA_OTRO;
+
+    enteSel.innerHTML = renderEntesDeCategoria(cat.value);
+    otroInput.value = "";
+    fila.querySelector(".moral-ente-wrap").hidden = !cat.value || esOtro;
+    fila.querySelector(".moral-otro-wrap").hidden = !esOtro;
+    enteSel.required = Boolean(cat.value) && !esOtro;
+    otroInput.required = esOtro;
+  });
+
+  extras?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-quitar-moral]")) {
+      event.target.closest(".demanda-moral-extra")?.remove();
+    }
+  });
+}
+
+// ============================================================
+// ANEXAR EXPEDIENTE
+// Si el actor ya tiene un expediente guardado, aparece la casilla
+// "Anexar expediente". Solo se anexa si se marca.
+// ============================================================
+
+function setupAnexarExpediente() {
+  const form = document.getElementById("demandaFormElement");
+  const caja = document.getElementById("demAnexoBox");
+
+  if (!form || !caja) {
+    return;
+  }
+
+  let firma = "";
+
+  const actualizar = (event) => {
+    // Los cambios dentro de la propia caja no la vuelven a dibujar.
+    if (event && caja.contains(event.target)) {
+      return;
+    }
+
+    const actor = esRegistral()
+      ? { nombres: [] }
+      : getPartyData("demActorTipo", "demActorNombre", "demActor");
+
+    const coincidencias = expedientesDelActor(actor.nombres || actor.nombre || "");
+    const nuevaFirma = coincidencias.map((e) => e.numero || e.expediente).join("|");
+
+    if (nuevaFirma === firma) {
+      return;
+    }
+
+    firma = nuevaFirma;
+
+    if (!coincidencias.length) {
+      caja.hidden = true;
+      caja.innerHTML = "";
+
+      return;
+    }
+
+    caja.hidden = false;
+    caja.innerHTML = `
+      <div class="demanda-anexo-texto">
+        <i class="fa-solid fa-paperclip"></i>
+        <div>
+          <strong>El actor ya tiene ${coincidencias.length === 1 ? "un expediente" : `${coincidencias.length} expedientes`}</strong>
+          <span>${coincidencias
+            .map((e) => `${escapeHTML(e.numero || e.expediente)} · ${escapeHTML(e.actor || "")}`)
+            .join("<br>")}</span>
+        </div>
+      </div>
+
+      <label class="demanda-anexo-check">
+        <input type="checkbox" id="demAnexar">
+        <span>Anexar expediente</span>
+      </label>
+
+      <select id="demAnexarA" ${coincidencias.length === 1 ? "hidden" : ""} aria-label="Expediente al que se anexa">
+        ${coincidencias
+          .map((e) => {
+            const numero = escapeHTML(e.numero || e.expediente);
+
+            return `<option value="${numero}">Anexar a ${numero}</option>`;
+          })
+          .join("")}
+      </select>
+
+      <small>
+        El expediente nuevo se registra con su propio número y queda con
+        candado: "Anexado a" el expediente elegido.
+      </small>
+    `;
+  };
+
+  form.addEventListener("input", actualizar);
+  form.addEventListener("change", actualizar);
+}
+
+// Número del expediente al que se anexa (solo si la casilla está marcada).
+function expedienteParaAnexar() {
+  if (esRegistral() || !document.getElementById("demAnexar")?.checked) {
+    return "";
+  }
+
+  return document.getElementById("demAnexarA")?.value || "";
+}
+
+// ============================================================
+// ÓRGANO REGISTRAL
+// Solicitud de un sindicato: el actor siempre es persona moral y
+// no hay demandado, terceros ni acto demandado.
+// ============================================================
+
+function esRegistral() {
+  return document.getElementById("demOrgano")?.value === "Registral";
+}
+
+function setupOrganoRegistral() {
+  const organo = document.getElementById("demOrgano");
+
+  if (!organo) {
+    return;
+  }
+
+  organo.addEventListener("change", () => {
+    const registral = esRegistral();
+    const actorTipo = document.getElementById("demActorTipo");
+    const demandadoTipo = document.getElementById("demDemandadoTipo");
+
+    document.getElementById("demOrganoAyuda").hidden = !registral;
+    document.getElementById("demDemandadoCard").hidden = registral;
+    document.getElementById("demSeccionTerceros").hidden = registral;
+    document.getElementById("demSeccionActos").hidden = registral;
+    document.getElementById("demPartesTitulo").textContent = registral
+      ? "Actor (sindicato)"
+      : "Actor y demandado";
+
+    // Seguimiento pasa a ser la sección 3 cuando se ocultan la 3 y la 4.
+    const numeros = document.querySelectorAll(
+      "#demandaFormElement .demanda-section-number",
+    );
+    const seguimiento = numeros[numeros.length - 1];
+
+    if (seguimiento) {
+      seguimiento.textContent = registral ? "3" : "5";
+    }
+
+    // Demandado: sin datos ni campos obligatorios en Registral.
+    if (registral) {
+      demandadoTipo.value = "";
+      demandadoTipo.dispatchEvent(new Event("change"));
+    }
+
+    demandadoTipo.required = !registral;
+
+    // Actor siempre persona moral.
+    if (registral) {
+      actorTipo.value = "moral";
+      actorTipo.dispatchEvent(new Event("change"));
+    }
+
+    actorTipo.querySelector('option[value="fisica"]').disabled = registral;
+    actorTipo.querySelector('option[value=""]').disabled = registral;
+
+    if (registral) {
+      tercerosTemporales = [];
+      renderTerceros();
+
+      const otro = document.getElementById("demAccionOtro");
+
+      document
+        .querySelectorAll('input[name="accionesReclamadas"]:checked')
+        .forEach((input) => {
+          input.checked = false;
+        });
+
+      if (otro) {
+        otro.required = false;
+        otro.value = "";
+        document.getElementById("accionOtroWrapper").style.display = "none";
+      }
     }
   });
 }
@@ -1231,15 +1506,22 @@ function setupSubmit() {
 function saveDemanda(event) {
   event.preventDefault();
 
+  // Registral: solicitud de sindicato (sin demandado, terceros ni actos).
+  const registral = esRegistral();
+
   const actor = getPartyData("demActorTipo", "demActorNombre", "demActor");
 
-  const demandado = getPartyData(
-    "demDemandadoTipo",
-    "demDemandadoNombre",
-    "demDemandado",
-  );
+  const demandado = registral
+    ? { tipo: "", nombre: "", nombres: [], enteId: null, categoria: "" }
+    : getPartyData("demDemandadoTipo", "demDemandadoNombre", "demDemandado");
 
-  if (!actor.nombre || !demandado.nombre) {
+  if (registral && !actor.nombre) {
+    alert("Captura el sindicato (persona moral) que hace la solicitud.");
+
+    return;
+  }
+
+  if (!registral && (!actor.nombre || !demandado.nombre)) {
     alert("Completa los datos del actor y del demandado.");
 
     return;
@@ -1264,7 +1546,7 @@ function saveDemanda(event) {
     };
   });
 
-  if (catalogoAcciones.length && acciones.length === 0) {
+  if (!registral && catalogoAcciones.length && acciones.length === 0) {
     alert("Selecciona al menos una acción demandada.");
 
     return;
@@ -1289,7 +1571,10 @@ function saveDemanda(event) {
     return Math.max(maximo, Number(coincidencia[1]) || 0);
   }, 0);
 
-  const numeroExpediente = `EXP-${anioActual}-${String(ultimoConsecutivo + 1).padStart(3, "0")}`;
+  // Registral lleva su propio consecutivo: REG-001/AAAA.
+  const numeroExpediente = registral
+    ? siguienteNumeroRegistral(demandas, anioActual)
+    : `EXP-${anioActual}-${String(ultimoConsecutivo + 1).padStart(3, "0")}`;
 
   const nuevaDemanda = {
     id: createId(),
@@ -1339,13 +1624,43 @@ function saveDemanda(event) {
     actos: acciones.map((item) => item.nombre).join(", "),
 
     estado: document.getElementById("demEstado").value,
-
     creadoEn: new Date().toISOString(),
   };
+
+  // Anexar expediente (solo si la casilla se marcó).
+  const anexarA = expedienteParaAnexar();
+
+  if (anexarA) {
+    nuevaDemanda.anexadoA = anexarA;
+  }
+
+  if (registral) {
+    // Va a Presidencia (Registrales), no a Mesas.
+    nuevaDemanda.tipo = "registral";
+    nuevaDemanda.terceros = [];
+    nuevaDemanda.accionesReclamadas = [];
+    nuevaDemanda.accion = "";
+    nuevaDemanda.actos = "";
+    nuevaDemanda.actorTipo = "moral";
+    nuevaDemanda.destino = "Presidencia";
+    nuevaDemanda.registral = {
+      estado: "por-recibir",
+      historial: [],
+    };
+  }
 
   demandas.unshift(nuevaDemanda);
 
   saveData("demandas", demandas);
+
+  if (registral) {
+    closeForm();
+
+    window.renderDemandas?.();
+    window.initDashboardPage?.();
+
+    return;
+  }
 
   // La demanda es el origen del expediente. Conservamos la clave
   // `expedientes` para que Amparos y los demás módulos sigan
@@ -1368,6 +1683,14 @@ function saveDemanda(event) {
     demandaId: nuevaDemanda.id,
     origen: "demanda",
     creadoEn: nuevaDemanda.creadoEn,
+    // Anexado a un expediente anterior del mismo actor (candado).
+    ...(anexarA
+      ? {
+          anexadoA: anexarA,
+          anexadoEn: nuevaDemanda.creadoEn,
+          anexadoPor: getSession()?.nombre || "Oficialía de Partes",
+        }
+      : {}),
   });
 
   saveData("expedientes", expedientes);
@@ -1412,12 +1735,12 @@ function getPartyData(tipoId, nombreId, base) {
 
     // "Otro": el nombre se captura manualmente
     if (categoria === CATEGORIA_OTRO) {
-      return {
+      return conMoralesExtra(base, {
         tipo: "moral",
         nombre: document.getElementById(`${base}Otro`)?.value.trim() || "",
         enteId: null,
         categoria: CATEGORIA_OTRO,
-      };
+      });
     }
 
     const selectedId = document.getElementById(`${base}Ente`)?.value || "";
@@ -1426,15 +1749,63 @@ function getPartyData(tipoId, nombreId, base) {
       (item) => String(item.id || item.nombre) === String(selectedId),
     );
 
-    return {
+    return conMoralesExtra(base, {
       tipo: "moral",
       nombre: ente?.nombre || "",
       enteId: selectedId || null,
       categoria,
-    };
+    });
   }
 
   return { tipo: "", nombre: "", enteId: null, categoria: "" };
+}
+
+// Persona moral principal + las agregadas con "+".
+// nombre = todos unidos con coma; nombres / entesIds por separado.
+function conMoralesExtra(base, principal) {
+  const extras = Array.from(
+    document.querySelectorAll(`#${base}MoralesExtra .demanda-moral-extra`),
+  ).map((fila) => {
+    const categoria = fila.querySelector(".moral-cat")?.value || "";
+
+    if (categoria === CATEGORIA_OTRO) {
+      return {
+        nombre: fila.querySelector(".moral-otro")?.value.trim() || "",
+        enteId: null,
+      };
+    }
+
+    const enteId = fila.querySelector(".moral-ente")?.value || "";
+    const ente = catalogoEntes.find(
+      (item) => String(item.id || item.nombre) === String(enteId),
+    );
+
+    return { nombre: ente?.nombre || "", enteId: enteId || null };
+  });
+
+  const todos = [
+    { nombre: principal.nombre, enteId: principal.enteId },
+    ...extras,
+  ].filter((item) => item.nombre);
+
+  return {
+    ...principal,
+    nombre: todos.map((item) => item.nombre).join(", "),
+    nombres: todos.map((item) => item.nombre),
+    entesIds: todos.map((item) => item.enteId),
+  };
+}
+
+function siguienteNumeroRegistral(demandas, anio) {
+  const patron = new RegExp(`^REG-(\\d+)/${anio}$`, "i");
+
+  const ultimo = demandas.reduce((maximo, item) => {
+    const coincide = String(item.expediente || "").trim().match(patron);
+
+    return coincide ? Math.max(maximo, Number(coincide[1]) || 0) : maximo;
+  }, 0);
+
+  return `REG-${String(ultimo + 1).padStart(3, "0")}/${anio}`;
 }
 
 // ============================================================

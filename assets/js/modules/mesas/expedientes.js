@@ -23,6 +23,13 @@ import {
   renderExpedienteDetalle,
 } from "./expedienteDetalle.js";
 
+import { renderCandadoAnexo } from "../anexos.js";
+
+import {
+  renderSelectorNotificacion,
+  guardarTipoNotificacion,
+} from "./expedienteExtras.js";
+
 
 // ============================================================
 // ESTADO DE LA VISTA
@@ -540,6 +547,8 @@ function renderFilas(
 
             </button>
 
+            ${renderCandadoAnexo(item.numero)}
+
           </td>
 
 
@@ -610,18 +619,25 @@ function renderFilas(
 
           <td>
 
-            <button
-              type="button"
-              class="mesas-primary-btn expedientes-abrir-btn"
-              data-expediente-action="abrir"
-              data-numero="${escapeHTML(item.numero)}"
-            >
+            <div class="expedientes-acciones">
 
-              Abrir expediente
+              <button
+                type="button"
+                class="mesas-primary-btn expedientes-abrir-btn"
+                data-expediente-action="abrir"
+                data-numero="${escapeHTML(item.numero)}"
+              >
 
-              <i class="fa-solid fa-chevron-right"></i>
+                Abrir expediente
 
-            </button>
+                <i class="fa-solid fa-chevron-right"></i>
+
+              </button>
+
+              <!-- Requiere notificación personal / Notificación por lista -->
+              ${renderSelectorNotificacion(item.numero)}
+
+            </div>
 
           </td>
 
@@ -784,8 +800,43 @@ function configurarEventos(
   }
 
 
+  // Tipo de notificación del expediente (columna Acciones).
+  vista.onchange =
+    (event) => {
+
+      const select =
+        event.target.closest(
+          "[data-expediente-notificacion]",
+        );
+
+      if (!select) {
+        return;
+      }
+
+      guardarTipoNotificacion(
+        select.dataset.expedienteNotificacion,
+        select.value,
+      );
+
+      select.classList.toggle(
+        "personal",
+        select.value === "personal",
+      );
+
+    };
+
+
   vista.onclick =
     (event) => {
+
+      // El selector de notificación no abre el expediente.
+      if (
+        event.target.closest(
+          "[data-expediente-notificacion]",
+        )
+      ) {
+        return;
+      }
 
       const button =
         event.target.closest(

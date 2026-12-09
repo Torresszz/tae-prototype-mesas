@@ -24,6 +24,11 @@ import {
   setupModal
 } from "./modal.js";
 
+// Datos de ejemplo: se apartan la primera vez (Administrador los carga)
+import {
+  prepararDatosEjemplo
+} from "./modules/datosEjemplo.js";
+
 
 import {
   initRouter,
@@ -1247,6 +1252,14 @@ async function init() {
 
 
   try {
+
+    // ==================================================
+    // DATOS DE EJEMPLO (solo la primera vez: se apartan
+    // sin borrarse; el Administrador los vuelve a cargar)
+    // ==================================================
+
+    await prepararDatosEjemplo();
+
 
     // ==================================================
     // CARGAR SIDEBAR, NAVBAR Y MODAL

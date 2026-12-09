@@ -10,6 +10,7 @@ import { configurarBarraFiltros } from "./filtros.js";
 import { ESTADO_POR_ACORDAR } from "./estados.js";
 
 import { montarPlantillasEn } from "./plantillas.js";
+import { getSession } from "../../auth.js";
 
 
 // ============================================================
@@ -107,13 +108,43 @@ export const SECCIONES = [
     filtros: {},
   },
 
+  // Antes "Intersindicales": solicitudes registrales de sindicatos
+  // que Oficialía captura con Órgano "Registral". Solo Presidencia.
   {
     id: "intersindicales",
-    etiqueta: "Intersindicales",
+    etiqueta: "Registrales",
     icono: "fa-people-group",
     fase: 6,
-    resumen: "Admisión: pendiente de desarrollar.",
+    resumen: "Solicitudes registrales de los sindicatos (Oficialía · Órgano Registral).",
+    roles: ["presidencia"],
     filtros: { estado: false },
+  },
+
+  {
+    id: "proyectos",
+    etiqueta: "Proyectos",
+    icono: "fa-diagram-project",
+    resumen: "Pendiente de definir.",
+    roles: ["presidencia"],
+    filtros: { visible: false },
+  },
+
+  {
+    id: "incidentes",
+    etiqueta: "Incidentes",
+    icono: "fa-triangle-exclamation",
+    resumen: "Pendiente de definir.",
+    roles: ["presidencia"],
+    filtros: { visible: false },
+  },
+
+  {
+    id: "amparos",
+    etiqueta: "Amparos",
+    icono: "fa-shield-halved",
+    resumen: "Amparos directos e indirectos.",
+    roles: ["presidencia"],
+    filtros: { visible: false },
   },
 
   {
@@ -219,6 +250,7 @@ export function renderSeccionActiva() {
     "demanda",
     "promociones",
     "calificacion",
+    "oficios",
   ].includes(seccionActiva);
 
   if (!cargaPlantillasPropias) {
@@ -299,7 +331,12 @@ function initSidebarMesas(onChange) {
 
   if (!nav.querySelector(".mesas-sidebar-item")) {
 
-    const html = SECCIONES.map(
+    // Apartados exclusivos de un rol (p. ej. Presidencia).
+    const rol = getSession()?.rol;
+
+    const html = SECCIONES.filter(
+      (seccion) => !seccion.roles || seccion.roles.includes(rol),
+    ).map(
 
       (seccion) => `
 

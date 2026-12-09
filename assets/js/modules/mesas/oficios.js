@@ -7,7 +7,9 @@
 // Oficialía y guarda los oficios recibidos).
 //
 // Registro: { id, anio, consecutivo, fecha, dirigidoA, asunto,
-//             expediente, elaboradoPor }
+//             expediente, elaboradoPor, tipo }
+//   tipo "administrativo": oficio de Presidencia que no tiene que ver
+//   con un expediente (solo asunto). Comparte el consecutivo del año.
 //
 // - El consecutivo lo asigna el sistema: siguiente número del año de
 //   la fecha del oficio, calculado al GUARDAR para que no se repita.
@@ -21,6 +23,10 @@ import { getSession } from "../../auth.js";
 import { showModal, closeForm } from "../../forms/formHelper.js";
 
 import { aplicarFiltrosGlobales, normalizarDia } from "./filtros.js";
+import { montarPlantillasEn, CONTEXTO_OFICIOS } from "./plantillas.js";
+
+// Oficios administrativos (sin expediente): los genera Presidencia.
+const esPresidencia = () => getSession()?.rol === "presidencia";
 import {
   buscarExpedienteExacto,
   getExpedientesMesaActual,
@@ -195,7 +201,11 @@ export function renderOficiosMesas() {
                             <td>${escapeHTML(formatFecha(oficio.fecha))}</td>
                             <td>${escapeHTML(oficio.dirigidoA)}</td>
                             <td>${escapeHTML(oficio.asunto)}</td>
-                            <td>${escapeHTML(oficio.expediente || "—")}</td>
+                            <td>${
+                              oficio.tipo === "administrativo"
+                                ? `<span class="mesas-fase6-badge administrativo">Administrativo</span>`
+                                : escapeHTML(oficio.expediente || "—")
+                            }</td>
                             <td>${escapeHTML(oficio.elaboradoPor || "—")}</td>
                           </tr>
                         `,
@@ -223,6 +233,12 @@ export function renderOficiosMesas() {
   `;
 
   configurarEventos(vista);
+
+  // Plantillas de oficios (las mesas y Presidencia las gestionan).
+  montarPlantillasEn(vista.querySelector("[data-plantillas-slot]"), {
+    categoria: "oficios",
+    contexto: CONTEXTO_OFICIOS,
+  });
 }
 
 // ============================================================
@@ -269,6 +285,18 @@ function abrirFormularioOficio() {
       <div class="mesas-modal-body">
         <div class="mesas-fase6-form">
 
+          ${
+            esPresidencia()
+              ? `<label class="mesas-fase6-field">
+                  <span>Tipo de oficio</span>
+                  <select id="oficioTipo">
+                    <option value="expediente">De un expediente</option>
+                    <option value="administrativo">Administrativo (sin expediente)</option>
+                  </select>
+                </label>`
+              : ""
+          }
+
           <label class="mesas-fase6-field">
             <span>Fecha</span>
             <input id="oficioFecha" type="date" value="${todayISO()}">
@@ -284,7 +312,7 @@ function abrirFormularioOficio() {
             <textarea id="oficioAsunto" rows="3"></textarea>
           </label>
 
-          <label class="mesas-fase6-field">
+          <label class="mesas-fase6-field" id="oficioExpedienteCampo">
             <span>Expediente</span>
             <input
               id="oficioExpediente"
@@ -340,6 +368,12 @@ function abrirFormularioOficio() {
 
   actualizarVista();
 
+  // Administrativo: no lleva expediente.
+  document.getElementById("oficioTipo")?.addEventListener("change", (event) => {
+    document.getElementById("oficioExpedienteCampo").style.display =
+      event.target.value === "administrativo" ? "none" : "";
+  });
+
   document
     .getElementById("oficioFecha")
     ?.addEventListener("input", actualizarVista);
@@ -385,14 +419,19 @@ function guardarOficio() {
     return;
   }
 
-  if (!textoExpediente) {
+  const administrativo =
+    document.getElementById("oficioTipo")?.value === "administrativo";
+
+  if (!administrativo && !textoExpediente) {
     mostrarError("Indica el número de expediente.");
     return;
   }
 
-  const expediente = buscarExpedienteExacto(textoExpediente);
+  const expediente = administrativo
+    ? null
+    : buscarExpedienteExacto(textoExpediente);
 
-  if (!expediente) {
+  if (!administrativo && !expediente) {
     mostrarError(
       "El expediente no existe en tu mesa. Revisa el número e inténtalo de nuevo.",
     );
@@ -414,8 +453,9 @@ function guardarOficio() {
       fecha,
       dirigidoA,
       asunto,
-      expediente: getNumeroExpediente(expediente),
+      expediente: administrativo ? "" : getNumeroExpediente(expediente),
       elaboradoPor: sesion?.nombre || sesion?.email || "—",
+      tipo: administrativo ? "administrativo" : "expediente",
     },
   ]);
 

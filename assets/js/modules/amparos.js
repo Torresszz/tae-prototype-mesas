@@ -3,6 +3,7 @@
 // ============================================================
 
 import { getData, saveData } from "../storage.js";
+import { datosEjemploVisibles } from "./datosEjemplo.js";
 
 import {
   escapeHTML,
@@ -54,8 +55,10 @@ export const initAmparosPage = initAmparos;
 async function seedAmparosEjemplo() {
   const actuales = getData("amparos", []);
 
-  // Si ya existen registros no hacemos nada.
-  if (actuales.length > 0) {
+  // Si ya existen registros no hacemos nada. Los ejemplos solo se
+  // cargan solos cuando el Administrador tiene activos los datos
+  // de ejemplo.
+  if (actuales.length > 0 || !datosEjemploVisibles()) {
     return;
   }
 

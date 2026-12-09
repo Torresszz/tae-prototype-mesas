@@ -23,6 +23,18 @@ import {
   renderExpedienteActuaciones,
 } from "./expedienteActuaciones.js";
 
+import { renderAlertaExcusa } from "./excusas.js";
+import { renderAvisoAnexo } from "../anexos.js";
+
+import {
+  renderExpedienteAmparos,
+  renderExpedienteExhortos,
+  renderExpedienteCalificacion,
+  getAmparosExpediente,
+  getExhortosExpediente,
+  etiquetaTipoNotificacion,
+} from "./expedienteExtras.js";
+
 // ============================================================
 // CONFIGURACIÓN DE PESTAÑAS
 // ============================================================
@@ -44,6 +56,24 @@ const TABS = [
     id: "actuaciones",
     titulo: "Actuaciones y audiencias",
     icono: "fa-calendar-days",
+  },
+
+  {
+    id: "calificacion",
+    titulo: "Calificación",
+    icono: "fa-scale-balanced",
+  },
+
+  {
+    id: "amparos",
+    titulo: "Amparos",
+    icono: "fa-shield-halved",
+  },
+
+  {
+    id: "exhortos",
+    titulo: "Exhortos internos",
+    icono: "fa-file-import",
   },
 ];
 
@@ -127,6 +157,10 @@ export function renderExpedienteDetalle(vista, numero, onBack = null) {
 
 
       <!-- CARÁTULA -->
+
+      ${renderAlertaExcusa(expediente.numero)}
+
+      ${renderAvisoAnexo(expediente.numero)}
 
       ${renderCaratula(expediente)}
 
@@ -232,6 +266,10 @@ function renderCaratula(expediente) {
 
           ${renderEstadoBadge(expediente.estado)}
 
+          <small class="expediente-caratula-notificacion">
+            ${escapeHTML(etiquetaTipoNotificacion(expediente.numero))}
+          </small>
+
         </div>
 
 
@@ -324,8 +362,13 @@ function renderTabs(expediente) {
   return TABS.map((tab) => {
     const active = pestañaActiva === tab.id;
 
-    const contador =
-      tab.id === "promociones" ? expediente.promociones.length : null;
+    const contadores = {
+      promociones: () => expediente.promociones.length,
+      amparos: () => getAmparosExpediente(expediente.numero).length,
+      exhortos: () => getExhortosExpediente(expediente.numero).length,
+    };
+
+    const contador = contadores[tab.id] ? contadores[tab.id]() : null;
 
     return `
 
@@ -417,6 +460,21 @@ function renderPestaña(vista, expediente) {
     );
 
   break;
+
+    case "calificacion":
+      contenido.innerHTML = renderExpedienteCalificacion(expediente);
+
+      break;
+
+    case "amparos":
+      contenido.innerHTML = renderExpedienteAmparos(expediente);
+
+      break;
+
+    case "exhortos":
+      contenido.innerHTML = renderExpedienteExhortos(expediente);
+
+      break;
   }
 }
 

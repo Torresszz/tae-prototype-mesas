@@ -12,6 +12,8 @@ import {
   formatDate,
 } from "../utils.js";
 
+import { renderAvisoAnexo, renderCandadoAnexo } from "./anexos.js";
+
 let expedientes = [];
 
 // =====================================================
@@ -71,6 +73,8 @@ export function renderExpedientes() {
 ${escapeHTML(exp.numero)}
 
 </strong>
+
+${renderCandadoAnexo(exp)}
 
 </td>
 
@@ -233,6 +237,7 @@ export function viewExpediente(numero) {
       </header>
 
       <div class="expediente-detail-content">
+        ${renderAvisoAnexo(numero)}
         <section class="expediente-detail-section">
           <div class="expediente-detail-section-title">
             <div>

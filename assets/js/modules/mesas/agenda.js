@@ -108,6 +108,8 @@ export function montarAgendaEn(
     titulo = "Agenda",
     // "auxiliar" | "titular" | "" (sin separar por agenda: Audiencias)
     agenda = "",
+    // Filtro adicional de eventos (p. ej. Audiencias por mesa/Actuaría)
+    filtroExtra = null,
     tipos = TIPOS_EVENTO_AGENDA.map(
       (tipo) => tipo.clave,
     ),
@@ -130,6 +132,7 @@ export function montarAgendaEn(
       titulo,
       tipos,
       agenda,
+      filtroExtra,
     };
 
     estadosCalendario.set(
@@ -139,6 +142,7 @@ export function montarAgendaEn(
   } else {
         estado.tipos = tipos;
     estado.agenda = agenda;
+    estado.filtroExtra = filtroExtra;
     estado.tipoInicial =
       normalizarTipo(tipoInicial);
 
@@ -184,6 +188,11 @@ function renderAgenda(contenedor) {
         (evento) =>
           estado.filtro === "ambas" ||
           evento.tipo === estado.filtro,
+      )
+      .filter(
+        (evento) =>
+          typeof estado.filtroExtra !== "function" ||
+          estado.filtroExtra(evento),
       );
 
   contenedor.innerHTML = `

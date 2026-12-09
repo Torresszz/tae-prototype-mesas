@@ -2,36 +2,34 @@
 // ADMINISTRADOR · LISTAS
 // assets/js/modules/adminListas.js
 //
-// El Administrador elige, por mesa, qué datos y qué tipos de asunto
-// se publican en el PDF de la lista de acuerdos. Todo empieza
-// marcado; al desmarcar se guarda al momento.
-// La configuración se aplica a las listas que se generen DESPUÉS del
-// cambio; las listas ya generadas no cambian.
+// Por mesa, el Administrador ve los acuerdos firmados que saldrán en
+// la siguiente lista y elige cuáles se publican y cuáles no.
+// Todo empieza marcado; al desmarcar se guarda al momento.
+// El formato del PDF (columnas) no cambia.
 // ============================================================
 
 import { escapeHTML } from "../utils.js";
+import { acuerdosPendientes } from "./mesas/listas.js";
 import {
   MESAS_CON_LISTA,
-  CAMPOS_LISTA,
-  TIPOS_LISTA,
-  configListas,
-  guardarConfigListas,
-  restablecerConfigListas,
-  columnasDeConfig,
+  ETIQUETAS_FUENTE,
+  acuerdoExcluido,
+  claveAcuerdo,
+  marcarPublicacion,
+  publicarTodos,
 } from "./mesas/listasConfig.js";
 
 let mesaActiva = 1;
 let aviso = "";
 
-function casilla(grupo, item, marcado) {
-  return `
-    <label class="admin-listas-opcion">
-      <input type="checkbox" data-grupo="${grupo}" data-clave="${escapeHTML(item.clave)}" ${marcado ? "checked" : ""}>
-      <span>
-        <strong>${escapeHTML(item.etiqueta)}</strong>
-        ${item.ayuda ? `<small>${escapeHTML(item.ayuda)}</small>` : ""}
-      </span>
-    </label>`;
+function formatoFecha(valor) {
+  if (!valor) return "—";
+
+  const fecha = new Date(valor);
+
+  return Number.isNaN(fecha.getTime())
+    ? String(valor)
+    : fecha.toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 export function renderAdminListas() {
@@ -39,7 +37,8 @@ export function renderAdminListas() {
 
   if (!contenedor) return;
 
-  const config = configListas(mesaActiva);
+  const acuerdos = acuerdosPendientes(mesaActiva, { incluirExcluidos: true });
+  const publicados = acuerdos.filter((a) => !acuerdoExcluido(a)).length;
   const mensaje = aviso;
 
   aviso = "";
@@ -58,22 +57,60 @@ export function renderAdminListas() {
 
       ${mensaje ? `<p class="admin-aviso" id="adminListasAviso">${escapeHTML(mensaje)}</p>` : ""}
 
-      <div class="admin-listas-grid" id="adminListasForm">
-        <section>
-          <h3>Datos que se publican</h3>
-          <p class="section-subtitle">Columnas del PDF de la Mesa ${mesaActiva}.</p>
-          ${CAMPOS_LISTA.map((c) => casilla("campos", c, config.campos[c.clave] !== false)).join("")}
-        </section>
+      <p class="section-subtitle">
+        Acuerdos firmados de la Mesa ${mesaActiva} que saldrán en su siguiente lista.
+        Desmarca los que no deben publicarse.
+        <strong>${publicados} de ${acuerdos.length}</strong> se publicarán.
+      </p>
 
-        <section>
-          <h3>Asuntos que entran a la lista</h3>
-          <p class="section-subtitle">Lo desmarcado no se publica (queda pendiente por si se vuelve a marcar).</p>
-          ${TIPOS_LISTA.map((t) => casilla("tipos", t, config.tipos[t.clave] !== false)).join("")}
-        </section>
-      </div>
+      ${
+        acuerdos.length
+          ? `<div class="table-container">
+              <table class="admin-listas-tabla">
+                <thead>
+                  <tr>
+                    <th>Publicar</th>
+                    <th>Expediente</th>
+                    <th>Tipo</th>
+                    <th>Actor</th>
+                    <th>Acuerdo</th>
+                    <th>Firmado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${acuerdos
+                    .map((a, i) => {
+                      const publicar = !acuerdoExcluido(a);
+
+                      return `
+                    <tr class="${publicar ? "" : "admin-listas-excluido"}">
+                      <td>
+                        <input type="checkbox" data-acuerdo-indice="${i}"
+                          data-acuerdo-clave="${escapeHTML(claveAcuerdo(a))}"
+                          aria-label="Publicar acuerdo de ${escapeHTML(a.expediente)}"
+                          ${publicar ? "checked" : ""}>
+                      </td>
+                      <td><strong>${escapeHTML(a.expediente)}</strong></td>
+                      <td>${escapeHTML(ETIQUETAS_FUENTE[a.fuente] || a.fuente)}</td>
+                      <td>${escapeHTML(a.actor)}</td>
+                      <td>${escapeHTML(a.acuerdo)}</td>
+                      <td>${escapeHTML(formatoFecha(a.firmadoEn))}</td>
+                    </tr>`;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>`
+          : `<p class="admin-listas-vacio">
+              No hay acuerdos firmados pendientes de publicar en la Mesa ${mesaActiva}.
+            </p>`
+      }
 
       <div class="admin-listas-pie">
-        <small>Los cambios se guardan al marcar o desmarcar y se aplican a las listas que se generen a partir de ahora.</small>
+        <small>
+          Se guarda al marcar o desmarcar. Un acuerdo desmarcado no sale en la lista;
+          si lo vuelves a marcar, sale en la siguiente.
+        </small>
         <button type="button" class="secondary-btn" data-listas-restablecer>Marcar todo</button>
       </div>
     </div>
@@ -89,34 +126,22 @@ export function renderAdminListas() {
     }
 
     if (event.target.closest("[data-listas-restablecer]")) {
-      restablecerConfigListas(mesaActiva);
-      aviso = `Mesa ${mesaActiva}: se marcaron todas las opciones.`;
+      publicarTodos(mesaActiva);
+      aviso = `Mesa ${mesaActiva}: se publicarán todos los acuerdos.`;
       renderAdminListas();
     }
   };
 
   contenedor.onchange = (event) => {
-    const input = event.target.closest("input[data-grupo]");
+    const input = event.target.closest("input[data-acuerdo-indice]");
 
     if (!input) return;
 
-    const nueva = configListas(mesaActiva);
+    const acuerdo = acuerdos[Number(input.dataset.acuerdoIndice)];
 
-    nueva[input.dataset.grupo][input.dataset.clave] = input.checked;
+    if (!acuerdo) return;
 
-    // Debe quedar al menos una columna y un tipo de asunto.
-    const sinColumnas = !columnasDeConfig(nueva).length;
-    const sinTipos = !Object.values(nueva.tipos).some(Boolean);
-
-    if (sinColumnas || sinTipos) {
-      input.checked = true;
-      aviso = sinColumnas
-        ? "La lista debe tener al menos una columna."
-        : "La lista debe incluir al menos un tipo de asunto.";
-      renderAdminListas();
-      return;
-    }
-
-    guardarConfigListas(mesaActiva, nueva);
+    marcarPublicacion(acuerdo, mesaActiva, input.checked);
+    renderAdminListas();
   };
 }

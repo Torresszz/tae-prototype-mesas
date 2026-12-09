@@ -8,6 +8,11 @@
 // interna, En firma, En lista, En Actuaría). Ya no hay una columna
 // aparte "Calificación" ni botón manual "Marcar acordado".
 //
+// Entran a Calificación solo los expedientes que ya se desahogaron:
+// los que tienen una audiencia Trifásica marcada como "Desahogada"
+// (apartado Audiencia). Las calificaciones que ya existían se
+// conservan.
+//
 // ⚠️ Interpretación: "Por acordar" es el estado inicial; la Mesa lo
 // pasa a "En proceso" con un botón. La calificación se da por
 // concluida (dato interno `resultado: "acordado"` + `concluidaEn`,
@@ -118,7 +123,9 @@ export function renderCalificacion() {
           </h2>
 
           <p>
-            Calificación de la demanda. Su agenda está en el apartado Agenda.
+            Calificación de la demanda. Entran los expedientes que ya se
+            desahogaron (audiencia Trifásica marcada como desahogada en
+            Audiencia). Su agenda está en el apartado Agenda.
           </p>
         </div>
 
@@ -297,7 +304,31 @@ export function renderCalificacion() {
 // PREPARAR DATOS
 // ============================================================
 
-function prepararCalificaciones() {
+// Expedientes con audiencia Trifásica desahogada.
+export function expedientesConTrifasicaDesahogada() {
+  const agenda = getData("mesasAgenda", []);
+
+  const normalizar = (texto) =>
+    String(texto || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  return new Set(
+    (Array.isArray(agenda) ? agenda : [])
+      .filter(
+        (evento) =>
+          evento?.tipo === "audiencia" &&
+          evento.estadoAudiencia === "desahogada" &&
+          normalizar(evento.tipoAudiencia).includes("trifasica"),
+      )
+      .map((evento) => String(evento.expediente || "").trim()),
+  );
+}
+
+export function prepararCalificaciones() {
+  const desahogados = expedientesConTrifasicaDesahogada();
+
   const expedientes =
     getExpedientesMesaActual();
 
@@ -396,6 +427,11 @@ function prepararCalificaciones() {
         return;
       }
 
+
+      // Solo después de la audiencia Trifásica desahogada.
+      if (!desahogados.has(numero)) {
+        return;
+      }
 
       calificaciones.push({
         id:
@@ -656,6 +692,7 @@ function renderFilasCalificacion(
                   attrs: `data-calificacion-id="${escapeHTML(
                     item.calificacion.id,
                   )}"`,
+                  expediente: item.numero,
                   acuerdo: item.calificacion.acuerdo,
                 },
               )}
