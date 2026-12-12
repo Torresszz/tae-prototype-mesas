@@ -624,6 +624,24 @@ const MESA_SCOPED_ROLES = {
     iniciales:
       "AI"
 
+  },
+
+
+  // Actuaría: solo su módulo
+  actuaria: {
+
+    page:
+      "actuaria",
+
+    nombre:
+      "Actuaría",
+
+    area:
+      "Actuaría",
+
+    iniciales:
+      "AC"
+
   }
 
 };
@@ -757,13 +775,12 @@ function applyAccessControl() {
 
     document
       .querySelectorAll(
-        '.nav-item[data-page^="mesas-amparos"]'
+        '.nav-item[data-page^="mesas-amparos"], .nav-item[data-page="actuaria"]'
       )
       .forEach(
         button =>
           button.remove()
       );
-
   }
 
 

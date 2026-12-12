@@ -34,6 +34,7 @@ export const ROLES = {
   "amparos-directos": "Mesa de Amparos Directos",
   "amparos-indirectos": "Mesa de Amparos Indirectos",
   oficialia: "Oficialía de Partes",
+  actuaria: "Actuaría",
 };
 
 export function etiquetaRol(rol) {

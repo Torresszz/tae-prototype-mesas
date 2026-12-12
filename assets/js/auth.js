@@ -172,18 +172,24 @@ const USERS = [
 
     {
         email: "oficialia@example",
-
         password: "123",
-
         nombre: "Oficialía",
-
         rol: "oficialia",
-
         area: "Oficialía de Partes",
-
         paginaInicial: "dashboard"
+    },
+    // ========================================================
+    // ACTUARÍA (SECRETARIO ACTUARIO)
+    // SOLO PUEDE VER SU MÓDULO
+    // ========================================================
+    {
+        email: "actuaria@example",
+        password: "123",
+        nombre: "Actuaría",
+        rol: "actuaria",
+        area: "Actuaría",
+        paginaInicial: "actuaria"
     }
-
 ];
 
 
@@ -510,6 +516,12 @@ export function canAccessPage(
     if (session.rol === "amparos-directos") {
         return requestedPage === "mesas-amparos-directos";
     }
+    // ========================================================
+    // ACTUARÍA: SOLO SU MÓDULO
+    // ========================================================
+    if (session.rol === "actuaria") {
+        return requestedPage === "actuaria";
+    }
 
     if (session.rol === "amparos-indirectos") {
 
@@ -535,6 +547,7 @@ export function canAccessPage(
     ) {
         return (
             requestedPage !== "mesas" &&
+            requestedPage !== "actuaria" &&
             !requestedPage.startsWith("mesas-amparos")
         );
     }
@@ -595,6 +608,9 @@ export function getHomePage() {
 
     if (session.rol === "amparos-indirectos") {
         return "mesas-amparos-indirectos";
+    }
+    if (session.rol === "actuaria") {
+        return "actuaria";
     }
 
     // ========================================================
@@ -756,6 +772,17 @@ export function getUsuarios() {
     if (!Array.isArray(lista)) {
         lista = USERS.map(user => ({ ...user }));
         guardarUsuarios(lista);
+    }
+
+    // Usuario de Actuaría: se agrega una sola vez a las listas de
+    // usuarios que ya existían (si el Administrador lo borra, no vuelve).
+    if (!localStorage.getItem("usuarioActuariaAgregado")) {
+        localStorage.setItem("usuarioActuariaAgregado", "1");
+
+        if (!lista.some(user => user.rol === "actuaria")) {
+            lista = [...lista, { ...USERS.find(user => user.rol === "actuaria") }];
+            guardarUsuarios(lista);
+        }
     }
 
     // Siempre debe existir al menos un administrador.

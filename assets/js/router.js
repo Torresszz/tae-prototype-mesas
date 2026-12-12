@@ -25,6 +25,7 @@ import {
 import { renderPerfil } from "./modules/perfil.js";
 import { renderAdminListas } from "./modules/adminListas.js";
 import { renderMesas } from "./modules/mesas.js";
+import { renderActuaria } from "./modules/actuaria.js";
 
 // =====================================================
 // AMPAROS DIRECTOS
@@ -96,6 +97,10 @@ const routes = {
 
   "mesas-amparos-indirectos-cuadernillo":
     "pages/mesas-amparos-indirectos-cuadernillo.html",
+
+  // ACTUARÍA
+
+  actuaria: "pages/actuaria.html",
 
   // ADMINISTRACIÓN
 
@@ -390,6 +395,16 @@ function initializePage(page) {
     case "mesas-amparos-directos":
 
       renderMesasAmparos();
+
+      break;
+
+    // ================================================
+    // ACTUARÍA
+    // ================================================
+
+    case "actuaria":
+
+      renderActuaria();
 
       break;
 
