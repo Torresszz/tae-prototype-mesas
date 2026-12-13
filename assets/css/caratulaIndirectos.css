@@ -1,0 +1,319 @@
+.ai-detail-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+#aiGenerarCaratula {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   MODAL DE CARÁTULA
+===================================================== */
+
+#aiCaratulaModal {
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-caratula-preview {
+  background: #e9edf2;
+  padding: 30px;
+  max-height: 70vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+/* =====================================================
+   DOCUMENTO TAMAÑO CARTA
+===================================================== */
+
+.ai-caratula-documento {
+  width: 215.9mm;
+  max-width: 100%;
+  min-height: 279.4mm;
+  flex-shrink: 0;
+  padding: 18mm;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #172b3a;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =====================================================
+   ENCABEZADO INSTITUCIONAL
+===================================================== */
+
+.ai-caratula-institucional {
+  text-align: center;
+  border-bottom: 2px solid #17354b;
+  padding-bottom: 20px;
+}
+
+.ai-caratula-institucional > i {
+  font-size: 42px;
+  color: #17354b;
+  margin-bottom: 14px;
+}
+
+.ai-caratula-institucional h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+  color: #17354b;
+}
+
+.ai-caratula-institucional p {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+
+/* =====================================================
+   TÍTULO DEL AMPARO
+===================================================== */
+
+.ai-caratula-titulo {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.ai-caratula-titulo h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #17354b;
+  margin: 0 0 8px;
+}
+
+.ai-caratula-titulo > strong {
+  display: block;
+  font-size: 32px;
+  font-weight: 800;
+  color: #17354b;
+}
+
+
+/* =====================================================
+   DISTRIBUCIÓN DE DATOS
+===================================================== */
+
+.ai-caratula-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 16px;
+}
+
+.ai-caratula-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d5dce3;
+  min-width: 0;
+  break-inside: avoid;
+}
+
+.ai-caratula-campo-full {
+  grid-column: 1 / -1;
+}
+
+.ai-caratula-campo > span {
+  color: #64748b;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.ai-caratula-campo > strong {
+  color: #172b3a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+
+/* =====================================================
+   PIE DEL DOCUMENTO
+===================================================== */
+
+.ai-caratula-documento-footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 2px solid #17354b;
+  color: #64748b;
+  font-size: 10px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+
+/* =====================================================
+   BOTONES DEL MODAL
+===================================================== */
+
+#aiCaratulaModal .mesas-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#aiCaratulaModal .mesas-modal-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#aiCaratulaModal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media screen and (max-width: 768px) {
+
+  .ai-caratula-preview {
+    padding: 12px;
+  }
+
+  .ai-caratula-documento {
+    padding: 20px;
+    min-height: auto;
+  }
+
+  .ai-caratula-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-caratula-institucional h2 {
+    font-size: 15px;
+  }
+
+  .ai-caratula-titulo > strong {
+    font-size: 26px;
+  }
+
+}
+/* DOCUMENTOS OPCIONALES DEL CUADERNILLO */
+
+.ai-cuad-item-titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-cuad-opcional {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   OBSERVACIONES DEL CUADERNILLO
+===================================================== */
+
+.ai-cuad-observaciones {
+  margin-top: 24px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.ai-cuad-observaciones h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #17354b;
+}
+
+.ai-cuad-observaciones h3 i {
+  color: #1769c5;
+}
+
+.ai-cuad-observaciones p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ai-cuad-observaciones textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #17354b;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.ai-cuad-observaciones textarea:focus {
+  border-color: #1769c5;
+}
+
+.ai-cuad-observaciones textarea[readonly] {
+  background: #f8fafc;
+}
+
+.ai-cuad-observaciones-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.ai-cuad-observaciones-mensaje {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ai-cuad-observaciones-mensaje.success {
+  color: #15803d;
+}
+
+.ai-cuad-observaciones-mensaje.error {
+  color: #dc2626;
+}

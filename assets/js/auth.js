@@ -528,14 +528,14 @@ export function canAccessPage(
     const paginasPermitidas = [
         "mesas-amparos-indirectos",
         "mesas-amparos-indirectos-informes",
-        "mesas-amparos-indirectos-cuadernillo"
+        "mesas-amparos-indirectos-cuadernillo",
+        "mesas-amparos-indirectos-plantillas"
     ];
 
     return paginasPermitidas.includes(
         requestedPage
     );
 }
-
     // ========================================================
     // OFICIALÍA DE PARTES
     // PUEDE VER TODO MENOS MESAS NI MESA DE AMPAROS

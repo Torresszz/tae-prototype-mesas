@@ -5,10 +5,7 @@
 import { getSession } from "../../auth.js";
 import { escapeHTML, formatDateTime } from "../../utils.js";
 
-import {
-  showModal,
-  closeForm,
-} from "../../forms/formHelper.js";
+import { showModal, closeForm } from "../../forms/formHelper.js";
 
 import {
   KEYS,
@@ -29,14 +26,9 @@ import {
   claseEstado,
 } from "./estados.js";
 
-import {
-  visualizarDocumento,
-  descargarDocumento,
-} from "./documentos.js";
+import { visualizarDocumento, descargarDocumento } from "./documentos.js";
 
-import {
-  renderDetalleAmparo,
-} from "./detalle.js";
+import { renderDetalleAmparo } from "./detalle.js";
 
 const e = escapeHTML;
 
@@ -72,6 +64,7 @@ const SECCIONES_BASE = [
     clave: "notificaciones",
     titulo: "Notificaciones",
     etapa: "cuadernillo",
+    opcional: true,
   },
 ];
 
@@ -102,22 +95,21 @@ function fecha(valor) {
 }
 
 function buscarDocumento(detalle, documentoId) {
-  return detalle.documentos.find(
-    item => mismoId(item.id, documentoId) && item.dataUrl
-  ) || null;
+  return (
+    detalle.documentos.find(
+      (item) => mismoId(item.id, documentoId) && item.dataUrl,
+    ) || null
+  );
 }
 
 function ultimoDocumento(detalle, clave) {
-  return detalle.documentos
-    .filter(item =>
-      item.cuadernilloSeccion === clave &&
-      item.dataUrl
-    )
-    .sort((a, b) =>
-      String(b.creadoEn || "").localeCompare(
-        String(a.creadoEn || "")
-      )
-    )[0] || null;
+  return (
+    detalle.documentos
+      .filter((item) => item.cuadernilloSeccion === clave && item.dataUrl)
+      .sort((a, b) =>
+        String(b.creadoEn || "").localeCompare(String(a.creadoEn || "")),
+      )[0] || null
+  );
 }
 
 function estadoVisual(clave, etiqueta) {
@@ -133,8 +125,7 @@ function estadoVisual(clave, etiqueta) {
 // ============================================================
 
 export function obtenerSeccionesCuadernillo(detalle) {
-
-  const secciones = SECCIONES_BASE.map(item => ({
+  const secciones = SECCIONES_BASE.map((item) => ({
     ...item,
 
     documento: ultimoDocumento(detalle, item.clave),
@@ -147,32 +138,22 @@ export function obtenerSeccionesCuadernillo(detalle) {
   // ========================================================
 
   for (const tipo of ["previo", "justificado"]) {
-
     const informe = detalle.informes
-      .filter(item => item.tipo === tipo)
+      .filter((item) => item.tipo === tipo)
       .sort((a, b) =>
-        String(b.creadoEn || "").localeCompare(
-          String(a.creadoEn || "")
-        )
+        String(b.creadoEn || "").localeCompare(String(a.creadoEn || "")),
       )[0];
 
     secciones.push({
-
       clave: `informe-${tipo}`,
 
-      titulo: tipo === "previo"
-        ? "Informe previo"
-        : "Informe justificado",
+      titulo: tipo === "previo" ? "Informe previo" : "Informe justificado",
 
-      documento: buscarDocumento(
-        detalle,
-        informe?.documentoId
-      ),
+      opcional: tipo === "previo",
 
-      acuse: buscarDocumento(
-        detalle,
-        informe?.acuseDocumentoId
-      ),
+      documento: buscarDocumento(detalle, informe?.documentoId),
+
+      acuse: buscarDocumento(detalle, informe?.acuseDocumentoId),
 
       descripcion: informe
         ? etiquetaEstadoInforme(informe.estado)
@@ -190,12 +171,9 @@ export function obtenerSeccionesCuadernillo(detalle) {
   // RESOLUCIÓN DEL JUZGADO
   // ========================================================
 
-  const resolucion = obtenerResolucionActual(
-    detalle.resoluciones
-  );
+  const resolucion = obtenerResolucionActual(detalle.resoluciones);
 
   secciones.push({
-
     clave: "resolucion",
 
     titulo: "Resolución del juzgado",
@@ -205,12 +183,7 @@ export function obtenerSeccionesCuadernillo(detalle) {
     resolucionId: resolucion?.id || null,
 
     documento:
-
-      buscarDocumento(
-        detalle,
-        resolucion?.documentoId
-      ) ||
-
+      buscarDocumento(detalle, resolucion?.documentoId) ||
       ultimoDocumento(detalle, "resolucion"),
 
     descripcion: resolucion
@@ -228,15 +201,13 @@ export function obtenerSeccionesCuadernillo(detalle) {
   // REQUERIMIENTOS DE CUMPLIMIENTO
   // ========================================================
 
-  const cumplimientos = [...detalle.cumplimientos]
-    .sort((a, b) =>
-      String(a.fechaRequerimiento || "").localeCompare(
-        String(b.fechaRequerimiento || "")
-      )
-    );
+  const cumplimientos = [...detalle.cumplimientos].sort((a, b) =>
+    String(a.fechaRequerimiento || "").localeCompare(
+      String(b.fechaRequerimiento || ""),
+    ),
+  );
 
   cumplimientos.forEach((cumplimiento, index) => {
-
     const prefijo = `cumplimiento-${cumplimiento.id}`;
 
     const numero = index + 1;
@@ -244,7 +215,6 @@ export function obtenerSeccionesCuadernillo(detalle) {
     // OFICIO DEL REQUERIMIENTO
 
     secciones.push({
-
       clave: `${prefijo}-oficio`,
 
       titulo: `Requerimiento ${numero} · Oficio`,
@@ -253,14 +223,10 @@ export function obtenerSeccionesCuadernillo(detalle) {
 
       cumplimientoId: cumplimiento.id,
 
-      documento: ultimoDocumento(
-        detalle,
-        `${prefijo}-oficio`
-      ),
+      documento: ultimoDocumento(detalle, `${prefijo}-oficio`),
 
       descripcion:
-        cumplimiento.oficioRequerimiento ||
-        "Oficio del requerimiento",
+        cumplimiento.oficioRequerimiento || "Oficio del requerimiento",
 
       puedeSubir: true,
     });
@@ -268,26 +234,17 @@ export function obtenerSeccionesCuadernillo(detalle) {
     // DOCUMENTO DE CUMPLIMIENTO
 
     secciones.push({
-
       clave: `${prefijo}-documento`,
 
       titulo: `Requerimiento ${numero} · Cumplimiento`,
 
       cumplimientoId: cumplimiento.id,
 
-      documento: buscarDocumento(
-        detalle,
-        cumplimiento.documentoId
-      ),
+      documento: buscarDocumento(detalle, cumplimiento.documentoId),
 
-      acuse: buscarDocumento(
-        detalle,
-        cumplimiento.acuseDocumentoId
-      ),
+      acuse: buscarDocumento(detalle, cumplimiento.acuseDocumentoId),
 
-      descripcion: etiquetaEstadoCumplimiento(
-        cumplimiento.estado
-      ),
+      descripcion: etiquetaEstadoCumplimiento(cumplimiento.estado),
 
       puedeSubir: false,
 
@@ -299,7 +256,6 @@ export function obtenerSeccionesCuadernillo(detalle) {
     // RESULTADO DEL JUZGADO
 
     secciones.push({
-
       clave: `${prefijo}-resultado`,
 
       titulo: `Requerimiento ${numero} · Resultado del juzgado`,
@@ -308,24 +264,18 @@ export function obtenerSeccionesCuadernillo(detalle) {
 
       cumplimientoId: cumplimiento.id,
 
-      documento: ultimoDocumento(
-        detalle,
-        `${prefijo}-resultado`
-      ),
+      documento: ultimoDocumento(detalle, `${prefijo}-resultado`),
 
       descripcion: cumplimiento.resultado
         ? etiquetaEstadoCumplimiento(cumplimiento.resultado)
         : "Pendiente de resultado",
 
-      puedeSubir: ["cumplido", "en-vias"].includes(
-        cumplimiento.resultado
-      ),
+      puedeSubir: ["cumplido", "en-vias"].includes(cumplimiento.resultado),
 
       pestana: "cumplimientos",
 
       textoAccion: "Registrar resultado",
     });
-
   });
 
   return secciones;
@@ -336,25 +286,20 @@ export function obtenerSeccionesCuadernillo(detalle) {
 // ============================================================
 
 export function progresoCuadernillo(detalle) {
-
   const secciones = obtenerSeccionesCuadernillo(detalle);
 
-  const cargados = secciones.filter(
-    item => Boolean(item.documento?.dataUrl)
+  const obligatorias = secciones.filter((item) => !item.opcional);
+
+  const cargados = obligatorias.filter((item) =>
+    Boolean(item.documento?.dataUrl),
   ).length;
 
-  const total = secciones.length;
+  const total = obligatorias.length;
 
   return {
-
     cargados,
-
     total,
-
-    porcentaje: total
-      ? Math.round(cargados / total * 100)
-      : 0,
-
+    porcentaje: total ? Math.round((cargados / total) * 100) : 0,
     completo: total > 0 && cargados === total,
   };
 }
@@ -363,22 +308,14 @@ export function progresoCuadernillo(detalle) {
 // GUARDAR DOCUMENTOS DEL CUADERNILLO
 // ============================================================
 
-async function adjuntarDocumento(
-  amparoId,
-  claveSeccion,
-  archivo
-) {
-
+async function adjuntarDocumento(amparoId, claveSeccion, archivo) {
   exigirPermiso();
 
   if (!(archivo instanceof File) || !archivo.size) {
     throw new Error("Selecciona un archivo válido.");
   }
 
-  const extension = archivo.name
-    .split(".")
-    .pop()
-    .toLowerCase();
+  const extension = archivo.name.split(".").pop().toLowerCase();
 
   if (!Object.hasOwn(FORMATOS, extension)) {
     throw new Error("Solo se permiten PDF, DOC y DOCX.");
@@ -389,13 +326,11 @@ async function adjuntarDocumento(
   }
 
   const dataUrl = await new Promise((resolve, reject) => {
-
     const reader = new FileReader();
 
     reader.onload = () => resolve(reader.result);
 
-    reader.onerror = () =>
-      reject(new Error("No se pudo leer el archivo."));
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
 
     reader.readAsDataURL(archivo);
   });
@@ -410,26 +345,25 @@ async function adjuntarDocumento(
     throw new Error("El cuadernillo no está disponible para edición.");
   }
 
-  const seccion = obtenerSeccionesCuadernillo(detalle)
-    .find(item => item.clave === claveSeccion);
+  const seccion = obtenerSeccionesCuadernillo(detalle).find(
+    (item) => item.clave === claveSeccion,
+  );
 
   if (!seccion || !seccion.puedeSubir) {
-    throw new Error("Esta sección no permite adjuntar documentos directamente.");
+    throw new Error(
+      "Esta sección no permite adjuntar documentos directamente.",
+    );
   }
 
-  const respaldo = [
-    KEYS.documentos,
-    KEYS.resoluciones,
-    KEYS.bitacora,
-  ].map(clave => ({
-    clave,
-    valor: localStorage.getItem(clave),
-  }));
+  const respaldo = [KEYS.documentos, KEYS.resoluciones, KEYS.bitacora].map(
+    (clave) => ({
+      clave,
+      valor: localStorage.getItem(clave),
+    }),
+  );
 
   try {
-
     const documento = crearRegistro("documentos", {
-
       amparoId,
 
       informeId: null,
@@ -454,25 +388,18 @@ async function adjuntarDocumento(
 
       dataUrl,
 
-      reemplazaDocumentoId:
-        seccion.documento?.id || null,
+      reemplazaDocumentoId: seccion.documento?.id || null,
     });
 
     // Vincular el documento con la resolución registrada.
 
     if (seccion.resolucionId) {
-
-      actualizarRegistro(
-        "resoluciones",
-        seccion.resolucionId,
-        {
-          documentoId: documento.id,
-        }
-      );
+      actualizarRegistro("resoluciones", seccion.resolucionId, {
+        documentoId: documento.id,
+      });
     }
 
     registrarMovimiento(
-
       amparoId,
 
       seccion.documento
@@ -484,32 +411,26 @@ async function adjuntarDocumento(
       {
         documentoId: documento.id,
         cuadernilloSeccion: claveSeccion,
-      }
+      },
     );
 
     return documento;
-
   } catch (error) {
-
     [...respaldo].reverse().forEach(({ clave, valor }) => {
-
       try {
-
         if (valor === null) {
           localStorage.removeItem(clave);
         } else {
           localStorage.setItem(clave, valor);
         }
-
       } catch (err) {
         console.error(err);
       }
-
     });
 
     if (error.name === "QuotaExceededError") {
       throw new Error(
-        "No hay espacio suficiente. Utiliza documentos más pequeños."
+        "No hay espacio suficiente. Utiliza documentos más pequeños.",
       );
     }
 
@@ -522,7 +443,6 @@ async function adjuntarDocumento(
 // ============================================================
 
 function barraProgreso(progreso) {
-
   return `
     <div class="ai-cuad-progreso">
 
@@ -544,12 +464,13 @@ function barraProgreso(progreso) {
 }
 
 function botonesDocumento(documento) {
-
   if (!documento) return "";
 
   return `
 
-    ${documento.extension === "pdf" ? `
+    ${
+      documento.extension === "pdf"
+        ? `
 
       <button
         type="button"
@@ -565,7 +486,9 @@ function botonesDocumento(documento) {
 
       </button>
 
-    ` : ""}
+    `
+        : ""
+    }
 
     <button
       type="button"
@@ -585,60 +508,80 @@ function botonesDocumento(documento) {
 // RENDERIZAR SECCIÓN DOCUMENTAL
 // ============================================================
 
-function renderSeccion(seccion, index, editable) {
 
+function renderSeccion(seccion, index, editable) {
   const documento = seccion.documento;
 
   return `
-    <article class="ai-cuad-item ${
-      documento ? "documentado" : ""
-    }">
+    <article class="ai-cuad-item ${documento ? "documentado" : ""}">
 
-      <div class="ai-cuad-check ${
-        documento ? "completo" : ""
-      }">
+      <div class="ai-cuad-check ${documento ? "completo" : ""}">
 
-        <i class="fa-solid ${
-          documento ? "fa-check" : "fa-minus"
-        }"></i>
+        <i class="fa-solid ${documento ? "fa-check" : "fa-minus"}"></i>
 
       </div>
 
       <div class="ai-cuad-item-info">
 
-        <strong>
+        <strong class="ai-cuad-item-titulo">
+
           ${index + 1}. ${e(seccion.titulo)}
+
+          ${
+            seccion.opcional
+              ? `
+                <span class="ai-cuad-opcional">
+                  Opcional
+                </span>
+              `
+              : ""
+          }
+
         </strong>
 
-        ${documento ? `
+        ${
+          documento
+            ? `
 
-          <span class="ai-cuad-nombre">
+              <span class="ai-cuad-nombre">
 
-            <i class="fa-regular fa-file"></i>
+                <i class="fa-regular fa-file"></i>
 
-            ${e(documento.nombre)}
+                ${e(documento.nombre)}
 
-            · ${(Number(documento.tamano || 0) / 1024).toFixed(1)} KB
+                · ${(Number(documento.tamano || 0) / 1024).toFixed(1)} KB
 
-          </span>
+              </span>
 
-          <small>
-            ${e(fecha(documento.creadoEn))}
-          </small>
+              <small>
+                ${e(fecha(documento.creadoEn))}
+              </small>
 
-        ` : `
+            `
+            : `
 
-          <small>Sin documento registrado.</small>
+              <small>
+                ${
+                  seccion.opcional
+                    ? "Documento no obligatorio."
+                    : "Sin documento registrado."
+                }
+              </small>
 
-        `}
+            `
+        }
 
-        ${seccion.descripcion ? `
+        ${
+          seccion.descripcion
+            ? `
 
-          <small>
-            ${e(seccion.descripcion)}
-          </small>
+              <small>
+                ${e(seccion.descripcion)}
+              </small>
 
-        ` : ""}
+            `
+            : ""
+        }
 
       </div>
 
@@ -646,70 +589,74 @@ function renderSeccion(seccion, index, editable) {
 
         ${botonesDocumento(documento)}
 
-        ${seccion.acuse ? `
+        ${
+          seccion.acuse
+            ? `
 
-          <button
-            type="button"
-            class="mesas-secondary-btn"
-            data-cuad-documento="descargar"
-            data-documento-id="${e(seccion.acuse.id)}"
-          >
+              <button
+                type="button"
+                class="mesas-secondary-btn"
+                data-cuad-documento="descargar"
+                data-documento-id="${e(seccion.acuse.id)}"
+              >
 
-            <i class="fa-solid fa-file-arrow-down"></i>
+                <i class="fa-solid fa-file-arrow-down"></i>
 
-            Acuse
+                Acuse
 
-          </button>
+              </button>
 
-        ` : ""}
+            `
+            : ""
+        }
 
-        ${editable && seccion.puedeSubir ? `
+        ${
+          editable && seccion.puedeSubir
+            ? `
 
-          <input
-            type="file"
-            accept=".pdf,.doc,.docx"
-            data-cuad-archivo="${e(seccion.clave)}"
-            hidden
-          >
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                data-cuad-archivo="${e(seccion.clave)}"
+                hidden
+              >
 
-          <button
-            type="button"
-            class="mesas-secondary-btn"
-            data-cuad-subir="${e(seccion.clave)}"
-          >
+              <button
+                type="button"
+                class="mesas-secondary-btn"
+                data-cuad-subir="${e(seccion.clave)}"
+              >
 
-            <i class="fa-solid fa-paperclip"></i>
+                <i class="fa-solid fa-paperclip"></i>
 
-            ${documento
-              ? "Sustituir"
-              : "Subir documento"}
+                ${documento ? "Sustituir" : "Subir documento"}
 
-          </button>
+              </button>
 
-        ` : ""}
+            `
+            : ""
+        }
 
-        ${seccion.pestana && (
-          !seccion.puedeSubir || !editable
-        ) ? `
+        ${
+          seccion.pestana && (!seccion.puedeSubir || !editable)
+            ? `
 
-          <button
-            type="button"
-            class="mesas-secondary-btn"
-            data-cuad-gestionar="${e(seccion.pestana)}"
-            data-cumplimiento-id="${
-              e(seccion.cumplimientoId || "")
-            }"
-          >
+              <button
+                type="button"
+                class="mesas-secondary-btn"
+                data-cuad-gestionar="${e(seccion.pestana)}"
+                data-cumplimiento-id="${e(seccion.cumplimientoId || "")}"
+              >
 
-            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
 
-            ${editable
-              ? e(seccion.textoAccion || "Gestionar")
-              : "Consultar"}
+                ${editable ? e(seccion.textoAccion || "Gestionar") : "Consultar"}
 
-          </button>
+              </button>
 
-        ` : ""}
+            `
+            : ""
+        }
 
       </div>
 
@@ -717,15 +664,12 @@ function renderSeccion(seccion, index, editable) {
   `;
 }
 
+
 // ============================================================
 // ABRIR MODAL DEL CUADERNILLO
 // ============================================================
 
-export function abrirCuadernilloIndirecto(
-  amparoId,
-  alActualizar = null
-) {
-
+export function abrirCuadernilloIndirecto(amparoId, alActualizar = null) {
   exigirPermiso();
 
   const detalle = obtenerDetalleAmparo(amparoId);
@@ -784,11 +728,11 @@ export function abrirCuadernilloIndirecto(
 
         <div class="ai-cuad-aviso">
 
-          ${editable
-
-            ? "Adjunta documentos PDF, DOC o DOCX de hasta 2 MB. Los informes y cumplimientos existentes se vinculan automáticamente."
-
-            : "Este cuadernillo se encuentra disponible únicamente para consulta."}
+          ${
+            editable
+              ? "Adjunta documentos PDF, DOC o DOCX de hasta 2 MB. Los informes y cumplimientos existentes se vinculan automáticamente."
+              : "Este cuadernillo se encuentra disponible únicamente para consulta."
+          }
 
         </div>
 
@@ -815,15 +759,15 @@ export function abrirCuadernilloIndirecto(
 
         <div class="ai-cuad-lista">
 
-          ${secciones.map((item, index) =>
-
-            renderSeccion(item, index, editable)
-
-          ).join("")}
+          ${secciones
+            .map((item, index) => renderSeccion(item, index, editable))
+            .join("")}
 
         </div>
 
-        ${!detalle.cumplimientos.length ? `
+        ${
+          !detalle.cumplimientos.length
+            ? `
 
           <div class="ai-cuad-aviso secundario">
 
@@ -833,7 +777,52 @@ export function abrirCuadernilloIndirecto(
 
           </div>
 
-        ` : ""}
+        `
+            : ""
+        }
+
+      </div>
+        <!-- OBSERVACIONES DEL CUADERNILLO -->
+
+        <section class="ai-cuad-observaciones">
+
+          <h3>
+            <i class="fa-solid fa-clipboard"></i>
+            Observaciones
+          </h3>
+
+          <p>
+            Información adicional relacionada con
+            la integración del cuadernillo.
+          </p>
+
+          <textarea
+            id="aiCuadObservaciones"
+            placeholder="Escribe las observaciones del cuadernillo..."
+            rows="5"
+            ${editable ? "" : "readonly"}
+          >${e(amparo.observacionesCuadernillo || "")}</textarea>
+
+          ${editable ? `
+
+            <div class="ai-cuad-observaciones-acciones">
+
+              <button
+                type="button"
+                class="mesas-primary-btn"
+                id="aiGuardarObservaciones"
+              >
+                <i class="fa-solid fa-floppy-disk"></i>
+                Guardar observaciones
+              </button>
+
+            </div>
+
+          ` : ""}
+
+          <small id="aiCuadObservacionesMensaje"></small>
+
+        </section>
 
       </div>
 
@@ -841,111 +830,145 @@ export function abrirCuadernilloIndirecto(
 
       <footer class="mesas-modal-footer">
 
+      <footer class="mesas-modal-footer">
+
         <span class="ai-cuad-estado-footer">
 
-          ${progreso.completo
-
-            ? "Documentación cargada"
-
-            : "Cuadernillo incompleto"}
+          ${
+            progreso.completo
+              ? "Documentación cargada"
+              : "Cuadernillo incompleto"
+          }
 
         </span>
 
         <button
-          type="button"
-          class="mesas-modal-cancel"
-          id="aiCerrarCuadernillo"
-        >
-
-          Cerrar
-
-        </button>
+  type="button"
+  class="mesas-modal-cancel"
+  id="aiCerrarCuadernillo"
+>
+  Cerrar
+</button>
 
       </footer>
 
     </div>
   `);
 
-  const modal = document.getElementById(
-    "aiCuadernilloModal"
-  );
+  const modal = document.getElementById("aiCuadernilloModal");
 
   if (!modal) return;
 
-  modal.querySelector(
-    "#aiCerrarCuadernillo"
-  ).onclick = closeForm;
+  
+const botonCerrar = modal.querySelector(
+  "#aiCerrarCuadernillo"
+);
 
-  const error = modal.querySelector("#aiCuadError");
+if (botonCerrar) {
+  botonCerrar.onclick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    closeForm();
+  };
+}
+
+// ========================================================
+// GUARDAR OBSERVACIONES DEL CUADERNILLO
+// ========================================================
+
+const botonObservaciones = modal.querySelector(
+  "#aiGuardarObservaciones"
+);
+
+const campoObservaciones = modal.querySelector(
+  "#aiCuadObservaciones"
+);
+
+const mensajeObservaciones = modal.querySelector(
+  "#aiCuadObservacionesMensaje"
+);
+
+if (botonObservaciones && campoObservaciones) {
+
+  botonObservaciones.onclick = () => {
+
+    try {
+
+      exigirPermiso();
+
+      const detalleActual = obtenerDetalleAmparo(amparoId);
+
+      if (!detalleActual || detalleActual.amparo.archivadoEn) {
+        throw new Error(
+          "El cuadernillo no está disponible para edición."
+        );
+      }
+
+      const observaciones = campoObservaciones.value.trim();
+
+      actualizarRegistro("amparos", amparoId, {
+        observacionesCuadernillo: observaciones,
+      });
+
+      mensajeObservaciones.textContent =
+        "Observaciones guardadas correctamente.";
+
+      mensajeObservaciones.className =
+        "ai-cuad-observaciones-mensaje success";
+
+    } catch (err) {
+
+      mensajeObservaciones.textContent = err.message;
+
+      mensajeObservaciones.className =
+        "ai-cuad-observaciones-mensaje error";
+
+    }
+
+  };
+
+}
+
+const error = modal.querySelector("#aiCuadError");
+
 
   // ========================================================
   // VISUALIZAR Y DESCARGAR
   // ========================================================
 
-  modal.querySelectorAll(
-    "[data-cuad-documento]"
-  ).forEach(btn => {
-
+  modal.querySelectorAll("[data-cuad-documento]").forEach((btn) => {
     btn.onclick = () => {
-
       try {
-
         if (btn.dataset.cuadDocumento === "ver") {
-
-          visualizarDocumento(
-            amparoId,
-            btn.dataset.documentoId
-          );
-
+          visualizarDocumento(amparoId, btn.dataset.documentoId);
         } else {
-
-          descargarDocumento(
-            amparoId,
-            btn.dataset.documentoId
-          );
-
+          descargarDocumento(amparoId, btn.dataset.documentoId);
         }
-
       } catch (err) {
-
         alert(err.message);
-
       }
-
     };
-
   });
 
   // ========================================================
   // SUBIR DOCUMENTOS
   // ========================================================
 
-  modal.querySelectorAll(
-    "[data-cuad-subir]"
-  ).forEach(btn => {
-
+  modal.querySelectorAll("[data-cuad-subir]").forEach((btn) => {
     btn.onclick = () => {
-
       const clave = btn.dataset.cuadSubir;
 
-      const input = [...modal.querySelectorAll(
-        "[data-cuad-archivo]"
-      )].find(item =>
-        item.dataset.cuadArchivo === clave
+      const input = [...modal.querySelectorAll("[data-cuad-archivo]")].find(
+        (item) => item.dataset.cuadArchivo === clave,
       );
 
       input?.click();
-
     };
-
   });
 
-  modal.querySelectorAll(
-    "[data-cuad-archivo]"
-  ).forEach(input => {
-
+  modal.querySelectorAll("[data-cuad-archivo]").forEach((input) => {
     input.onchange = async () => {
-
       const archivo = input.files?.[0];
 
       if (!archivo) return;
@@ -954,10 +977,8 @@ export function abrirCuadernilloIndirecto(
 
       const clave = input.dataset.cuadArchivo;
 
-      const boton = [...modal.querySelectorAll(
-        "[data-cuad-subir]"
-      )].find(item =>
-        item.dataset.cuadSubir === clave
+      const boton = [...modal.querySelectorAll("[data-cuad-subir]")].find(
+        (item) => item.dataset.cuadSubir === clave,
       );
 
       const textoAnterior = boton?.innerHTML;
@@ -968,34 +989,20 @@ export function abrirCuadernilloIndirecto(
       }
 
       try {
-
-        await adjuntarDocumento(
-          amparoId,
-          clave,
-          archivo
-        );
+        await adjuntarDocumento(amparoId, clave, archivo);
 
         alActualizar?.();
 
         // Actualizar el modal sin regresar al listado.
 
         if (modal.isConnected) {
-
-          abrirCuadernilloIndirecto(
-            amparoId,
-            alActualizar
-          );
-
+          abrirCuadernilloIndirecto(amparoId, alActualizar);
         }
-
       } catch (err) {
-
         error.textContent = err.message;
 
         error.hidden = false;
-
       } finally {
-
         if (boton) {
           boton.disabled = false;
           boton.innerHTML = textoAnterior;
@@ -1003,55 +1010,37 @@ export function abrirCuadernilloIndirecto(
 
         input.value = "";
       }
-
     };
-
   });
 
   // ========================================================
   // ABRIR INFORMES, RESOLUCIÓN O CUMPLIMIENTOS
   // ========================================================
 
-  modal.querySelectorAll(
-    "[data-cuad-gestionar]"
-  ).forEach(btn => {
-
+  modal.querySelectorAll("[data-cuad-gestionar]").forEach((btn) => {
     btn.onclick = () => {
-
       closeForm();
 
       renderDetalleAmparo(amparoId, {
-
         pestana: btn.dataset.cuadGestionar,
 
-        cumplimientoId:
-          btn.dataset.cumplimientoId || null,
+        cumplimientoId: btn.dataset.cumplimientoId || null,
 
         textoVolver: "Volver al cuadernillo",
 
         alVolver: () => {
-
           renderCuadernilloIndirectos();
 
-          abrirCuadernilloIndirecto(
-            amparoId,
-            renderCuadernilloIndirectos
-          );
-
+          abrirCuadernilloIndirecto(amparoId, renderCuadernilloIndirectos);
         },
 
         irRecepcion: () => {
-
-          document.querySelector(
-            '[data-page="mesas-amparos-indirectos"]'
-          )?.click();
-
+          document
+            .querySelector('[data-page="mesas-amparos-indirectos"]')
+            ?.click();
         },
-
       });
-
     };
-
   });
 }
 
@@ -1060,13 +1049,11 @@ export function abrirCuadernilloIndirecto(
 // ============================================================
 
 export function renderCuadernilloIndirectos() {
-
   const host = document.getElementById("aiInicio");
 
   if (!host) return;
 
   if (!tienePermiso()) {
-
     host.textContent = "No tienes permiso para acceder.";
 
     return;
@@ -1178,62 +1165,50 @@ export function renderCuadernilloIndirectos() {
   const tabla = host.querySelector("#aiCuadTabla");
 
   function actualizarTabla() {
-
     const registros = listarAmparos()
-      .map(item => obtenerDetalleAmparo(item.id))
+      .map((item) => obtenerDetalleAmparo(item.id))
       .filter(Boolean)
-      .map(detalle => ({
-
+      .map((detalle) => ({
         detalle,
 
         progreso: progresoCuadernillo(detalle),
-
       }));
 
-    const completos = registros.filter(
-      item => item.progreso.completo
-    ).length;
+    const completos = registros.filter((item) => item.progreso.completo).length;
 
     host.querySelector("#aiCuadConteo").textContent =
-
       `${completos} de ${registros.length} completos.`;
 
     const texto = normalizar(buscar.value);
 
-    const visibles = registros.filter(item => {
-
+    const visibles = registros.filter((item) => {
       const { amparo } = item.detalle;
 
-      const coincide = normalizar([
+      const coincide = normalizar(
+        [
+          amparo.numeroAmparo,
 
-        amparo.numeroAmparo,
+          amparo.expedienteLaboral,
 
-        amparo.expedienteLaboral,
+          amparo.quejoso,
 
-        amparo.quejoso,
+          amparo.juzgado,
+        ].join(" "),
+      ).includes(texto);
 
-        amparo.juzgado,
+      const estado = item.progreso.completo ? "completo" : "incompleto";
 
-      ].join(" ")).includes(texto);
-
-      const estado = item.progreso.completo
-        ? "completo"
-        : "incompleto";
-
-      return coincide &&
-        (!filtro.value || filtro.value === estado);
-
+      return coincide && (!filtro.value || filtro.value === estado);
     });
 
     tabla.innerHTML = visibles.length
+      ? visibles
+          .map(({ detalle, progreso }) => {
+            const { amparo } = detalle;
 
-      ? visibles.map(({ detalle, progreso }) => {
+            const estado = determinarEstadoAmparo(detalle);
 
-        const { amparo } = detalle;
-
-        const estado = determinarEstadoAmparo(detalle);
-
-        return `
+            return `
 
           <tr>
 
@@ -1249,10 +1224,7 @@ export function renderCuadernilloIndirectos() {
 
             <td>
 
-              ${estadoVisual(
-                estado,
-                etiquetaEstadoAmparo(estado)
-              )}
+              ${estadoVisual(estado, etiquetaEstadoAmparo(estado))}
 
             </td>
 
@@ -1269,10 +1241,8 @@ export function renderCuadernilloIndirectos() {
               }">
 
                 ${progreso.completo
-
-                  ? "Completo"
-
-                  : "Incompleto"}
+  ? "Documentación obligatoria completa"
+  : "Documentación obligatoria pendiente"}
 
               </span>
 
@@ -1296,9 +1266,8 @@ export function renderCuadernilloIndirectos() {
 
           </tr>
         `;
-
-      }).join("")
-
+          })
+          .join("")
       : `
 
         <tr>
@@ -1321,24 +1290,15 @@ export function renderCuadernilloIndirectos() {
 
       `;
 
-    tabla.querySelectorAll(
-      "[data-ai-abrir-cuad]"
-    ).forEach(btn => {
-
+    tabla.querySelectorAll("[data-ai-abrir-cuad]").forEach((btn) => {
       btn.onclick = () => {
-
         abrirCuadernilloIndirecto(
-
           btn.dataset.aiAbrirCuad,
 
-          actualizarTabla
-
+          actualizarTabla,
         );
-
       };
-
     });
-
   }
 
   buscar.oninput = actualizarTabla;

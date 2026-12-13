@@ -1,0 +1,332 @@
+
+/* =====================================================
+   AMPAROS INDIRECTOS - PLANTILLAS
+===================================================== */
+
+#aiPlantillas {
+  --ai-primary: #1769c5;
+  --ai-primary-hover: #1258a5;
+  --ai-text: #17354b;
+  --ai-muted: #64748b;
+  --ai-border: #e2e8f0;
+
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--ai-border);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(15, 42, 64, 0.04);
+  box-sizing: border-box;
+  color: var(--ai-text);
+}
+
+#aiPlantillas * {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   ENCABEZADO
+===================================================== */
+
+#aiPlantillas h2,
+#aiPlantillas h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ai-text);
+}
+
+#aiPlantillas h2 i,
+#aiPlantillas h3 i {
+  color: var(--ai-primary);
+}
+
+#aiPlantillas p {
+  margin: 8px 0 18px;
+  color: var(--ai-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   FILTROS
+===================================================== */
+
+#aiPlantillas div:has(> select),
+#aiPlantillas div:has(> label > select) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+#aiPlantillas label {
+  color: var(--ai-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#aiPlantillas select {
+  min-height: 40px;
+  min-width: 180px;
+  max-width: 100%;
+  padding: 9px 34px 9px 12px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: var(--ai-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#aiPlantillas select:hover {
+  border-color: #94a3b8;
+}
+
+#aiPlantillas select:focus {
+  border-color: var(--ai-primary);
+  box-shadow: 0 0 0 3px rgba(23, 105, 197, 0.1);
+}
+
+/* =====================================================
+   BOTONES
+===================================================== */
+
+#aiPlantillas button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+#aiPlantillas button:has(.fa-cloud-arrow-up),
+#aiPlantillas button:has(.fa-cloud-upload-alt),
+#aiPlantillas button:has(.fa-upload) {
+  min-height: 40px;
+  padding: 10px 18px;
+  background: var(--ai-primary);
+  border: 1px solid var(--ai-primary);
+  color: #ffffff;
+}
+
+#aiPlantillas button:has(.fa-cloud-arrow-up):hover,
+#aiPlantillas button:has(.fa-cloud-upload-alt):hover,
+#aiPlantillas button:has(.fa-upload):hover {
+  background: var(--ai-primary-hover);
+}
+
+/* =====================================================
+   CONTENEDOR DE TABLA
+===================================================== */
+
+#aiPlantillas div:has(> table) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 20px;
+  overflow-x: auto;
+  border: 1px solid var(--ai-border);
+  border-radius: 9px;
+}
+
+/* =====================================================
+   TABLA DE PLANTILLAS
+===================================================== */
+
+#aiPlantillas table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+#aiPlantillas thead {
+  background: #f1f5f9;
+}
+
+#aiPlantillas th {
+  padding: 15px 12px;
+  color: var(--ai-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ai-border);
+}
+
+#aiPlantillas td {
+  padding: 18px 12px;
+  color: #475569;
+  border-bottom: 1px solid var(--ai-border);
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#aiPlantillas th,
+#aiPlantillas td {
+  min-width: 0;
+}
+
+#aiPlantillas th:first-child,
+#aiPlantillas td:first-child {
+  width: 30%;
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+#aiPlantillas th:nth-child(2),
+#aiPlantillas td:nth-child(2) {
+  width: 20%;
+}
+
+#aiPlantillas tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#aiPlantillas tbody tr:hover {
+  background: #f8fafc;
+}
+
+#aiPlantillas td strong {
+  color: var(--ai-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#aiPlantillas td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ai-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   ICONOS DE ARCHIVOS
+===================================================== */
+
+#aiPlantillas td .fa-file-word {
+  color: #2563eb;
+  font-size: 20px;
+}
+
+#aiPlantillas td .fa-file-pdf {
+  color: #dc2626;
+  font-size: 20px;
+}
+
+/* =====================================================
+   ACCIONES DE LA TABLA
+===================================================== */
+
+#aiPlantillas td:last-child {
+  white-space: nowrap;
+}
+
+#aiPlantillas td button {
+  width: 34px;
+  min-height: 34px;
+  padding: 6px;
+  margin: 2px;
+  background: #ffffff;
+  border: 1px solid #dbe3ec;
+  color: var(--ai-muted);
+}
+
+#aiPlantillas td button:hover {
+  background: #f1f5f9;
+}
+
+#aiPlantillas td button:has(.fa-download) {
+  color: #2563eb;
+}
+
+#aiPlantillas td button:has(.fa-pen),
+#aiPlantillas td button:has(.fa-pen-to-square) {
+  color: #475569;
+}
+
+#aiPlantillas td button:has(.fa-trash),
+#aiPlantillas td button:has(.fa-trash-can) {
+  color: #dc2626;
+}
+
+#aiPlantillas td button:has(.fa-trash):hover,
+#aiPlantillas td button:has(.fa-trash-can):hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* =====================================================
+   INFORMACIÓN DE ALMACENAMIENTO
+===================================================== */
+
+#aiPlantillas > p:last-child {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid var(--ai-border);
+  border-radius: 7px;
+  color: var(--ai-muted);
+  font-size: 12px;
+}
+
+/* =====================================================
+   SCROLL DE TABLA
+===================================================== */
+
+#aiPlantillas ::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+#aiPlantillas ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+#aiPlantillas ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+
+  #aiPlantillas {
+    padding: 16px;
+  }
+
+  #aiPlantillas select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #aiPlantillas h2,
+  #aiPlantillas h3 {
+    font-size: 18px;
+  }
+
+}
