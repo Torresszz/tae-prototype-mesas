@@ -28,6 +28,7 @@ import { validarEnvioFirma, enviarInformeAFirma } from "./firma.js";
 import {
   TIPOS_INFORME,
   SENTIDOS_INFORME,
+  AUTORIDADES_FIRMANTES,
   existeEnCatalogo,
   etiquetaCatalogo,
   obtenerTipoPlazo,
@@ -134,17 +135,35 @@ export function guardarBorradorInforme(amparoId, datos = {}) {
     }
   }
 
-  const campos = {
-    sentido,
+  const firmantesRequeridos = [
+  ...new Set(
+    Array.isArray(datos.firmantesRequeridos)
+      ? datos.firmantesRequeridos
+      : anterior?.firmantesRequeridos || []
+  ),
+];
 
-    oficio: texto(datos.oficio),
+if (
+  firmantesRequeridos.some(
+    clave => !existeEnCatalogo(AUTORIDADES_FIRMANTES, clave)
+  )
+) {
+  throw new Error("Se seleccionó una autoridad firmante inválida.");
+}
 
-    fundamentos,
+const campos = {
+  sentido,
 
-    anexos: texto(datos.anexos),
+  oficio: texto(datos.oficio),
 
-    observaciones: texto(datos.observaciones),
-  };
+  fundamentos,
+
+  anexos: texto(datos.anexos),
+
+  observaciones: texto(datos.observaciones),
+
+  firmantesRequeridos,
+};
 
   // Respaldo de las colecciones modificadas.
 
@@ -432,9 +451,41 @@ function renderFormularioInforme(detalle, tipo, informe = null) {
 
         </label>
 
-        <label class="ai-local-field ai-local-full">
+        <div class="ai-local-field ai-local-full">
 
-          <span>Contenido y fundamentos *</span>
+  <span>Autoridades firmantes</span>
+
+  <div class="ai-firmantes-grid">
+
+    ${AUTORIDADES_FIRMANTES.map(item => `
+      <label class="ai-firmante-option">
+
+        <input
+          type="checkbox"
+          name="firmantes"
+          value="${e(item.clave)}"
+          ${
+            informe?.firmantesRequeridos?.includes(item.clave)
+              ? "checked"
+              : ""
+          }
+        >
+
+        <span>${e(item.etiqueta)}</span>
+
+      </label>
+    `).join("")}
+
+  </div>
+
+  <small>
+    Selecciona las autoridades que deberán firmar el informe.
+  </small>
+
+</div>
+
+<label class="ai-local-field ai-local-full">
+  <span>Contenido y fundamentos *</span>
 
           <textarea
             name="fundamentos"
@@ -1027,7 +1078,11 @@ export function configurarInformes(
 
       error.hidden = true;
 
-      const datos = Object.fromEntries(new FormData(form));
+      const formData = new FormData(form);
+
+const datos = Object.fromEntries(formData);
+
+datos.firmantesRequeridos = formData.getAll("firmantes");
 
       try {
         exigirPermiso();

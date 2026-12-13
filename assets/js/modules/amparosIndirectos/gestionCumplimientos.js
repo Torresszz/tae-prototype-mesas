@@ -4,10 +4,7 @@
 
 import { getSession } from "../../auth.js";
 
-import {
-  escapeHTML,
-  formatDateTime,
-} from "../../utils.js";
+import { escapeHTML, formatDateTime } from "../../utils.js";
 
 import {
   KEYS,
@@ -35,9 +32,10 @@ import {
 import { cumplirPlazo } from "./plazos.js";
 
 import {
-  visualizarDocumento,
-  descargarDocumento,
-} from "./documentos.js";
+  renderConsultaPlantillasCumplimientos,
+} from "./plantillasIndirectos.js";
+
+import { visualizarDocumento, descargarDocumento } from "./documentos.js";
 
 const e = escapeHTML;
 
@@ -67,8 +65,8 @@ function permiteGestion(detalle) {
   return Boolean(
     detalle &&
     !detalle.amparo.archivadoEn &&
-    obtenerResolucionActual(detalle.resoluciones)
-      ?.resultado === "ampara-protege"
+    obtenerResolucionActual(detalle.resoluciones)?.resultado ===
+      "ampara-protege",
   );
 }
 
@@ -81,8 +79,8 @@ function obtenerContexto(amparoId, cumplimientoId) {
     throw new Error("El amparo no permite gestionar cumplimientos.");
   }
 
-  const cumplimiento = detalle.cumplimientos.find(
-    item => mismoId(item.id, cumplimientoId)
+  const cumplimiento = detalle.cumplimientos.find((item) =>
+    mismoId(item.id, cumplimientoId),
   );
 
   if (!cumplimiento) {
@@ -95,7 +93,7 @@ function obtenerContexto(amparoId, cumplimientoId) {
 function validarTransicion(cumplimiento, siguiente) {
   const validacion = validarTransicionCumplimiento(
     cumplimiento.estado,
-    siguiente
+    siguiente,
   );
 
   if (!validacion.ok) {
@@ -110,16 +108,13 @@ function validarFecha(valor, minimo = null) {
 
   const fecha = new Date(valor);
 
-  if (
-    Number.isNaN(fecha.getTime()) ||
-    fecha.getTime() > Date.now()
-  ) {
+  if (Number.isNaN(fecha.getTime()) || fecha.getTime() > Date.now()) {
     throw new Error("La fecha indicada no es válida.");
   }
 
   if (minimo && fecha < new Date(minimo)) {
     throw new Error(
-      "La fecha no puede ser anterior a la actuación correspondiente."
+      "La fecha no puede ser anterior a la actuación correspondiente.",
     );
   }
 
@@ -136,16 +131,14 @@ function ejecutarOperacion(operacion) {
     KEYS.documentos,
     KEYS.plazos,
     KEYS.bitacora,
-  ].map(clave => ({
+  ].map((clave) => ({
     clave,
     valor: localStorage.getItem(clave),
   }));
 
   try {
     return operacion();
-
   } catch (error) {
-
     [...respaldo].reverse().forEach(({ clave, valor }) => {
       try {
         if (valor === null) {
@@ -159,9 +152,7 @@ function ejecutarOperacion(operacion) {
     });
 
     if (error.name === "QuotaExceededError") {
-      throw new Error(
-        "No hay suficiente espacio para guardar el documento."
-      );
+      throw new Error("No hay suficiente espacio para guardar el documento.");
     }
 
     throw error;
@@ -177,10 +168,7 @@ async function leerArchivo(archivo) {
     throw new Error("Selecciona un documento válido.");
   }
 
-  const extension = archivo.name
-    .split(".")
-    .pop()
-    .toLowerCase();
+  const extension = archivo.name.split(".").pop().toLowerCase();
 
   if (!Object.hasOwn(FORMATOS, extension)) {
     throw new Error("Solo se permiten archivos PDF, DOC y DOCX.");
@@ -195,8 +183,7 @@ async function leerArchivo(archivo) {
 
     reader.onload = () => resolve(reader.result);
 
-    reader.onerror = () =>
-      reject(new Error("No se pudo leer el documento."));
+    reader.onerror = () => reject(new Error("No se pudo leer el documento."));
 
     reader.readAsDataURL(archivo);
   });
@@ -211,12 +198,14 @@ async function leerArchivo(archivo) {
 }
 
 function obtenerDocumentoActual(detalle, cumplimiento) {
-  return detalle.documentos.find(
-    item =>
-      mismoId(item.id, cumplimiento.documentoId) &&
-      mismoId(item.cumplimientoId, cumplimiento.id) &&
-      item.dataUrl
-  ) || null;
+  return (
+    detalle.documentos.find(
+      (item) =>
+        mismoId(item.id, cumplimiento.documentoId) &&
+        mismoId(item.cumplimientoId, cumplimiento.id) &&
+        item.dataUrl,
+    ) || null
+  );
 }
 
 // ============================================================
@@ -226,21 +215,16 @@ function obtenerDocumentoActual(detalle, cumplimiento) {
 export async function adjuntarDocumentoCumplimiento(
   amparoId,
   cumplimientoId,
-  archivo
+  archivo,
 ) {
   exigirPermiso();
 
   const datosArchivo = await leerArchivo(archivo);
 
-  const { cumplimiento } = obtenerContexto(
-    amparoId,
-    cumplimientoId
-  );
+  const { cumplimiento } = obtenerContexto(amparoId, cumplimientoId);
 
   if (cumplimiento.estado !== "en-preparacion") {
-    throw new Error(
-      "Primero debes preparar el cumplimiento."
-    );
+    throw new Error("Primero debes preparar el cumplimiento.");
   }
 
   if (!texto(cumplimiento.accionRealizada)) {
@@ -248,7 +232,6 @@ export async function adjuntarDocumentoCumplimiento(
   }
 
   return ejecutarOperacion(() => {
-
     const documento = crearRegistro("documentos", {
       amparoId,
       cumplimientoId,
@@ -263,8 +246,7 @@ export async function adjuntarDocumentoCumplimiento(
 
       ...datosArchivo,
 
-      reemplazaDocumentoId:
-        cumplimiento.documentoId || null,
+      reemplazaDocumentoId: cumplimiento.documentoId || null,
     });
 
     actualizarRegistro("cumplimientos", cumplimientoId, {
@@ -280,7 +262,7 @@ export async function adjuntarDocumentoCumplimiento(
       {
         cumplimientoId,
         documentoId: documento.id,
-      }
+      },
     );
 
     return documento;
@@ -291,14 +273,8 @@ export async function adjuntarDocumentoCumplimiento(
 // ENVIAR CUMPLIMIENTO A FIRMA
 // ============================================================
 
-export function enviarCumplimientoAFirma(
-  amparoId,
-  cumplimientoId
-) {
-  const { detalle, cumplimiento } = obtenerContexto(
-    amparoId,
-    cumplimientoId
-  );
+export function enviarCumplimientoAFirma(amparoId, cumplimientoId) {
+  const { detalle, cumplimiento } = obtenerContexto(amparoId, cumplimientoId);
 
   validarTransicion(cumplimiento, "en-firma");
 
@@ -306,39 +282,28 @@ export function enviarCumplimientoAFirma(
     throw new Error("Registra la acción realizada.");
   }
 
-  if (!expedienteLocalizado(
-    detalle.localizaciones,
-    cumplimientoId
-  )) {
+  if (!expedienteLocalizado(detalle.localizaciones, cumplimientoId)) {
     throw new Error(
-      "Primero debes localizar el expediente de este requerimiento."
+      "Primero debes localizar el expediente de este requerimiento.",
     );
   }
 
-  const documento = obtenerDocumentoActual(
-    detalle,
-    cumplimiento
-  );
+  const documento = obtenerDocumentoActual(detalle, cumplimiento);
 
   if (!documento) {
     throw new Error("Adjunta el documento de cumplimiento.");
   }
 
   return ejecutarOperacion(() => {
+    const actualizado = actualizarRegistro("cumplimientos", cumplimientoId, {
+      estado: "en-firma",
 
-    const actualizado = actualizarRegistro(
-      "cumplimientos",
-      cumplimientoId,
-      {
-        estado: "en-firma",
+      documentoEnviadoId: documento.id,
 
-        documentoEnviadoId: documento.id,
+      enviadoFirmaEn: ahoraISO(),
 
-        enviadoFirmaEn: ahoraISO(),
-
-        enviadoFirmaPor: nombreUsuario(),
-      }
-    );
+      enviadoFirmaPor: nombreUsuario(),
+    });
 
     registrarMovimiento(
       amparoId,
@@ -347,7 +312,7 @@ export function enviarCumplimientoAFirma(
       {
         cumplimientoId,
         documentoId: documento.id,
-      }
+      },
     );
 
     return actualizado;
@@ -363,24 +328,21 @@ export async function registrarCumplimientoFirmado(
   amparoId,
   cumplimientoId,
   datos,
-  archivo
+  archivo,
 ) {
   exigirPermiso();
 
   const datosArchivo = await leerArchivo(archivo);
 
-  const { detalle, cumplimiento } = obtenerContexto(
-    amparoId,
-    cumplimientoId
-  );
+  const { detalle, cumplimiento } = obtenerContexto(amparoId, cumplimientoId);
 
   validarTransicion(cumplimiento, "firmado");
 
   const documentoEnviado = detalle.documentos.find(
-    item =>
+    (item) =>
       mismoId(item.id, cumplimiento.documentoEnviadoId) &&
       mismoId(item.cumplimientoId, cumplimientoId) &&
-      item.dataUrl
+      item.dataUrl,
   );
 
   if (!documentoEnviado) {
@@ -395,11 +357,10 @@ export async function registrarCumplimientoFirmado(
 
   const fechaFirma = validarFecha(
     datos.fechaFirma,
-    cumplimiento.fechaRequerimiento
+    cumplimiento.fechaRequerimiento,
   );
 
   return ejecutarOperacion(() => {
-
     const documento = crearRegistro("documentos", {
       amparoId,
       cumplimientoId,
@@ -414,27 +375,22 @@ export async function registrarCumplimientoFirmado(
 
       ...datosArchivo,
 
-      reemplazaDocumentoId:
-        cumplimiento.documentoId,
+      reemplazaDocumentoId: cumplimiento.documentoId,
     });
 
-    const actualizado = actualizarRegistro(
-      "cumplimientos",
-      cumplimientoId,
-      {
-        estado: "firmado",
+    const actualizado = actualizarRegistro("cumplimientos", cumplimientoId, {
+      estado: "firmado",
 
-        documentoId: documento.id,
+      documentoId: documento.id,
 
-        documentoFirmadoId: documento.id,
+      documentoFirmadoId: documento.id,
 
-        fechaFirma,
+      fechaFirma,
 
-        firmadoPor,
+      firmadoPor,
 
-        origenFirma: "externa",
-      }
-    );
+      origenFirma: "externa",
+    });
 
     registrarMovimiento(
       amparoId,
@@ -443,7 +399,7 @@ export async function registrarCumplimientoFirmado(
       {
         cumplimientoId,
         documentoId: documento.id,
-      }
+      },
     );
 
     return actualizado;
@@ -454,42 +410,29 @@ export async function registrarCumplimientoFirmado(
 // REGISTRAR PRESENTACIÓN ANTE EL JUZGADO
 // ============================================================
 
-export function presentarCumplimiento(
-  amparoId,
-  cumplimientoId,
-  datos
-) {
-  const { detalle, cumplimiento } = obtenerContexto(
-    amparoId,
-    cumplimientoId
-  );
+export function presentarCumplimiento(amparoId, cumplimientoId, datos) {
+  const { detalle, cumplimiento } = obtenerContexto(amparoId, cumplimientoId);
 
   validarTransicion(cumplimiento, "presentado");
 
-  const documento = obtenerDocumentoActual(
-    detalle,
-    cumplimiento
-  );
+  const documento = obtenerDocumentoActual(detalle, cumplimiento);
 
-  if (
-    !documento ||
-    !mismoId(documento.id, cumplimiento.documentoFirmadoId)
-  ) {
+  if (!documento || !mismoId(documento.id, cumplimiento.documentoFirmadoId)) {
     throw new Error("Falta el documento firmado.");
   }
 
   const fechaPresentacion = validarFecha(
     datos.fechaPresentacion,
-    cumplimiento.fechaFirma
+    cumplimiento.fechaFirma,
   );
 
   const referencia = texto(datos.referencia);
 
   const plazo = detalle.plazos.find(
-    item =>
+    (item) =>
       mismoId(item.cumplimientoId, cumplimientoId) &&
       item.tipo === "cumplimiento" &&
-      !["cumplido", "sin-efecto"].includes(item.estado)
+      !["cumplido", "sin-efecto"].includes(item.estado),
   );
 
   if (!plazo) {
@@ -497,27 +440,19 @@ export function presentarCumplimiento(
   }
 
   return ejecutarOperacion(() => {
+    const actualizado = actualizarRegistro("cumplimientos", cumplimientoId, {
+      estado: "presentado",
 
-    const actualizado = actualizarRegistro(
-      "cumplimientos",
-      cumplimientoId,
-      {
-        estado: "presentado",
+      fechaPresentacion,
 
-        fechaPresentacion,
+      referenciaPresentacion: referencia,
 
-        referenciaPresentacion: referencia,
-
-        presentadoPor: nombreUsuario(),
-      }
-    );
+      presentadoPor: nombreUsuario(),
+    });
 
     // Cerrar únicamente el plazo de este requerimiento.
 
-    cumplirPlazo(
-      plazo.id,
-      fechaPresentacion
-    );
+    cumplirPlazo(plazo.id, fechaPresentacion);
 
     registrarMovimiento(
       amparoId,
@@ -526,7 +461,7 @@ export function presentarCumplimiento(
       {
         cumplimientoId,
         plazoId: plazo.id,
-      }
+      },
     );
 
     return actualizado;
@@ -540,19 +475,13 @@ export function presentarCumplimiento(
 export function registrarResultadoCumplimiento(
   amparoId,
   cumplimientoId,
-  datos
+  datos,
 ) {
-  const { cumplimiento } = obtenerContexto(
-    amparoId,
-    cumplimientoId
-  );
+  const { cumplimiento } = obtenerContexto(amparoId, cumplimientoId);
 
   const resultado = texto(datos.resultado);
 
-  if (!existeEnCatalogo(
-    RESULTADOS_CUMPLIMIENTO,
-    resultado
-  )) {
+  if (!existeEnCatalogo(RESULTADOS_CUMPLIMIENTO, resultado)) {
     throw new Error("Selecciona un resultado válido.");
   }
 
@@ -560,7 +489,7 @@ export function registrarResultadoCumplimiento(
 
   const fechaResultado = validarFecha(
     datos.fechaResultado,
-    cumplimiento.fechaPresentacion
+    cumplimiento.fechaPresentacion,
   );
 
   const oficioResultado = texto(datos.oficioResultado);
@@ -568,34 +497,26 @@ export function registrarResultadoCumplimiento(
   const observacionesResultado = texto(datos.observaciones);
 
   return ejecutarOperacion(() => {
+    const actualizado = actualizarRegistro("cumplimientos", cumplimientoId, {
+      estado: resultado,
 
-    const actualizado = actualizarRegistro(
-      "cumplimientos",
-      cumplimientoId,
-      {
-        estado: resultado,
+      resultado,
 
-        resultado,
+      fechaResultado,
 
-        fechaResultado,
+      oficioResultado,
 
-        oficioResultado,
-
-        observacionesResultado,
-      }
-    );
+      observacionesResultado,
+    });
 
     registrarMovimiento(
       amparoId,
       "Resultado de cumplimiento registrado",
-      etiquetaCatalogo(
-        RESULTADOS_CUMPLIMIENTO,
-        resultado
-      ),
+      etiquetaCatalogo(RESULTADOS_CUMPLIMIENTO, resultado),
       {
         cumplimientoId,
         resultado,
-      }
+      },
     );
 
     return actualizado;
@@ -697,10 +618,7 @@ function campoTexto(nombre, etiqueta, obligatorio = false) {
 // ============================================================
 
 function renderDocumento(detalle, cumplimiento) {
-  const documento = obtenerDocumentoActual(
-    detalle,
-    cumplimiento
-  );
+  const documento = obtenerDocumentoActual(detalle, cumplimiento);
 
   if (!documento) {
     return `
@@ -714,9 +632,7 @@ function renderDocumento(detalle, cumplimiento) {
     <div class="ai-gestion-documento">
 
       <i class="fa-solid ${
-        documento.extension === "pdf"
-          ? "fa-file-pdf"
-          : "fa-file-word"
+        documento.extension === "pdf" ? "fa-file-pdf" : "fa-file-word"
       }"></i>
 
       <div>
@@ -724,14 +640,18 @@ function renderDocumento(detalle, cumplimiento) {
         <strong>${e(documento.nombre)}</strong>
 
         <small>
-          ${documento.version === "firmado"
-            ? "Documento firmado"
-            : "Documento de cumplimiento"}
+          ${
+            documento.version === "firmado"
+              ? "Documento firmado"
+              : "Documento de cumplimiento"
+          }
         </small>
 
       </div>
 
-      ${documento.extension === "pdf" ? `
+      ${
+        documento.extension === "pdf"
+          ? `
         <button
           type="button"
           class="mesas-secondary-btn"
@@ -741,7 +661,9 @@ function renderDocumento(detalle, cumplimiento) {
           <i class="fa-solid fa-eye"></i>
           Ver
         </button>
-      ` : ""}
+      `
+          : ""
+      }
 
       <button
         type="button"
@@ -768,10 +690,7 @@ function renderAcciones(detalle, cumplimiento) {
 
   const estado = cumplimiento.estado;
 
-  const documento = obtenerDocumentoActual(
-    detalle,
-    cumplimiento
-  );
+  const documento = obtenerDocumentoActual(detalle, cumplimiento);
 
   // PENDIENTE DE PREPARACIÓN
 
@@ -787,16 +706,13 @@ function renderAcciones(detalle, cumplimiento) {
   // ADJUNTAR Y ENVIAR A FIRMA
 
   if (estado === "en-preparacion") {
-
     const localizado = expedienteLocalizado(
       detalle.localizaciones,
-      cumplimiento.id
+      cumplimiento.id,
     );
 
     const puedeEnviar = Boolean(
-      documento &&
-      localizado &&
-      texto(cumplimiento.accionRealizada)
+      documento && localizado && texto(cumplimiento.accionRealizada),
     );
 
     return `
@@ -804,16 +720,14 @@ function renderAcciones(detalle, cumplimiento) {
 
         <summary>
           <i class="fa-solid fa-paperclip"></i>
-          ${documento
-            ? "Sustituir documento"
-            : "Adjuntar documento"}
+          ${documento ? "Sustituir documento" : "Adjuntar documento"}
         </summary>
 
         ${formulario(
           cumplimiento,
           "adjuntar",
           campoArchivo(),
-          "Guardar documento"
+          "Guardar documento",
         )}
 
       </details>
@@ -831,12 +745,16 @@ function renderAcciones(detalle, cumplimiento) {
 
       </button>
 
-      ${!puedeEnviar ? `
+      ${
+        !puedeEnviar
+          ? `
         <small class="ai-gestion-ayuda">
           Debes localizar el expediente, registrar
           la acción realizada y adjuntar el documento.
         </small>
-      ` : ""}
+      `
+          : ""
+      }
     `;
   }
 
@@ -872,20 +790,13 @@ function renderAcciones(detalle, cumplimiento) {
               Esta acción no genera una firma.
             </div>
 
-            ${campoTexto(
-              "firmadoPor",
-              "Firmado por",
-              true
-            )}
+            ${campoTexto("firmadoPor", "Firmado por", true)}
 
-            ${campoFecha(
-              "fechaFirma",
-              "Fecha de firma"
-            )}
+            ${campoFecha("fechaFirma", "Fecha de firma")}
 
             ${campoArchivo()}
           `,
-          "Registrar documento firmado"
+          "Registrar documento firmado",
         )}
 
       </details>
@@ -911,22 +822,16 @@ function renderAcciones(detalle, cumplimiento) {
           cumplimiento,
           "presentar",
           `
-            ${campoFecha(
-              "fechaPresentacion",
-              "Fecha de presentación"
-            )}
+            ${campoFecha("fechaPresentacion", "Fecha de presentación")}
 
-            ${campoTexto(
-              "referencia",
-              "Referencia o número de acuse"
-            )}
+            ${campoTexto("referencia", "Referencia o número de acuse")}
 
             <div class="ai-local-notice">
               Al registrar la presentación se
               cerrará el plazo de este requerimiento.
             </div>
           `,
-          "Confirmar presentación"
+          "Confirmar presentación",
         )}
 
       </details>
@@ -966,25 +871,21 @@ function renderAcciones(detalle, cumplimiento) {
                   Selecciona...
                 </option>
 
-                ${RESULTADOS_CUMPLIMIENTO.map(item => `
+                ${RESULTADOS_CUMPLIMIENTO.map(
+                  (item) => `
                   <option value="${e(item.clave)}">
                     ${e(item.etiqueta)}
                   </option>
-                `).join("")}
+                `,
+                ).join("")}
 
               </select>
 
             </label>
 
-            ${campoFecha(
-              "fechaResultado",
-              "Fecha de notificación"
-            )}
+            ${campoFecha("fechaResultado", "Fecha de notificación")}
 
-            ${campoTexto(
-              "oficioResultado",
-              "Número de oficio"
-            )}
+            ${campoTexto("oficioResultado", "Número de oficio")}
 
             <label class="ai-local-field">
 
@@ -997,7 +898,7 @@ function renderAcciones(detalle, cumplimiento) {
 
             </label>
           `,
-          "Registrar resultado"
+          "Registrar resultado",
         )}
 
       </details>
@@ -1044,15 +945,41 @@ function renderAcciones(detalle, cumplimiento) {
 
   return "";
 }
+// ============================================================
+// APARTADO DE PLANTILLAS
+// ============================================================
 
+function renderApartadoPlantillas(detalle, cumplimiento) {
+  if (!permiteGestion(detalle)) {
+    return "";
+  }
+
+  if (!["pendiente", "en-preparacion"].includes(cumplimiento.estado)) {
+    return "";
+  }
+
+  return `
+    <details
+      class="ai-cumplimiento-details"
+      data-ai-plantillas-cumplimiento
+      name="ai-plantillas-cumplimiento"
+    >
+
+      <summary>
+        <i class="fa-solid fa-folder-open"></i>
+        Plantillas de cumplimiento
+      </summary>
+
+      <div data-ai-plantillas-slot></div>
+
+    </details>
+  `;
+}
 // ============================================================
 // PANEL DE GESTIÓN
 // ============================================================
 
-export function renderGestionCumplimiento(
-  detalle,
-  cumplimiento
-) {
+export function renderGestionCumplimiento(detalle, cumplimiento) {
   return `
     <section class="ai-gestion-cumplimiento">
 
@@ -1062,72 +989,79 @@ export function renderGestionCumplimiento(
 
       ${renderDocumento(detalle, cumplimiento)}
 
-      ${cumplimiento.fechaFirma ||
+      ${
+        cumplimiento.fechaFirma ||
         cumplimiento.fechaPresentacion ||
-        cumplimiento.fechaResultado ? `
+        cumplimiento.fechaResultado
+          ? `
 
         <div class="ai-detail-grid">
 
-          ${cumplimiento.fechaFirma
-            ? campo(
-                "Fecha de firma",
-                formatDateTime(cumplimiento.fechaFirma)
-              )
-            : ""}
+          ${
+            cumplimiento.fechaFirma
+              ? campo("Fecha de firma", formatDateTime(cumplimiento.fechaFirma))
+              : ""
+          }
 
-          ${cumplimiento.firmadoPor
-            ? campo(
-                "Firmado por",
-                cumplimiento.firmadoPor
-              )
-            : ""}
+          ${
+            cumplimiento.firmadoPor
+              ? campo("Firmado por", cumplimiento.firmadoPor)
+              : ""
+          }
 
-          ${cumplimiento.fechaPresentacion
-            ? campo(
-                "Fecha de presentación",
-                formatDateTime(
-                  cumplimiento.fechaPresentacion
+          ${
+            cumplimiento.fechaPresentacion
+              ? campo(
+                  "Fecha de presentación",
+                  formatDateTime(cumplimiento.fechaPresentacion),
                 )
-              )
-            : ""}
+              : ""
+          }
 
-          ${cumplimiento.referenciaPresentacion
-            ? campo(
-                "Referencia de presentación",
-                cumplimiento.referenciaPresentacion
-              )
-            : ""}
-
-          ${cumplimiento.fechaResultado
-            ? campo(
-                "Fecha del resultado",
-                formatDateTime(
-                  cumplimiento.fechaResultado
+          ${
+            cumplimiento.referenciaPresentacion
+              ? campo(
+                  "Referencia de presentación",
+                  cumplimiento.referenciaPresentacion,
                 )
-              )
-            : ""}
+              : ""
+          }
 
-          ${cumplimiento.oficioResultado
-            ? campo(
-                "Oficio del resultado",
-                cumplimiento.oficioResultado
-              )
-            : ""}
+          ${
+            cumplimiento.fechaResultado
+              ? campo(
+                  "Fecha del resultado",
+                  formatDateTime(cumplimiento.fechaResultado),
+                )
+              : ""
+          }
 
-          ${cumplimiento.observacionesResultado
-            ? campo(
-                "Observaciones del resultado",
-                cumplimiento.observacionesResultado
-              )
-            : ""}
+          ${
+            cumplimiento.oficioResultado
+              ? campo("Oficio del resultado", cumplimiento.oficioResultado)
+              : ""
+          }
+
+          ${
+            cumplimiento.observacionesResultado
+              ? campo(
+                  "Observaciones del resultado",
+                  cumplimiento.observacionesResultado,
+                )
+              : ""
+          }
 
         </div>
 
-      ` : ""}
+      `
+          : ""
+      }
 
-      ${renderAcciones(detalle, cumplimiento)}
+      ${renderApartadoPlantillas(detalle, cumplimiento)}
 
-    </section>
+${renderAcciones(detalle, cumplimiento)}
+
+</section>
   `;
 }
 
@@ -1135,49 +1069,50 @@ export function renderGestionCumplimiento(
 // CONFIGURAR EVENTOS
 // ============================================================
 
-export function configurarGestionCumplimientos(
-  host,
-  detalle,
-  alGuardar
-) {
-
+export function configurarGestionCumplimientos(host, detalle, alGuardar) {
   // VISUALIZAR Y DESCARGAR
 
+      // ==========================================================
+  // CONSULTAR PLANTILLAS DE CUMPLIMIENTO
+  // ==========================================================
+
   host.querySelectorAll(
-    "[data-ai-gestion-documento]"
-  ).forEach(btn => {
+    "[data-ai-plantillas-cumplimiento]"
+  ).forEach(apartado => {
 
-    btn.onclick = () => {
-      try {
+    const cargarPlantillas = () => {
 
-        const accion = btn.dataset.aiGestionDocumento;
+      const contenedor = apartado.querySelector(
+        "[data-ai-plantillas-slot]"
+      );
 
-        const id = btn.dataset.documentoId;
+      renderConsultaPlantillasCumplimientos(
+        contenedor
+      );
 
-        if (accion === "ver") {
-          visualizarDocumento(detalle.amparo.id, id);
-        } else {
-          descargarDocumento(detalle.amparo.id, id);
-        }
-
-      } catch (error) {
-        alert(error.message);
-      }
     };
+
+    apartado.ontoggle = () => {
+
+      if (apartado.open) {
+        cargarPlantillas();
+      }
+
+    };
+
+    if (apartado.open) {
+      cargarPlantillas();
+    }
 
   });
 
   // ENVIAR A FIRMA
 
-  host.querySelectorAll(
-    "[data-ai-enviar-cumplimiento]"
-  ).forEach(btn => {
-
+  host.querySelectorAll("[data-ai-enviar-cumplimiento]").forEach((btn) => {
     btn.onclick = () => {
-
       const confirmado = window.confirm(
         "¿Deseas registrar el envío a firma?\n\n" +
-        "El documento quedará bloqueado para edición."
+          "El documento quedará bloqueado para edición.",
       );
 
       if (!confirmado) return;
@@ -1185,14 +1120,8 @@ export function configurarGestionCumplimientos(
       const id = btn.dataset.aiEnviarCumplimiento;
 
       try {
-
-        enviarCumplimientoAFirma(
-          detalle.amparo.id,
-          id
-        );
-
+        enviarCumplimientoAFirma(detalle.amparo.id, id);
       } catch (error) {
-
         alert(error.message);
 
         return;
@@ -1200,32 +1129,21 @@ export function configurarGestionCumplimientos(
 
       alGuardar?.(id);
     };
-
   });
 
   // FORMULARIOS
 
-  host.querySelectorAll(
-    "[data-ai-gestion-form]"
-  ).forEach(form => {
-
-    form.onsubmit = async event => {
-
+  host.querySelectorAll("[data-ai-gestion-form]").forEach((form) => {
+    form.onsubmit = async (event) => {
       event.preventDefault();
 
-      const error = form.querySelector(
-        ".ai-informe-error"
-      );
+      const error = form.querySelector(".ai-informe-error");
 
-      const boton = form.querySelector(
-        'button[type="submit"]'
-      );
+      const boton = form.querySelector('button[type="submit"]');
 
       const contenidoBoton = boton.innerHTML;
 
-      const datos = Object.fromEntries(
-        new FormData(form)
-      );
+      const datos = Object.fromEntries(new FormData(form));
 
       const id = form.dataset.cumplimientoId;
 
@@ -1234,11 +1152,10 @@ export function configurarGestionCumplimientos(
       error.hidden = true;
 
       if (
-        ["firmado", "presentar", "resultado"]
-          .includes(accion) &&
+        ["firmado", "presentar", "resultado"].includes(accion) &&
         !window.confirm(
           "¿Confirmas que los datos corresponden " +
-          "a la actuación o documento recibido?"
+            "a la actuación o documento recibido?",
         )
       ) {
         return;
@@ -1249,74 +1166,51 @@ export function configurarGestionCumplimientos(
       boton.textContent = "Guardando...";
 
       try {
-
         switch (accion) {
-
           case "adjuntar":
-
             await adjuntarDocumentoCumplimiento(
               detalle.amparo.id,
               id,
-              datos.archivo
+              datos.archivo,
             );
 
             break;
 
           case "firmado":
-
             await registrarCumplimientoFirmado(
               detalle.amparo.id,
               id,
               datos,
-              datos.archivo
+              datos.archivo,
             );
 
             break;
 
           case "presentar":
-
-            presentarCumplimiento(
-              detalle.amparo.id,
-              id,
-              datos
-            );
+            presentarCumplimiento(detalle.amparo.id, id, datos);
 
             break;
 
           case "resultado":
-
-            registrarResultadoCumplimiento(
-              detalle.amparo.id,
-              id,
-              datos
-            );
+            registrarResultadoCumplimiento(detalle.amparo.id, id, datos);
 
             break;
-
         }
-
       } catch (err) {
-
-        error.textContent =
-          err.message || "No se pudo guardar la información.";
+        error.textContent = err.message || "No se pudo guardar la información.";
 
         error.hidden = false;
 
         return;
-
       } finally {
-
         boton.disabled = false;
 
         boton.innerHTML = contenidoBoton;
-
       }
 
       if (form.isConnected) {
         alGuardar?.(id);
       }
-
     };
-
   });
 }

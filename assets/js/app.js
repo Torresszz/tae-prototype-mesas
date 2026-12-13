@@ -604,15 +604,17 @@ const MESA_SCOPED_ROLES = {
       "mesas-amparos-indirectos",
 
 
-    pages: [
+   pages: [
 
-      "mesas-amparos-indirectos",
+  "mesas-amparos-indirectos",
 
-      "mesas-amparos-indirectos-informes",
+  "mesas-amparos-indirectos-informes",
 
-      "mesas-amparos-indirectos-cuadernillo"
+  "mesas-amparos-indirectos-cuadernillo",
 
-    ],
+  "mesas-amparos-indirectos-plantillas"
+
+],
 
 
     nombre:

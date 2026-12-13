@@ -15,6 +15,10 @@ import {
 } from "./store.js";
 
 import {
+  abrirCaratulaIndirectos,
+} from "./caratulaIndirectos.js";
+
+import {
   determinarEstadoAmparo,
   etiquetaEstadoAmparo,
   claseEstado,
@@ -322,14 +326,22 @@ export function renderDetalleAmparo(
 
         </div>
 
-        ${estadoVisual(
-          estado,
-          etiquetaEstadoAmparo(estado)
-        )}
+        <div class="ai-detail-header-actions">
 
-        <!-- RESUMEN GENERAL -->
+  ${estadoVisual(estado, etiquetaEstadoAmparo(estado))}
 
-        <div class="ai-detail-summary">
+  <button
+    type="button"
+    class="mesas-primary-btn"
+    id="aiGenerarCaratula"
+  >
+    <i class="fa-solid fa-file-lines"></i>
+    Generar carátula
+  </button>
+
+</div>
+
+<div class="ai-detail-summary">
 
           ${campo(
             "Expediente laboral",
@@ -655,13 +667,22 @@ export function renderDetalleAmparo(
   // EVENTO DEL BOTÓN VOLVER
   // ========================================================
 
-  host.querySelector(
-    "#aiVolverDetalle"
-  ).onclick = () => {
+ host.querySelector("#aiVolverDetalle").onclick = () =>
+  opciones.alVolver?.();
 
-    volver(opciones);
+const botonCaratula = host.querySelector(
+  "#aiGenerarCaratula"
+);
+
+if (botonCaratula) {
+
+  botonCaratula.onclick = () => {
+
+    abrirCaratulaIndirectos(amparoId);
 
   };
+
+}
 
   // ========================================================
   // EVENTOS DE LAS PESTAÑAS

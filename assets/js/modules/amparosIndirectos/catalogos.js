@@ -45,6 +45,33 @@ export const TIPOS_INFORME = [
 export const SENTIDOS_INFORME = [
   { clave: "cierto", etiqueta: "Acto cierto" },
   { clave: "no-cierto", etiqueta: "Acto no cierto" },
+  {
+    clave: "parcialmente-cierto",
+    etiqueta: "Acto parcialmente cierto",
+  },
+];
+
+// ============================================================
+// AUTORIDADES FIRMANTES
+// ============================================================
+
+export const AUTORIDADES_FIRMANTES = [
+  {
+    clave: "magistrada",
+    etiqueta: "Magistrada",
+  },
+  {
+    clave: "secretario-acuerdos",
+    etiqueta: "Secretario de Acuerdos",
+  },
+  {
+    clave: "secretario-mesa",
+    etiqueta: "Secretario de Mesa",
+  },
+  {
+    clave: "actuario",
+    etiqueta: "Actuario",
+  },
 ];
 
 // ============================================================
@@ -131,18 +158,10 @@ export const TIPOS_PLAZO = [
 // ============================================================
 
 export const UBICACIONES_EXPEDIENTE = [
-  "Oficialía de Partes",
-  "Mesa de Amparos Indirectos",
-  "Mesa de Amparos Directos",
-  "Mesa 1",
-  "Mesa 2",
-  "Mesa 3",
-  "Secretaría de Acuerdos",
-  "Presidencia",
+  "Secretaría",
   "Actuaría",
-  "Laudos",
-  "Archivo",
-  "Otra ubicación",
+  "Proyectos",
+  "Oficialía",
 ];
 
 // ============================================================

@@ -52,6 +52,10 @@ import {
   renderCuadernilloIndirectos,
 } from "./modules/amparosIndirectos/cuadernillo.js";
 
+import {
+  renderPlantillasIndirectos,
+} from "./modules/amparosIndirectos/plantillasIndirectos.js";
+
 // =====================================================
 // RUTAS
 // =====================================================
@@ -87,16 +91,19 @@ const routes = {
   "mesas-amparos-directos":
     "pages/mesas-amparos-directos.html",
 
-  // AMPAROS INDIRECTOS
+ // AMPAROS INDIRECTOS
 
-  "mesas-amparos-indirectos":
-    "pages/mesas-amparos-indirectos.html",
+"mesas-amparos-indirectos":
+  "pages/mesas-amparos-indirectos.html",
 
-  "mesas-amparos-indirectos-informes":
-    "pages/mesas-amparos-indirectos-informes.html",
+"mesas-amparos-indirectos-informes":
+  "pages/mesas-amparos-indirectos-informes.html",
 
-  "mesas-amparos-indirectos-cuadernillo":
-    "pages/mesas-amparos-indirectos-cuadernillo.html",
+"mesas-amparos-indirectos-cuadernillo":
+  "pages/mesas-amparos-indirectos-cuadernillo.html",
+
+"mesas-amparos-indirectos-plantillas":
+  "pages/mesas-amparos-indirectos-plantillas.html",
 
   // ACTUARÍA
 
@@ -433,25 +440,32 @@ function initializePage(page) {
       break;
 
     // ================================================
-    // AMPAROS INDIRECTOS - CUADERNILLO
-    // ================================================
+// AMPAROS INDIRECTOS - CUADERNILLO
+// ================================================
 
-    case "mesas-amparos-indirectos-cuadernillo":
+case "mesas-amparos-indirectos-cuadernillo":
 
-      initAmparosIndirectos();
+  initAmparosIndirectos();
 
-      renderCuadernilloIndirectos();
+  renderCuadernilloIndirectos();
 
-      break;
+  break;
 
-    default:
+// ================================================
+// AMPAROS INDIRECTOS - PLANTILLAS
+// ================================================
 
-      console.warn(
-        "Página sin inicialización específica:",
-        page
-      );
+case "mesas-amparos-indirectos-plantillas":
 
-      break;
+  initAmparosIndirectos();
+
+  renderPlantillasIndirectos(
+    document.getElementById("aiPlantillas")
+  );
+
+  break;
+
+default:
 
   }
 }
