@@ -56,6 +56,7 @@ export const SECCION_ACUERDO = "acuerdo-ampara-protege";
 const EFECTOS = [
   { clave: "nuevo-laudo", etiqueta: "Nuevo Laudo" },
   { clave: "reposicion", etiqueta: "Reposición" },
+  { clave: "sin-reposicion", etiqueta: "Sin reposición" },
   { clave: "caducar", etiqueta: "Caducar" },
   { clave: "sin-efecto-caducidad", etiqueta: "Dejar sin efecto caducidad" },
 ];
@@ -75,6 +76,9 @@ const DEPARTAMENTOS_DESTINO = [
   "Actuaría",
   "Archivo",
 ];
+
+// Efectos que requieren laudo (muestran su sección en «Acordar»)
+const EFECTOS_CON_LAUDO = ["nuevo-laudo", "sin-reposicion", "caducar"];
 
 let aviso = null; // { tipo: "ok" | "error", texto }
 let borrador = {
@@ -192,6 +196,26 @@ async function subirASeccion(id, seccion, archivo) {
       subidoPor: nombreUsuario(),
     };
     logSeg(s, `Ampara y protege: documento cargado (${archivo.name})`);
+  });
+  if (previoId) borrarDocumento(previoId);
+  return { ok: true };
+}
+
+// Guarda el laudo del amparo (reemplaza el anterior).
+async function subirLaudo(id, archivo) {
+  const resultado = await guardarArchivo(archivo);
+  if (!resultado.ok) return resultado;
+  let previoId = "";
+  actualizarSeg(id, (s) => {
+    const a = apDe(s);
+    previoId = a.laudo?.documentoId || "";
+    a.laudo = {
+      documentoId: resultado.documento.id,
+      archivo: archivo.name,
+      subidoEn: ahoraISO(),
+      subidoPor: nombreUsuario(),
+    };
+    logSeg(s, `Ampara y protege: laudo cargado (${archivo.name})`);
   });
   if (previoId) borrarDocumento(previoId);
   return { ok: true };
@@ -342,7 +366,7 @@ export function renderAmparaProtege(host, deps = {}) {
       case "defectos":
         if (
           !window.confirm(
-            "¿Marcar «Defectos en el cumplimiento»? El proceso vuelve a la etapa de subir un laudo.",
+            "¿Marcar «Amparo no cumplido»? El proceso vuelve a la etapa de subir un laudo.",
           )
         ) {
           break;
@@ -362,12 +386,12 @@ export function renderAmparaProtege(host, deps = {}) {
           a.fase = "laudo";
           logSeg(
             s,
-            "Ampara y protege: defectos en el cumplimiento; se solicita un nuevo laudo",
+            "Ampara y protege: amparo no cumplido; se solicita un nuevo laudo",
           );
         });
         aviso = {
           tipo: "ok",
-          texto: "Defectos registrados. Sube un nuevo laudo.",
+          texto: "Amparo marcado como no cumplido. Sube un nuevo laudo.",
         };
         refrescar();
         break;
@@ -514,6 +538,11 @@ function htmlAcciones(seg, id) {
     );
   }
 
+  const cumplimiento =
+    boton("cumplido", "fa-circle-check", "Amparo cumplido", {
+      primario: ap.fase === "respuesta",
+    }) + boton("defectos", "fa-circle-xmark", "Amparo no cumplido");
+
   switch (ap.fase) {
     case "laudo": {
       const hayLaudo = tieneDoc(ap.laudo);
@@ -526,33 +555,31 @@ function htmlAcciones(seg, id) {
         },
       );
       return ap.efecto === "caducar"
-        ? subir
+        ? subir + cumplimiento
         : subir +
             boton("enviar-laudo", "fa-paper-plane", "Enviar laudo al TCC", {
               primario: hayLaudo,
               off: !hayLaudo,
               titulo: hayLaudo ? "" : "Sube primero el laudo",
-            });
+            }) +
+            cumplimiento;
     }
     case "espera-tcc":
-      return boton("respuesta-tcc", "fa-inbox", "Respuesta del TCC recibida", {
-        primario: true,
-      });
-    case "respuesta":
       return (
-        boton("cumplido", "fa-circle-check", "Cumplido", { primario: true }) +
-        boton(
-          "defectos",
-          "fa-triangle-exclamation",
-          "Defectos en el cumplimiento",
-        )
+        boton("respuesta-tcc", "fa-inbox", "Respuesta del TCC recibida", {
+          primario: true,
+        }) + cumplimiento
       );
+    case "respuesta":
+      return cumplimiento;
     case "cumplido":
       return `<span class="mesas-stage-badge mamp-ok">${ap.listaNumero ? `Lista #${escapeHTML(ap.listaNumero)}` : "Cumplido"}</span>`;
     case "completado":
-      return boton("archivar", "fa-box-archive", "Enviar a archivo", {
-        primario: true,
-      });
+      return (
+        boton("archivar", "fa-box-archive", "Enviar a archivo", {
+          primario: true,
+        }) + cumplimiento
+      );
     case "acuerdo":
       return boton("subir-acuerdo", "fa-file-arrow-up", "Subir acuerdo", {
         primario: true,
@@ -613,6 +640,30 @@ function abrirAcordar(id, refrescar) {
         }
       </section>`;
   };
+
+  const laudo = seg.amparaProtege?.laudo;
+  const hayLaudo = tieneDoc(laudo);
+  const bloqueLaudo = `
+      <section class="mampd-rad-seccion" id="apLaudoBox"
+        ${EFECTOS_CON_LAUDO.includes(borrador.efecto) ? "" : "hidden"}>
+        <strong>Laudo</strong>
+        <p class="mamp-note">Puedes subirlo ahora o después · .pdf o .docx, máximo ${DOCUMENTO_MAX_MB} MB.</p>
+        <div class="mesas-actions">
+          <label class="mesas-secondary-btn mampd-upload-btn" for="apArchivo-laudo">
+            <i class="fa-solid fa-paperclip"></i> ${hayLaudo ? "Reemplazar" : "Subir laudo"}
+            <input type="file" id="apArchivo-laudo" data-ap-laudo accept=".pdf,.docx" hidden>
+          </label>
+          <button type="button" class="mesas-secondary-btn" data-ap-plantillas="ampara-y-protege">
+            <i class="fa-regular fa-file-lines"></i> Plantillas
+          </button>
+        </div>
+        ${
+          hayLaudo
+            ? `<small class="mampd-pend-sub">${escapeHTML(laudo.archivo || "")}</small>
+               ${htmlVistaPreviaDocumento({ documentoId: laudo.documentoId })}`
+            : ""
+        }
+      </section>`;
 
   showModal(`
     <div class="mesas-modal-shell mampd-cuad-modal" id="apAcordarModal">
@@ -682,6 +733,7 @@ function abrirAcordar(id, refrescar) {
 
         ${bloqueDoc(SECCION_ACUERDO, "acuerdo", "Acuerdo", "ampara-y-protege")}
         ${bloqueDoc(SECCION_OFICIO, "oficio", "Oficio para el TCC", "oficios")}
+        ${bloqueLaudo}
         <section class="mampd-rad-seccion" id="apPlantillas"></section>
         <p class="mesas-fase6-error" id="apError" hidden></p>
       </div>
@@ -719,6 +771,9 @@ function abrirAcordar(id, refrescar) {
     modal.querySelector("#apComentariosReposicionBox").hidden =
       borrador.efecto !== "reposicion";
     modal.querySelector("#apDestinoBox").hidden = !requiereDestino;
+    modal.querySelector("#apLaudoBox").hidden = !EFECTOS_CON_LAUDO.includes(
+      borrador.efecto,
+    );
   };
 
   modal.querySelector("#apDestino").onchange = (e) => {
@@ -736,10 +791,12 @@ function abrirAcordar(id, refrescar) {
   });
 
   modal.addEventListener("change", async (evento) => {
-    const input = evento.target.closest("[data-ap-subir]");
+    const input = evento.target.closest("[data-ap-subir], [data-ap-laudo]");
     const archivo = input?.files?.[0];
     if (!archivo) return;
-    const resultado = await subirASeccion(id, input.dataset.apSubir, archivo);
+    const resultado = input.hasAttribute("data-ap-laudo")
+      ? await subirLaudo(id, archivo)
+      : await subirASeccion(id, input.dataset.apSubir, archivo);
     if (!resultado.ok) {
       input.value = "";
       return error(resultado.error);
@@ -859,8 +916,9 @@ function aplicarEfecto(id, efecto, destino, comentarios = "") {
       // El expediente se considera terminado en este módulo.
       s.etapa = "archivo";
     } else {
-      // Nuevo Laudo / Caducar mantienen su comportamiento actual
-      a.fase = "laudo";
+      // Nuevo Laudo / Sin reposición / Caducar: Caducar queda completado si ya hay laudo
+      a.fase =
+        efecto === "caducar" && tieneDoc(a.laudo) ? "completado" : "laudo";
     }
 
     logSeg(
