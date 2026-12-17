@@ -41,6 +41,20 @@ const USERS_KEY = "usuarios";
 
 const USERS = [
 
+
+    // ========================================================
+    // PROYECTOS
+    // Solo puede ver su módulo de Proyectos
+    // ========================================================
+    {
+    email: "proyectos@example",
+    password: "123",
+    nombre: "Proyectos",
+    rol: "proyectos",
+    area: "Proyectos de laudo",
+    paginaInicial: "proyectos"
+},
+
     // ========================================================
     // ADMINISTRADOR
     // Usuarios, catálogos y su propio panel
@@ -437,43 +451,35 @@ export function requireSession() {
 }
 
 
+
 // ============================================================
 // PERMISOS POR PÁGINA
 // ============================================================
 
-export function canAccessPage(
-    page
-) {
+export function canAccessPage(page) {
 
-    const session =
-        getSession();
-
+    const session = getSession();
 
     if (!session) {
-
         return false;
-
     }
 
-
-    const requestedPage =
-        String(
-            page || ""
-        )
+    const requestedPage = String(page || "")
         .trim()
         .toLowerCase();
 
     // ========================================================
-    // PERFIL: cualquier usuario con sesión ve el suyo
+    // PERFIL
     // ========================================================
+
     if (requestedPage === "perfil") {
         return true;
     }
 
     // ========================================================
-    // ADMINISTRADOR: su panel, usuarios y catálogos
-    // Las páginas de administración son solo suyas.
+    // ADMINISTRADOR
     // ========================================================
+
     if (session.rol === "admin") {
         return PAGINAS_ADMIN.includes(requestedPage);
     }
@@ -482,27 +488,36 @@ export function canAccessPage(
         return false;
     }
 
+    // ========================================================
+    // PROYECTOS DE LAUDO
+    // ========================================================
+
+    const paginasProyectos = [
+        "proyectos",
+        "proyectos-presidencia",
+        "proyectos-aclaraciones"
+    ];
+
+    if (session.rol === "proyectos") {
+        return paginasProyectos.includes(requestedPage);
+    }
+
+    // Los demás usuarios no pueden acceder a Proyectos.
+
+    if (paginasProyectos.includes(requestedPage)) {
+        return false;
+    }
 
     // ========================================================
     // USUARIO MESA
-    // SOLO PUEDE VER MESAS
     // ========================================================
 
-    if (
-        session.rol ===
-        "mesa"
-    ) {
-
-        return (
-            requestedPage ===
-            "mesas"
-        );
-
+    if (session.rol === "mesa") {
+        return requestedPage === "mesas";
     }
 
-
-        // ========================================================
-    // PRESIDENCIA: SOLO MESAS (AHÍ FIRMA)
+    // ========================================================
+    // PRESIDENCIA
     // ========================================================
 
     if (session.rol === "presidencia") {
@@ -510,41 +525,43 @@ export function canAccessPage(
     }
 
     // ========================================================
-    // MESA DE AMPAROS: SOLO SU MÓDULO
+    // AMPAROS DIRECTOS
     // ========================================================
 
     if (session.rol === "amparos-directos") {
         return requestedPage === "mesas-amparos-directos";
     }
+
     // ========================================================
-    // ACTUARÍA: SOLO SU MÓDULO
+    // ACTUARÍA
     // ========================================================
+
     if (session.rol === "actuaria") {
         return requestedPage === "actuaria";
     }
 
+    // ========================================================
+    // AMPAROS INDIRECTOS
+    // ========================================================
+
     if (session.rol === "amparos-indirectos") {
 
-    const paginasPermitidas = [
-        "mesas-amparos-indirectos",
-        "mesas-amparos-indirectos-informes",
-        "mesas-amparos-indirectos-cuadernillo",
-        "mesas-amparos-indirectos-plantillas"
-    ];
+        const paginasPermitidas = [
+            "mesas-amparos-indirectos",
+            "mesas-amparos-indirectos-informes",
+            "mesas-amparos-indirectos-cuadernillo",
+            "mesas-amparos-indirectos-plantillas"
+        ];
 
-    return paginasPermitidas.includes(
-        requestedPage
-    );
-}
+        return paginasPermitidas.includes(requestedPage);
+    }
+
     // ========================================================
     // OFICIALÍA DE PARTES
-    // PUEDE VER TODO MENOS MESAS NI MESA DE AMPAROS
     // ========================================================
 
-    if (
-        session.rol ===
-        "oficialia"
-    ) {
+    if (session.rol === "oficialia") {
+
         return (
             requestedPage !== "mesas" &&
             requestedPage !== "actuaria" &&
@@ -552,10 +569,8 @@ export function canAccessPage(
         );
     }
 
-
     // ========================================================
     // OTROS ROLES FUTUROS
-    // Por ahora permitimos acceso.
     // ========================================================
 
     return true;
@@ -623,6 +638,9 @@ export function getHomePage() {
     ) {
         return "dashboard";
     }
+    if (session.rol === "proyectos") {
+    return "proyectos";
+}
 
 
     return (
@@ -784,6 +802,23 @@ export function getUsuarios() {
             guardarUsuarios(lista);
         }
     }
+
+    // Usuario de Proyectos: agregar una sola vez.
+
+if (!localStorage.getItem("usuarioProyectosAgregado")) {
+
+    if (!lista.some(user => user.rol === "proyectos")) {
+
+        lista = [
+            ...lista,
+            { ...USERS.find(user => user.rol === "proyectos") }
+        ];
+
+        guardarUsuarios(lista);
+    }
+
+    localStorage.setItem("usuarioProyectosAgregado", "1");
+}
 
     // Siempre debe existir al menos un administrador.
     if (!lista.some(user => user.rol === "admin")) {

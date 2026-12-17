@@ -564,6 +564,20 @@ function setupPerfil() {
 
 const MESA_SCOPED_ROLES = {
 
+    proyectos: {
+    page: "proyectos",
+
+    pages: [
+      "proyectos",
+      "proyectos-presidencia",
+      "proyectos-aclaraciones"
+    ],
+
+    nombre: "Proyectos",
+    area: "Proyectos de laudo",
+    iniciales: "PR"
+  },
+
   presidencia: {
 
     page:
@@ -747,6 +761,13 @@ function applyAccessControl() {
 
   }
 
+  // Ocultar Proyectos a los demás usuarios.
+
+if (currentSession?.rol !== "proyectos") {
+  document
+    .querySelectorAll('.nav-item[data-page^="proyectos"]')
+    .forEach(button => button.remove());
+}
 
   const scoped =
     currentSession &&

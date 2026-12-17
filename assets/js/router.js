@@ -4,6 +4,7 @@
 // =====================================================
 
 import { renderExpedientes } from "./modules/expedientes.js";
+import { initProyectos } from "./modules/proyectos/index.js";
 import { renderDemandas } from "./modules/demandas.js";
 import { initAmparosPage } from "./modules/amparos.js";
 import { renderExhortos } from "./modules/exhortos.js";
@@ -12,15 +13,9 @@ import { renderOficios } from "./modules/oficios.js";
 import { renderRegistral } from "./modules/registral.js";
 import { initHistorico } from "./modules/historico.js";
 
-import {
-  renderCatalogos,
-  initCatalogos,
-} from "./modules/catalogos.js";
+import { renderCatalogos, initCatalogos } from "./modules/catalogos.js";
 
-import {
-  renderAdminDashboard,
-  renderUsuarios,
-} from "./modules/admin.js";
+import { renderAdminDashboard, renderUsuarios } from "./modules/admin.js";
 
 import { renderPerfil } from "./modules/perfil.js";
 import { renderAdminListas } from "./modules/adminListas.js";
@@ -31,9 +26,7 @@ import { renderActuaria } from "./modules/actuaria.js";
 // AMPAROS DIRECTOS
 // =====================================================
 
-import {
-  renderMesasAmparos,
-} from "./modules/mesasAmparos.js";
+import { renderMesasAmparos } from "./modules/mesasAmparos.js";
 
 // =====================================================
 // AMPAROS INDIRECTOS
@@ -44,24 +37,17 @@ import {
   initAmparosIndirectos,
 } from "./modules/amparosIndirectos/index.js";
 
-import {
-  renderConsultaInformes,
-} from "./modules/amparosIndirectos/consultas.js";
+import { renderConsultaInformes } from "./modules/amparosIndirectos/consultas.js";
 
-import {
-  renderCuadernilloIndirectos,
-} from "./modules/amparosIndirectos/cuadernillo.js";
+import { renderCuadernilloIndirectos } from "./modules/amparosIndirectos/cuadernillo.js";
 
-import {
-  renderPlantillasIndirectos,
-} from "./modules/amparosIndirectos/plantillasIndirectos.js";
+import { renderPlantillasIndirectos } from "./modules/amparosIndirectos/plantillasIndirectos.js";
 
 // =====================================================
 // RUTAS
 // =====================================================
 
 const routes = {
-
   dashboard: "components/dashboard.html",
 
   expedientes: "pages/expedientes.html",
@@ -88,38 +74,42 @@ const routes = {
 
   // AMPAROS DIRECTOS
 
-  "mesas-amparos-directos":
-    "pages/mesas-amparos-directos.html",
+  "mesas-amparos-directos": "pages/mesas-amparos-directos.html",
 
- // AMPAROS INDIRECTOS
+  // AMPAROS INDIRECTOS
 
-"mesas-amparos-indirectos":
-  "pages/mesas-amparos-indirectos.html",
+  "mesas-amparos-indirectos": "pages/mesas-amparos-indirectos.html",
 
-"mesas-amparos-indirectos-informes":
-  "pages/mesas-amparos-indirectos-informes.html",
+  "mesas-amparos-indirectos-informes":
+    "pages/mesas-amparos-indirectos-informes.html",
 
-"mesas-amparos-indirectos-cuadernillo":
-  "pages/mesas-amparos-indirectos-cuadernillo.html",
+  "mesas-amparos-indirectos-cuadernillo":
+    "pages/mesas-amparos-indirectos-cuadernillo.html",
 
-"mesas-amparos-indirectos-plantillas":
-  "pages/mesas-amparos-indirectos-plantillas.html",
+  "mesas-amparos-indirectos-plantillas":
+    "pages/mesas-amparos-indirectos-plantillas.html",
+
+  // PROYECTOS DE LAUDO
+
+  proyectos: "pages/proyectos.html",
+
+  "proyectos-presidencia": "pages/proyectos-presidencia.html",
+
+  "proyectos-aclaraciones": "pages/proyectos-aclaraciones.html",
 
   // ACTUARÍA
-
   actuaria: "pages/actuaria.html",
 
   // ADMINISTRACIÓN
 
   admin: "pages/admin.html",
 
-    usuarios: "pages/usuarios.html",
+  usuarios: "pages/usuarios.html",
   "admin-listas": "pages/admin-listas.html",
 
   // PERFIL
 
   perfil: "pages/perfil.html",
-
 };
 
 // =====================================================
@@ -127,16 +117,10 @@ const routes = {
 // =====================================================
 
 export async function navigate(page) {
-
-  const container = document.getElementById(
-    "content-container"
-  );
+  const container = document.getElementById("content-container");
 
   if (!container) {
-
-    console.error(
-      "No existe el elemento #content-container"
-    );
+    console.error("No existe el elemento #content-container");
 
     return;
   }
@@ -144,17 +128,12 @@ export async function navigate(page) {
   const file = routes[page];
 
   if (!file) {
-
-    console.error(
-      "Ruta no encontrada:",
-      page
-    );
+    console.error("Ruta no encontrada:", page);
 
     return;
   }
 
   try {
-
     // ================================================
     // CARGAR HTML
     // ================================================
@@ -162,11 +141,7 @@ export async function navigate(page) {
     const response = await fetch(file);
 
     if (!response.ok) {
-
-      throw new Error(
-        `Error HTTP ${response.status} al cargar ${file}`
-      );
-
+      throw new Error(`Error HTTP ${response.status} al cargar ${file}`);
     }
 
     const html = await response.text();
@@ -177,14 +152,10 @@ export async function navigate(page) {
     // ACTIVAR PÁGINA
     // ================================================
 
-    const pageElement = container.querySelector(
-      ".page"
-    );
+    const pageElement = container.querySelector(".page");
 
     if (pageElement) {
-
       pageElement.classList.add("active");
-
     }
 
     // ================================================
@@ -204,13 +175,8 @@ export async function navigate(page) {
     // ================================================
 
     window.scrollTo(0, 0);
-
   } catch (error) {
-
-    console.error(
-      "Error al cargar la página:",
-      error
-    );
+    console.error("Error al cargar la página:", error);
 
     container.innerHTML = `
 
@@ -235,7 +201,6 @@ export async function navigate(page) {
       </div>
 
     `;
-
   }
 }
 
@@ -244,19 +209,14 @@ export async function navigate(page) {
 // =====================================================
 
 function initializePage(page) {
-
   switch (page) {
-
     // ================================================
     // DASHBOARD
     // ================================================
 
     case "dashboard":
-
       if (window.initDashboardPage) {
-
         window.initDashboardPage();
-
       }
 
       break;
@@ -266,7 +226,6 @@ function initializePage(page) {
     // ================================================
 
     case "expedientes":
-
       renderExpedientes();
 
       break;
@@ -276,7 +235,6 @@ function initializePage(page) {
     // ================================================
 
     case "demandas":
-
       renderDemandas();
 
       break;
@@ -286,7 +244,6 @@ function initializePage(page) {
     // ================================================
 
     case "amparos":
-
       initAmparosPage();
 
       break;
@@ -296,7 +253,6 @@ function initializePage(page) {
     // ================================================
 
     case "exhortos":
-
       renderExhortos();
 
       break;
@@ -306,7 +262,6 @@ function initializePage(page) {
     // ================================================
 
     case "promociones":
-
       renderPromociones();
 
       break;
@@ -316,7 +271,6 @@ function initializePage(page) {
     // ================================================
 
     case "registral":
-
       renderRegistral();
 
       break;
@@ -326,7 +280,6 @@ function initializePage(page) {
     // ================================================
 
     case "oficios":
-
       renderOficios();
 
       break;
@@ -336,7 +289,6 @@ function initializePage(page) {
     // ================================================
 
     case "historico":
-
       initHistorico();
 
       break;
@@ -346,7 +298,6 @@ function initializePage(page) {
     // ================================================
 
     case "catalogos":
-
       renderCatalogos();
 
       break;
@@ -356,21 +307,18 @@ function initializePage(page) {
     // ================================================
 
     case "admin":
-
       renderAdminDashboard();
 
       initCatalogos().then(renderAdminDashboard);
 
       break;
 
-        case "usuarios":
-
+    case "usuarios":
       renderUsuarios();
 
       break;
 
     case "admin-listas":
-
       renderAdminListas();
 
       break;
@@ -380,7 +328,6 @@ function initializePage(page) {
     // ================================================
 
     case "perfil":
-
       renderPerfil();
 
       break;
@@ -390,7 +337,6 @@ function initializePage(page) {
     // ================================================
 
     case "mesas":
-
       renderMesas();
 
       break;
@@ -400,17 +346,26 @@ function initializePage(page) {
     // ================================================
 
     case "mesas-amparos-directos":
-
       renderMesasAmparos();
 
       break;
 
-    // ================================================
+    // =====================================================
+    // PROYECTOS DE LAUDO
+    // =====================================================
+
+    case "proyectos":
+    case "proyectos-presidencia":
+    case "proyectos-aclaraciones":
+      initProyectos();
+
+      break;
+
+    // =====================================================
     // ACTUARÍA
-    // ================================================
+    // =====================================================
 
     case "actuaria":
-
       renderActuaria();
 
       break;
@@ -420,7 +375,6 @@ function initializePage(page) {
     // ================================================
 
     case "mesas-amparos-indirectos":
-
       initAmparosIndirectos();
 
       renderAmparosIndirectosInicio();
@@ -432,7 +386,6 @@ function initializePage(page) {
     // ================================================
 
     case "mesas-amparos-indirectos-informes":
-
       initAmparosIndirectos();
 
       renderConsultaInformes();
@@ -440,33 +393,28 @@ function initializePage(page) {
       break;
 
     // ================================================
-// AMPAROS INDIRECTOS - CUADERNILLO
-// ================================================
+    // AMPAROS INDIRECTOS - CUADERNILLO
+    // ================================================
 
-case "mesas-amparos-indirectos-cuadernillo":
+    case "mesas-amparos-indirectos-cuadernillo":
+      initAmparosIndirectos();
 
-  initAmparosIndirectos();
+      renderCuadernilloIndirectos();
 
-  renderCuadernilloIndirectos();
+      break;
 
-  break;
+    // ================================================
+    // AMPAROS INDIRECTOS - PLANTILLAS
+    // ================================================
 
-// ================================================
-// AMPAROS INDIRECTOS - PLANTILLAS
-// ================================================
+    case "mesas-amparos-indirectos-plantillas":
+      initAmparosIndirectos();
 
-case "mesas-amparos-indirectos-plantillas":
+      renderPlantillasIndirectos(document.getElementById("aiPlantillas"));
 
-  initAmparosIndirectos();
+      break;
 
-  renderPlantillasIndirectos(
-    document.getElementById("aiPlantillas")
-  );
-
-  break;
-
-default:
-
+    default:
   }
 }
 
@@ -475,19 +423,12 @@ default:
 // =====================================================
 
 function setActiveMenu(page) {
-
-  document.querySelectorAll(
-    ".nav-item[data-page]"
-  ).forEach(item => {
-
+  document.querySelectorAll(".nav-item[data-page]").forEach((item) => {
     item.classList.toggle(
-
       "active",
 
-      item.dataset.page === page
-
+      item.dataset.page === page,
     );
-
   });
 
   // ================================================
@@ -495,17 +436,11 @@ function setActiveMenu(page) {
   // ================================================
 
   if (page !== "mesas") {
-
-    document.querySelectorAll(
-      ".mesas-sidebar-item.active"
-    ).forEach(item => {
-
+    document.querySelectorAll(".mesas-sidebar-item.active").forEach((item) => {
       item.classList.remove("active");
 
       item.removeAttribute("aria-current");
-
     });
-
   }
 
   // ================================================
@@ -513,17 +448,11 @@ function setActiveMenu(page) {
   // ================================================
 
   if (page !== "mesas-amparos-directos") {
-
-    document.querySelectorAll(
-      ".mampd-sidebar-item.active"
-    ).forEach(item => {
-
+    document.querySelectorAll(".mampd-sidebar-item.active").forEach((item) => {
       item.classList.remove("active");
 
       item.removeAttribute("aria-current");
-
     });
-
   }
 }
 
@@ -532,15 +461,11 @@ function setActiveMenu(page) {
 // =====================================================
 
 export function initRouter() {
-
   document.addEventListener(
     "click",
 
-    event => {
-
-      const link = event.target.closest(
-        ".nav-item[data-page]"
-      );
+    (event) => {
+      const link = event.target.closest(".nav-item[data-page]");
 
       if (!link) return;
 
@@ -549,8 +474,6 @@ export function initRouter() {
       const page = link.dataset.page;
 
       navigate(page);
-
-    }
-
+    },
   );
 }
