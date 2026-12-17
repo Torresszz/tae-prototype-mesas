@@ -1,10 +1,47 @@
 
 // ============================================================
 // MÓDULO DE PROYECTOS DE LAUDO
-// assets/js/modules/proyectos/index.js
 // ============================================================
 
-import { renderProyectosInicio } from "./inicio.js";
+import {
+  renderProyectosInicio,
+} from "./inicio.js";
+
+import {
+  renderProyectosPresidencia,
+} from "./presidencia.js";
+
+import {
+  renderProyectosAclaraciones,
+} from "./aclaraciones.js";
+
+import {
+  renderDetalleProyecto,
+} from "./detalle.js";
+
+// ============================================================
+// LISTADO Y NAVEGACIÓN DE ACLARACIONES
+// ============================================================
+
+function abrirListadoAclaraciones() {
+
+  renderProyectosAclaraciones(id => {
+
+    renderDetalleProyecto(id, {
+
+      hostId: "proyectosAclaraciones",
+
+      pestana: "aclaraciones",
+
+      etiquetaVolver: "Volver a Aclaraciones",
+
+      alVolver: abrirListadoAclaraciones,
+
+    });
+
+  });
+
+}
 
 // ============================================================
 // INICIALIZAR MÓDULO
@@ -12,73 +49,27 @@ import { renderProyectosInicio } from "./inicio.js";
 
 export function initProyectos() {
 
-  const inicio = document.getElementById(
-    "proyectosInicio"
-  );
-
-  const presidencia = document.getElementById(
-    "proyectosPresidencia"
-  );
-
-  const aclaraciones = document.getElementById(
-    "proyectosAclaraciones"
-  );
-
-  // ========================================================
   // INICIO
-  // ========================================================
 
-  if (inicio) {
+  if (document.getElementById("proyectosInicio")) {
 
     renderProyectosInicio();
 
   }
 
-  // ========================================================
   // PRESIDENCIA
-  // ========================================================
 
-  if (presidencia) {
+  if (document.getElementById("proyectosPresidencia")) {
 
-    presidencia.innerHTML = `
-
-      <div class="proyecto-empty">
-
-        <i class="fa-solid fa-scale-balanced"></i>
-
-        <strong>Presidencia</strong>
-
-        <p>
-          Los proyectos enviados a revisión aparecerán aquí.
-        </p>
-
-      </div>
-
-    `;
+    renderProyectosPresidencia();
 
   }
 
-  // ========================================================
   // ACLARACIONES
-  // ========================================================
 
-  if (aclaraciones) {
+  if (document.getElementById("proyectosAclaraciones")) {
 
-    aclaraciones.innerHTML = `
-
-      <div class="proyecto-empty">
-
-        <i class="fa-solid fa-file-lines"></i>
-
-        <strong>Aclaraciones</strong>
-
-        <p>
-          Las aclaraciones de laudo aparecerán aquí.
-        </p>
-
-      </div>
-
-    `;
+    abrirListadoAclaraciones();
 
   }
 

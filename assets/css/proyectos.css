@@ -742,3 +742,26 @@
   }
 
 }
+/* ============================================================
+   ACCIONES DEL DETALLE
+============================================================ */
+
+.proyecto-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.proyecto-detail-actions button {
+  min-height: 40px;
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
+.proyecto-form-shell .proyecto-field input[readonly] {
+  background: #f5f7fa;
+  color: #64748b;
+  cursor: default;
+}

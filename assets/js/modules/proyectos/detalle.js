@@ -5,9 +5,7 @@
 
 import { escapeHTML } from "../../utils.js";
 
-import {
-  obtenerProyecto,
-} from "./store.js";
+import { obtenerProyecto } from "./store.js";
 
 import {
   PROYECTISTAS,
@@ -18,23 +16,45 @@ import {
   etiquetaCatalogo,
 } from "./catalogos.js";
 
-const e = escapeHTML;
+import {
+  abrirEdicionProyecto,
+} from "../../forms/proyectoForm.js";
+
+import {
+  renderRevisionProyecto,
+  configurarRevisionProyecto,
+} from "./revision.js";
+
+import {
+  renderEmisionProyecto,
+  configurarEmisionProyecto,
+} from "./emision.js";
+
+import {
+  renderAclaracionesProyecto,
+  configurarAclaracionesProyecto,
+} from "./aclaraciones.js";
+
+import {
+  renderBitacoraProyecto,
+  configurarBitacoraProyecto,
+} from "./bitacora.js";
+
+const e = valor => escapeHTML(String(valor ?? ""));
 
 // ============================================================
 // UTILIDADES
 // ============================================================
 
-function fecha(valor) {
+function fecha(v) {
 
-  if (!valor) return "Pendiente";
-
-  const partes = String(valor)
-    .slice(0, 10)
-    .split("-");
-
-  if (partes.length !== 3) return "—";
-
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  return v
+    ? String(v)
+        .slice(0, 10)
+        .split("-")
+        .reverse()
+        .join("/")
+    : "Pendiente";
 
 }
 
@@ -59,7 +79,11 @@ function seccion(titulo, contenido) {
 
       <h2>${e(titulo)}</h2>
 
-      ${contenido}
+      <div class="proyecto-detail-grid">
+
+        ${contenido}
+
+      </div>
 
     </section>
   `;
@@ -70,17 +94,20 @@ function seccion(titulo, contenido) {
 // RENDER PRINCIPAL
 // ============================================================
 
-export function renderDetalleProyecto(id, opciones = {}) {
+export function renderDetalleProyecto(
+  id,
+  opciones = {}
+) {
 
   const host = document.getElementById(
-    "proyectosInicio"
+    opciones.hostId || "proyectosInicio"
   );
 
   if (!host) return;
 
-  const proyecto = obtenerProyecto(id);
+  const p = obtenerProyecto(id);
 
-  if (!proyecto) {
+  if (!p) {
 
     alert("No se encontró el proyecto.");
 
@@ -90,7 +117,7 @@ export function renderDetalleProyecto(id, opciones = {}) {
 
   }
 
-  // Ocultar encabezado de Inicio.
+  // OCULTAR ENCABEZADO PRINCIPAL
 
   const encabezado = host
     .closest(".proyecto-page")
@@ -100,11 +127,17 @@ export function renderDetalleProyecto(id, opciones = {}) {
     encabezado.hidden = true;
   }
 
-  let pestanaActiva = PESTANAS_PROYECTO.some(
-    item => item.clave === opciones.pestana
+  // PESTAÑA ACTIVA
+
+  let activa = PESTANAS_PROYECTO.some(
+    x => x.clave === opciones.pestana
   )
     ? opciones.pestana
     : "datos";
+
+  // ========================================================
+  // ESTRUCTURA DEL DETALLE
+  // ========================================================
 
   host.innerHTML = `
 
@@ -122,7 +155,9 @@ export function renderDetalleProyecto(id, opciones = {}) {
 
           <i class="fa-solid fa-arrow-left"></i>
 
-          Volver a Inicio
+          ${e(
+            opciones.etiquetaVolver || "Volver a Inicio"
+          )}
 
         </button>
 
@@ -137,25 +172,25 @@ export function renderDetalleProyecto(id, opciones = {}) {
         <div>
 
           <h1>
-            Expediente ${e(proyecto.expediente)}
+
+            Expediente ${e(p.expediente)}
+
           </h1>
 
           <p>
-            ${e(proyecto.actor)}
-            contra
-            ${e(proyecto.demandado)}
+
+            ${e(p.actor)} contra ${e(p.demandado)}
+
           </p>
 
         </div>
 
-        <span class="proyecto-status proyecto-status-${
-          e(proyecto.ubicacion)
-        }">
+        <span class="proyecto-status proyecto-status-${e(p.ubicacion)}">
 
           ${e(
             etiquetaCatalogo(
               UBICACIONES_PROYECTO,
-              proyecto.ubicacion
+              p.ubicacion
             )
           )}
 
@@ -170,16 +205,17 @@ export function renderDetalleProyecto(id, opciones = {}) {
         role="tablist"
       >
 
-        ${PESTANAS_PROYECTO.map(item => `
+        ${PESTANAS_PROYECTO.map(x => `
 
           <button
             type="button"
             class="proyecto-tab"
-            data-proyecto-detail-tab="${e(item.clave)}"
+            data-proyecto-detail-tab="${e(x.clave)}"
             role="tab"
+            aria-selected="false"
           >
 
-            ${e(item.etiqueta)}
+            ${e(x.etiqueta)}
 
           </button>
 
@@ -199,6 +235,28 @@ export function renderDetalleProyecto(id, opciones = {}) {
 
   `;
 
+  const contenido = host.querySelector(
+    "#proyectoDetalleContenido"
+  );
+
+  // ========================================================
+  // REFRESCAR DETALLE
+  // ========================================================
+
+  function refrescar(pestana) {
+
+    if (!contenido.isConnected) return;
+
+    renderDetalleProyecto(id, {
+
+      ...opciones,
+
+      pestana,
+
+    });
+
+  }
+
   // ========================================================
   // ACTUALIZAR PESTAÑA
   // ========================================================
@@ -209,35 +267,138 @@ export function renderDetalleProyecto(id, opciones = {}) {
       "[data-proyecto-detail-tab]"
     ).forEach(btn => {
 
-      const activo =
-        btn.dataset.proyectoDetailTab === pestanaActiva;
+      const seleccionado =
+        btn.dataset.proyectoDetailTab === activa;
 
-      btn.classList.toggle("active", activo);
+      btn.classList.toggle(
+        "active",
+        seleccionado
+      );
 
       btn.setAttribute(
         "aria-selected",
-        String(activo)
+        String(seleccionado)
       );
 
     });
 
-    const proyectoActual = obtenerProyecto(id);
+    const actual = obtenerProyecto(id);
 
-    if (!proyectoActual) return;
-
-    const contenido = host.querySelector(
-      "#proyectoDetalleContenido"
-    );
+    if (!actual) return;
 
     contenido.innerHTML = renderContenido(
-      pestanaActiva,
-      proyectoActual
+      activa,
+      actual
     );
+
+    // ======================================================
+    // DATOS Y CALENDARIO
+    // ======================================================
+
+    if (activa === "datos") {
+
+      const editar = contenido.querySelector(
+        "#proyectoEditarDatos"
+      );
+
+      if (editar) {
+
+        editar.onclick = event => {
+
+          event.preventDefault();
+
+          event.stopPropagation();
+
+          try {
+
+            abrirEdicionProyecto(
+              id,
+              () => refrescar("datos")
+            );
+
+          } catch (err) {
+
+            console.error(
+              "Error al abrir la edición:",
+              err
+            );
+
+            alert(err.message);
+
+          }
+
+        };
+
+      }
+
+    // ======================================================
+    // REVISIÓN
+    // ======================================================
+
+    } else if (activa === "revision") {
+
+      configurarRevisionProyecto(
+
+        contenido,
+
+        actual,
+
+        () => refrescar("revision")
+
+      );
+
+    // ======================================================
+    // EMISIÓN Y ACTUARÍA
+    // ======================================================
+
+    } else if (activa === "emision") {
+
+      configurarEmisionProyecto(
+
+        contenido,
+
+        actual,
+
+        () => refrescar("emision")
+
+      );
+
+    // ======================================================
+    // ACLARACIONES
+    // ======================================================
+
+    } else if (activa === "aclaraciones") {
+
+      configurarAclaracionesProyecto(
+
+        contenido,
+
+        actual,
+
+        () => refrescar("aclaraciones")
+
+      );
+
+    // ======================================================
+    // BITÁCORA
+    // ======================================================
+
+    } else if (activa === "bitacora") {
+
+      configurarBitacoraProyecto(
+
+        contenido,
+
+        actual
+
+      );
+
+    }
 
   }
 
   // ========================================================
-  // EVENTOS
+  // BOTÓN VOLVER
   // ========================================================
 
   host.querySelector(
@@ -248,9 +409,23 @@ export function renderDetalleProyecto(id, opciones = {}) {
       encabezado.hidden = false;
     }
 
-    opciones.alVolver?.();
+    if (opciones.alVolver) {
+
+      opciones.alVolver();
+
+    } else {
+
+      document.querySelector(
+        '.nav-item[data-page="proyectos"]'
+      )?.click();
+
+    }
 
   };
+
+  // ========================================================
+  // EVENTOS DE PESTAÑAS
+  // ========================================================
 
   host.querySelectorAll(
     "[data-proyecto-detail-tab]"
@@ -258,8 +433,7 @@ export function renderDetalleProyecto(id, opciones = {}) {
 
     btn.onclick = () => {
 
-      pestanaActiva =
-        btn.dataset.proyectoDetailTab;
+      activa = btn.dataset.proyectoDetailTab;
 
       actualizarPestana();
 
@@ -274,42 +448,32 @@ export function renderDetalleProyecto(id, opciones = {}) {
 }
 
 // ============================================================
-// DISTRIBUCIÓN DEL CONTENIDO
+// DISTRIBUCIÓN DE CONTENIDOS
 // ============================================================
 
-function renderContenido(pestana, proyecto) {
+function renderContenido(pestana, p) {
 
   switch (pestana) {
 
-    case "datos":
-      return renderDatosGenerales(proyecto);
-
     case "revision":
-      return vistaTemporal(
-        "Revisión del proyecto",
-        "fa-scale-balanced"
-      );
+
+      return renderRevisionProyecto(p);
 
     case "emision":
-      return vistaTemporal(
-        "Emisión y Actuaría",
-        "fa-file-signature"
-      );
+
+      return renderEmisionProyecto(p);
 
     case "aclaraciones":
-      return vistaTemporal(
-        "Aclaraciones del laudo",
-        "fa-file-lines"
-      );
+
+      return renderAclaracionesProyecto(p);
 
     case "bitacora":
-      return vistaTemporal(
-        "Bitácora de movimientos",
-        "fa-clock-rotate-left"
-      );
+
+      return renderBitacoraProyecto(p);
 
     default:
-      return renderDatosGenerales(proyecto);
+
+      return renderDatosGenerales(p);
 
   }
 
@@ -319,49 +483,62 @@ function renderContenido(pestana, proyecto) {
 // DATOS GENERALES
 // ============================================================
 
-function renderDatosGenerales(proyecto) {
+function renderDatosGenerales(p) {
 
   return `
 
     ${seccion(
+
       "Datos generales",
-      `
-        <div class="proyecto-detail-grid">
 
-          ${campo(
-            "Proyectista",
-            etiquetaCatalogo(
-              PROYECTISTAS,
-              proyecto.proyectista
-            )
-          )}
+      campo(
+        "Proyectista",
+        etiquetaCatalogo(
+          PROYECTISTAS,
+          p.proyectista
+        )
+      ) +
 
-          ${campo(
-            "Fecha de turno",
-            fecha(proyecto.fechaTurno)
-          )}
+      campo(
+        "Fecha de turno",
+        fecha(p.fechaTurno)
+      ) +
 
-          ${campo(
-            "Origen",
-            etiquetaCatalogo(
-              ORIGENES_PROYECTO,
-              proyecto.origen
-            )
-          )}
+      campo(
+        "Origen",
+        etiquetaCatalogo(
+          ORIGENES_PROYECTO,
+          p.origen
+        )
+      ) +
 
-          ${campo(
-            "Ubicación",
-            etiquetaCatalogo(
-              UBICACIONES_PROYECTO,
-              proyecto.ubicacion
-            )
-          )}
+      campo(
+        "Ubicación",
+        etiquetaCatalogo(
+          UBICACIONES_PROYECTO,
+          p.ubicacion
+        )
+      )
 
-        </div>
-      `
     )}
 
-    ${renderCalendario(proyecto)}
+    ${renderCalendario(p)}
+
+    <div class="proyecto-detail-actions">
+
+      <button
+        type="button"
+        class="mesas-primary-btn"
+        id="proyectoEditarDatos"
+      >
+
+        <i class="fa-solid fa-pen-to-square"></i>
+
+        Editar datos y calendario
+
+      </button>
+
+    </div>
 
   `;
 
@@ -371,90 +548,72 @@ function renderDatosGenerales(proyecto) {
 // CALENDARIO
 // ============================================================
 
-function renderCalendario(proyecto) {
+function renderCalendario(p) {
 
-  const calendario = proyecto.calendario || {};
+  const c = p.calendario || {};
 
   const revision = etiquetaCatalogo(
+
     ESTADOS_REVISION,
-    proyecto.revision?.estado || "pendiente"
+
+    p.revision?.estado || "pendiente"
+
   );
 
-  if (proyecto.origen === "agenda") {
+  // ========================================================
+  // ORIGEN: AGENDA
+  // ========================================================
+
+  if (p.origen === "agenda") {
 
     return seccion(
+
       "Calendario del proyecto",
-      `
-        <div class="proyecto-detail-grid">
 
-          ${campo(
-            "Fecha agendada",
-            fecha(calendario.fechaAgendada)
-          )}
+      campo(
+        "Fecha agendada",
+        fecha(c.fechaAgendada)
+      ) +
 
-          ${campo(
-            "Revisión de Presidencia",
-            revision
-          )}
+      campo(
+        "Revisión de Presidencia",
+        revision
+      )
 
-        </div>
-      `
     );
 
   }
 
+  // ========================================================
+  // ORIGEN: AMPARO INDIRECTO
+  // ========================================================
+
   return seccion(
+
     "Calendario del amparo",
-    `
-      <div class="proyecto-detail-grid">
 
-        ${campo(
-          "Admisión",
-          fecha(calendario.fechaAdmision)
-        )}
+    campo(
+      "Admisión",
+      fecha(c.fechaAdmision)
+    ) +
 
-        ${campo(
-          "Ejecutoria",
-          fecha(calendario.fechaEjecutoria)
-        )}
+    campo(
+      "Ejecutoria",
+      fecha(c.fechaEjecutoria)
+    ) +
 
-        ${campo(
-          "Cumplimiento",
-          calendario.fechaCumplimiento
-            ? fecha(calendario.fechaCumplimiento)
-            : "Pendiente de recibir"
-        )}
+    campo(
+      "Cumplimiento",
+      c.fechaCumplimiento
+        ? fecha(c.fechaCumplimiento)
+        : "Pendiente de recibir"
+    ) +
 
-        ${campo(
-          "Revisión de Presidencia",
-          revision
-        )}
+    campo(
+      "Revisión de Presidencia",
+      revision
+    )
 
-      </div>
-    `
   );
-
-}
-
-// ============================================================
-// VISTAS TEMPORALES
-// ============================================================
-
-function vistaTemporal(titulo, icono) {
-
-  return `
-    <div class="proyecto-empty">
-
-      <i class="fa-solid ${e(icono)}"></i>
-
-      <strong>${e(titulo)}</strong>
-
-      <p>
-        Este apartado se habilitará durante
-        las siguientes etapas.
-      </p>
-
-    </div>
-  `;
 
 }
