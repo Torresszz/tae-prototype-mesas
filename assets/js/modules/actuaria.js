@@ -3,46 +3,51 @@
 // assets/js/modules/actuaria.js
 //
 // Flujo de trabajo (documento "Actuaría - Flujo de Trabajo"):
-//   1. Recepción de expedientes: llegan en listados internos de
-//      Secretaría de Acuerdos, Proyectos y Amparos Directos.
-//   2. Registro y control interno: se verifica número, procedencia y
-//      datos del listado; queda constancia de recepción.
-//   3. Distribución a secretarios actuarios: de pares, de nones o de
-//      amparos.
+//   1. Recepción de expedientes en listados internos de Secretaría de
+//      Acuerdos, Proyectos y Amparos Directos. Al recibir se registra la
+//      ubicación física (anaquel) de cada expediente.
+//   2. Control interno: listas de recepción y de devolución con número
+//      de lista consecutivo de Actuaría.
+//   3. Distribución a los actuarios. Cada actuario pertenece a una mesa:
+//      Mesa 1, Mesa 2, Amparos Directos o Amparos Indirectos. Lo que
+//      manda Mesa 3 va al actuario de Mesa 1 o de Mesa 2 según el número
+//      (impar = Mesa 1, par = Mesa 2).
 //   4. Práctica de notificaciones y diligencias.
-//   5. Devolución del expediente con sus constancias al área que
-//      corresponda (Archivo, Mesa de Acuerdos, Proyectos, Amparos) y
-//      constancia de entrega.
+//   5. Devolución de varios expedientes a la vez (fojas y observaciones
+//      de cada uno), que queda como lista de devolución en el control
+//      interno.
+//
+// Además:
+//   - Directorio de abogados (actor y demandado) por expediente. Se
+//     registra cuando Actuaría recibe el auto de radicación.
+//   - Pestaña Registral: diligencias de cotejo e inspección de los
+//     expedientes registrales (sindicatos).
+//   - Alertas por expediente tomadas de un catálogo que administra
+//     Actuaría; quedan en el expediente como estatus hasta atenderlas.
 //
 // De dónde salen los "Por recibir" (no se duplican datos):
-//   - Secretaría de Acuerdos: todo lo que la mesa pasó a Actuaría
+//   - Secretaría de Acuerdos: lo que la mesa pasó a Actuaría
 //     (estado "en-actuaria") en Expedientes, Demanda, Promociones,
 //     Calificación y Exhortos.
-//   - Amparos Directos: amparos con ubicación Actuaría
-//     (mesasAmparosSeguimiento[id].actuaria.activo).
-//   - Proyectos: PENDIENTE (el apartado aún no tiene contenido).
+//   - Amparos Directos: mesasAmparosSeguimiento[id].actuaria.activo.
+//   - Proyectos: laudos y acuerdos de aclaración con fecha de remisión
+//     a Actuaría.
+//   - Amparos Indirectos: PENDIENTE, ese módulo todavía no envía
+//     expedientes a Actuaría.
 //
 // Datos propios (localStorage):
-//   actuariaExpedientes = [{ id, clave, fuente, fuenteId, expediente,
-//     procedencia, mesa, actor, demandado, acuerdo, listaNumero,
-//     tipoNotificacion, estado: "por-distribuir"|"en-diligencia"|"devuelto",
-//     recibidoEn, recibidoPor, constanciaRecepcion, grupo, actuario,
-//     asignadoEn, diligencias: [...], devolucion: {...}, historial: [...] }]
-//   actuariaConstancias = [{ id, folio, tipo: "recepcion"|"entrega",
-//     fecha, area, expedientes: [], usuario, observaciones }]
-//
-// ⚠️ Interpretaciones (el módulo aún no está definido por el equipo):
-//   - Al devolver a "Archivo" o "Mesa de Acuerdos" un asunto de
-//     Secretaría de Acuerdos, su estado cambia como si la mesa hubiera
-//     usado "Pasar a Archivo" o "Regresar a Mesa".
-//   - Devolver a "Amparos" o "Proyectos" solo queda registrado; Amparos
-//     Directos sigue usando su propio "Regresar de Actuaría".
-//   - Para devolver se pide al menos una diligencia registrada.
+//   actuariaExpedientes     registros recibidos (asignación, diligencias,
+//                           ubicación, devolución, historial)
+//   actuariaConstancias     listas de recepción y de devolución
+//   actuariaDirectorio      { [expediente]: { actor, demandado } } abogados
+//   actuariaAlertas         { [expediente]: [alertas] }
+//   actuariaCatalogoAlertas [ "texto de la alerta", ... ]
+//   actuariaRegistrales     { [demandaId]: [diligencias registrales] }
 // ============================================================
 
 import { getData, saveData } from "../storage.js";
 import { createId, escapeHTML, todayISO } from "../utils.js";
-import { getSession, getUsuariosPublicos } from "../auth.js";
+import { getSession } from "../auth.js";
 import { showModal, closeForm } from "../forms/formHelper.js";
 import {
   aplicarAccion,
@@ -56,14 +61,23 @@ import { etiquetaTipoNotificacion } from "./mesas/expedienteExtras.js";
 
 const KEY = "actuariaExpedientes";
 const KEY_CONSTANCIAS = "actuariaConstancias";
+const KEY_DIRECTORIO = "actuariaDirectorio";
+const KEY_ALERTAS = "actuariaAlertas";
+const KEY_CATALOGO_ALERTAS = "actuariaCatalogoAlertas";
+const KEY_REGISTRALES = "actuariaRegistrales";
 
 export const PROCEDENCIAS = ["Secretaría de Acuerdos", "Proyectos", "Amparos Directos"];
 
+// Cada actuario pertenece a una mesa.
 export const GRUPOS = {
-  pares: "Actuarios de pares",
-  nones: "Actuarios de nones",
-  amparos: "Actuarios de amparos",
+  mesa1: "Actuario de Mesa 1",
+  mesa2: "Actuario de Mesa 2",
+  directos: "Actuario de Amparos Directos",
+  indirectos: "Actuario de Amparos Indirectos",
 };
+
+// Registros guardados con la clasificación anterior.
+const GRUPOS_ANTERIORES = { nones: "mesa1", pares: "mesa2", amparos: "directos" };
 
 export const DESTINOS_DEVOLUCION = ["Archivo", "Mesa de Acuerdos", "Proyectos", "Amparos"];
 
@@ -84,21 +98,38 @@ export const RESULTADOS_DILIGENCIA = {
   otro: "Otro",
 };
 
+export const TIPOS_DILIGENCIA_REGISTRAL = {
+  cotejo: "Cotejo",
+  inspeccion: "Inspección",
+};
+
 const FUENTES = {
   seguimiento: "Expediente",
-  demanda: "Demanda",
+  demanda: "Auto de radicación",
   promocion: "Promoción",
   calificacion: "Calificación",
   exhorto: "Exhorto",
   amparo: "Amparo directo",
+  laudo: "Laudo",
+  aclaracion: "Aclaración de laudo",
+};
+
+const SENTIDOS = {
+  absolutorio: "absolutorio",
+  condenatorio: "condenatorio",
+  caducidad: "de caducidad",
+  procedente: "procedente",
+  improcedente: "improcedente",
 };
 
 const VISTAS = [
-  { clave: "recibir", etiqueta: "Por recibir", paso: 1 },
-  { clave: "constancias", etiqueta: "Control interno", paso: 2 },
-  { clave: "distribuir", etiqueta: "Por distribuir", paso: 3 },
-  { clave: "diligencias", etiqueta: "Notificaciones y diligencias", paso: 4 },
-  { clave: "devueltos", etiqueta: "Devueltos", paso: 5 },
+  { clave: "recibir", etiqueta: "Por recibir", paso: "1" },
+  { clave: "constancias", etiqueta: "Control interno", paso: "2" },
+  { clave: "distribuir", etiqueta: "Por distribuir", paso: "3" },
+  { clave: "diligencias", etiqueta: "Notificaciones y diligencias", paso: "4" },
+  { clave: "devueltos", etiqueta: "Devueltos", paso: "5" },
+  { clave: "registral", etiqueta: "Registral", icono: "fa-file-signature" },
+  { clave: "directorio", etiqueta: "Directorio", icono: "fa-address-book" },
 ];
 
 let vistaActiva = "recibir";
@@ -151,6 +182,12 @@ function formatFecha(valor) {
       });
 }
 
+const textoONada = (valor) => (String(valor ?? "").trim() ? String(valor).trim() : "—");
+
+export function normalizarGrupo(grupo) {
+  return GRUPOS_ANTERIORES[grupo] || grupo || "";
+}
+
 export function getRegistros() {
   return lista(KEY);
 }
@@ -163,20 +200,20 @@ function getConstancias() {
   return lista(KEY_CONSTANCIAS);
 }
 
-// Folio consecutivo por tipo y año: ACT-R-0001/2026 o ACT-E-0001/2026.
-function nuevaConstancia(tipo, datos) {
+// Número de lista consecutivo de Actuaría, por tipo y año:
+// lista de recepción 1/2026, 2/2026... y lista de devolución 1/2026...
+function nuevaLista(tipo, datos) {
   const constancias = getConstancias();
   const anio = new Date().getFullYear();
-  const prefijo = tipo === "recepcion" ? "ACT-R" : "ACT-E";
-  const consecutivo =
-    constancias.filter((c) => c.tipo === tipo && c.anio === anio).length + 1;
+  const numero =
+    constancias.filter((c) => tipoLista(c) === tipo && c.anio === anio).length + 1;
 
   const constancia = {
     id: createId(),
     tipo,
     anio,
-    consecutivo,
-    folio: `${prefijo}-${String(consecutivo).padStart(4, "0")}/${anio}`,
+    numero,
+    numeroLista: `${numero}/${anio}`,
     fecha: new Date().toISOString(),
     usuario: usuario(),
     ...datos,
@@ -188,17 +225,91 @@ function nuevaConstancia(tipo, datos) {
   return constancia;
 }
 
-// Grupo sugerido: amparos, o pares / nones según el número.
+// Las constancias del 11 de diciembre usaban "entrega" y folio ACT-.
+const tipoLista = (c) => (c.tipo === "entrega" ? "devolucion" : c.tipo);
+const numeroDeLista = (c) => c.numeroLista || c.folio || "—";
+
+const etiquetaLista = (tipo) =>
+  tipo === "recepcion" ? "Lista de recepción" : "Lista de devolución";
+
+// Grupo sugerido: Amparos Directos, o el actuario de la mesa. Lo que
+// viene de Mesa 3 (o sin mesa, como Proyectos) va a Mesa 1 o Mesa 2
+// según el número: impar = Mesa 1, par = Mesa 2.
 export function grupoSugerido(item) {
   if (item.fuente === "amparo" || item.procedencia === "Amparos Directos") {
-    return "amparos";
+    return "directos";
   }
+
+  if (Number(item.mesa) === 1) return "mesa1";
+  if (Number(item.mesa) === 2) return "mesa2";
 
   const { consecutivo } = parseNumeroExpediente(item.expediente);
 
   if (!consecutivo) return "";
 
-  return consecutivo % 2 === 0 ? "pares" : "nones";
+  return consecutivo % 2 === 0 ? "mesa2" : "mesa1";
+}
+
+// ------------------------------------------------------------
+// DIRECTORIO, ALERTAS Y REGISTRALES
+// ------------------------------------------------------------
+
+export function getDirectorio() {
+  return mapa(KEY_DIRECTORIO);
+}
+
+function abogadosDe(expediente) {
+  return getDirectorio()[expediente] || null;
+}
+
+function guardarAbogados(expediente, datos) {
+  const directorio = getDirectorio();
+
+  directorio[expediente] = {
+    ...datos,
+    actualizadoEn: new Date().toISOString(),
+    actualizadoPor: usuario(),
+  };
+
+  saveData(KEY_DIRECTORIO, directorio);
+}
+
+export function getCatalogoAlertas() {
+  return lista(KEY_CATALOGO_ALERTAS);
+}
+
+function alertasDe(expediente) {
+  const alertas = mapa(KEY_ALERTAS)[expediente];
+
+  return Array.isArray(alertas) ? alertas : [];
+}
+
+export function alertasActivas(expediente) {
+  return alertasDe(expediente).filter((a) => !a.atendida);
+}
+
+function guardarAlertas(expediente, alertas) {
+  const todas = mapa(KEY_ALERTAS);
+
+  todas[expediente] = alertas;
+  saveData(KEY_ALERTAS, todas);
+}
+
+function getRegistralesActuaria() {
+  return mapa(KEY_REGISTRALES);
+}
+
+// Expedientes registrales: demandas que Oficialía capturó con el
+// Órgano Registral (consecutivo REG-001/AAAA).
+function expedientesRegistrales() {
+  const diligencias = getRegistralesActuaria();
+
+  return lista("demandas")
+    .filter((d) => d.organo === "Registral")
+    .map((d) => ({
+      demanda: d,
+      diligencias: Array.isArray(diligencias[d.id]) ? diligencias[d.id] : [],
+    }));
 }
 
 // ------------------------------------------------------------
@@ -308,27 +419,75 @@ export function pendientesDeRecibir() {
     });
   });
 
-  // PENDIENTE: "Proyectos" se agrega cuando exista su apartado.
+  // Proyectos: laudos y acuerdos de aclaración remitidos a Actuaría.
+  lista("proyectos").forEach((proyecto) => {
+    const base = {
+      expediente: proyecto.expediente,
+      procedencia: "Proyectos",
+      mesa: null,
+      actor: proyecto.actor || partesDe(proyecto.expediente).actor,
+      demandado: proyecto.demandado || partesDe(proyecto.expediente).demandado,
+      listaNumero: null,
+    };
+    const laudo = proyecto.laudo || {};
+
+    if (laudo.fechaRemisionActuaria) {
+      pendientes.push({
+        ...base,
+        clave: `laudo:${proyecto.id}:${laudo.fechaRemisionActuaria}`,
+        fuente: "laudo",
+        fuenteId: proyecto.id,
+        acuerdo: `Laudo${laudo.sentido ? ` ${SENTIDOS[laudo.sentido] || laudo.sentido}` : ""}${
+          laudo.fechaEmision ? ` emitido el ${formatFecha(laudo.fechaEmision)}` : ""
+        }.`,
+      });
+    }
+
+    (Array.isArray(proyecto.aclaraciones) ? proyecto.aclaraciones : []).forEach((a) => {
+      if (!a?.fechaRemisionActuaria) return;
+
+      pendientes.push({
+        ...base,
+        clave: `aclaracion:${proyecto.id}:${a.id}:${a.fechaRemisionActuaria}`,
+        fuente: "aclaracion",
+        fuenteId: `${proyecto.id}:${a.id}`,
+        acuerdo: `Acuerdo de aclaración de laudo${a.sentido ? ` (${SENTIDOS[a.sentido] || a.sentido})` : ""}.`,
+      });
+    });
+  });
+
+  // PENDIENTE: Amparos Indirectos todavía no envía expedientes a Actuaría.
 
   return pendientes
     .filter((item) => !recibidas.has(item.clave))
     .map((item) => ({
       ...item,
       tipoNotificacion:
-        item.fuente === "amparo" ? "" : etiquetaTipoNotificacion(item.expediente),
+        ["amparo", "laudo", "aclaracion"].includes(item.fuente)
+          ? ""
+          : etiquetaTipoNotificacion(item.expediente),
     }));
 }
 
-function recibirListado(procedencia, claves) {
+// ubicaciones = { [clave]: "Anaquel ..." }
+function recibirListado(procedencia, ubicaciones) {
+  const claves = Object.keys(ubicaciones);
   const porRecibir = pendientesDeRecibir().filter(
     (item) => item.procedencia === procedencia && claves.includes(item.clave),
   );
 
   if (!porRecibir.length) return null;
 
-  const constancia = nuevaConstancia("recepcion", {
+  const constancia = nuevaLista("recepcion", {
     area: procedencia,
     expedientes: porRecibir.map((item) => item.expediente),
+    detalle: porRecibir.map((item) => ({
+      expediente: item.expediente,
+      actor: item.actor,
+      demandado: item.demandado,
+      ubicacion: ubicaciones[item.clave],
+      observaciones: item.acuerdo,
+    })),
   });
 
   const ahora = new Date().toISOString();
@@ -341,14 +500,15 @@ function recibirListado(procedencia, claves) {
       estado: "por-distribuir",
       recibidoEn: ahora,
       recibidoPor: usuario(),
-      constanciaRecepcion: constancia.folio,
+      listaRecepcion: constancia.numeroLista,
+      ubicacion: ubicaciones[item.clave],
       grupo: "",
       actuario: "",
       diligencias: [],
       historial: [
         {
           fecha: ahora,
-          movimiento: `Recibido de ${procedencia} (constancia ${constancia.folio})`,
+          movimiento: `Recibido de ${procedencia} (lista de recepción ${constancia.numeroLista}); ubicación: ${ubicaciones[item.clave]}`,
           usuario: usuario(),
         },
       ],
@@ -363,10 +523,6 @@ function recibirListado(procedencia, claves) {
 // ------------------------------------------------------------
 // 3. DISTRIBUCIÓN
 // ------------------------------------------------------------
-
-function actuariosDisponibles() {
-  return getUsuariosPublicos().filter((u) => u.rol === "actuaria");
-}
 
 function actualizarRegistro(id, cambios, movimiento) {
   const registros = getRegistros();
@@ -394,7 +550,7 @@ function devolverEnOrigen(registro, destino) {
   const accion =
     destino === "Archivo" ? "archivar" : destino === "Mesa de Acuerdos" ? "regresar-mesa" : "";
 
-  if (!accion || registro.fuente === "amparo") return false;
+  if (!accion || ["amparo", "laudo", "aclaracion"].includes(registro.fuente)) return false;
 
   const movimiento = `Actuaría devuelve el expediente a ${destino}`;
   const opciones = { movimiento, usuario: usuario() };
@@ -441,31 +597,46 @@ function contadores(pendientes, registros) {
     diligencias: registros.filter((r) => r.estado === "en-diligencia").length,
     devueltos: registros.filter((r) => r.estado === "devuelto").length,
     constancias: getConstancias().length,
+    registral: expedientesRegistrales().length,
+    directorio: Object.keys(getDirectorio()).length,
   };
 }
 
-function coincide(item) {
+function coincideTexto(...valores) {
   const termino = busqueda.trim().toLowerCase();
 
   if (!termino) return true;
 
-  return [item.expediente, item.actor, item.demandado, item.actuario, item.procedencia]
-    .join(" ")
-    .toLowerCase()
-    .includes(termino);
+  return valores.join(" ").toLowerCase().includes(termino);
+}
+
+const coincide = (item) =>
+  coincideTexto(item.expediente, item.actor, item.demandado, item.actuario, item.procedencia, item.ubicacion);
+
+function renderAlertas(expediente) {
+  return alertasActivas(expediente)
+    .map(
+      (a) =>
+        `<span class="actuaria-tag alerta" title="Desde ${escapeHTML(formatFecha(a.fecha))}"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHTML(a.alerta)}</span>`,
+    )
+    .join(" ");
 }
 
 function celdaExpediente(item) {
+  const sinAbogados = item.fuente === "demanda" && !abogadosDe(item.expediente);
+
   return `
     <strong class="mesas-expediente-number">${escapeHTML(item.expediente)}</strong>
     <small class="actuaria-sub">${escapeHTML(FUENTES[item.fuente] || item.fuente)}${
       item.mesa ? ` · Mesa ${item.mesa}` : ""
-    }${item.listaNumero ? ` · Lista ${item.listaNumero}` : ""}</small>
+    }${item.listaNumero ? ` · Lista de acuerdos ${item.listaNumero}` : ""}</small>
     ${
       item.tipoNotificacion === "Requiere notificación personal"
         ? `<span class="actuaria-tag personal">Notificación personal</span>`
         : ""
-    }`;
+    }
+    ${sinAbogados && item.id ? `<span class="actuaria-tag pendiente">Registrar abogados</span>` : ""}
+    ${renderAlertas(item.expediente)}`;
 }
 
 function vacio(texto) {
@@ -489,17 +660,18 @@ function renderRecibir(pendientes) {
     if (!deArea.length) return "";
 
     return `
-      <section class="mesas-secretaria-table-card actuaria-listado">
+      <section class="mesas-secretaria-table-card actuaria-listado" data-act-listado="${escapeHTML(procedencia)}">
         <header class="actuaria-listado-header">
           <div>
             <strong>Listado de ${escapeHTML(procedencia)}</strong>
-            <span>${deArea.length} expediente(s). Marca los que verificaste (número, procedencia y datos del listado).</span>
+            <span>${deArea.length} expediente(s). Marca los que verificaste (número, procedencia y datos del listado) e indica en qué anaquel queda cada uno.</span>
           </div>
           <button type="button" class="mesas-primary-btn" data-act-accion="recibir-listado"
             data-procedencia="${escapeHTML(procedencia)}">
             <i class="fa-solid fa-inbox"></i> Recibir listado
           </button>
         </header>
+        <p class="mesas-fase6-error actuaria-error-listado" hidden></p>
         <div class="mesas-table-wrapper">
           <table class="mesas-fase6-table">
             <thead>
@@ -508,7 +680,8 @@ function renderRecibir(pendientes) {
                 <th>Expediente</th>
                 <th>Actor</th>
                 <th>Demandado</th>
-                <th>Acuerdo / motivo</th>
+                <th>Extracto del acuerdo</th>
+                <th>Ubicación (anaquel)</th>
               </tr>
             </thead>
             <tbody>
@@ -517,12 +690,13 @@ function renderRecibir(pendientes) {
                   (item) => `
                 <tr>
                   <td><input type="checkbox" checked data-act-verificado="${escapeHTML(item.clave)}"
-                    data-procedencia="${escapeHTML(procedencia)}"
                     aria-label="Verificado ${escapeHTML(item.expediente)}"></td>
                   <td>${celdaExpediente(item)}</td>
                   <td>${escapeHTML(item.actor)}</td>
                   <td>${escapeHTML(item.demandado)}</td>
                   <td>${escapeHTML(item.acuerdo)}</td>
+                  <td><input type="text" class="actuaria-input-celda" data-act-anaquel="${escapeHTML(item.clave)}"
+                    placeholder="Ej. Anaquel 3" aria-label="Anaquel de ${escapeHTML(item.expediente)}"></td>
                 </tr>`,
                 )
                 .join("")}
@@ -533,20 +707,34 @@ function renderRecibir(pendientes) {
   }).join("");
 }
 
-function tablaRegistros(registros, columnasExtra, acciones) {
+function tablaRegistros(registros, columnasExtra, acciones, { seleccionable = false } = {}) {
   const visibles = registros.filter(coincide);
 
   if (!visibles.length) return vacio("No hay expedientes en esta vista.");
 
   return `
     <section class="mesas-secretaria-table-card">
+      ${
+        seleccionable
+          ? `<div class="actuaria-toolbar">
+               <label class="actuaria-check-todos"><input type="checkbox" data-act-todos> Seleccionar todos</label>
+               <button type="button" class="mesas-primary-btn" data-act-accion="devolver-seleccion">
+                 <i class="fa-solid fa-reply-all"></i> Devolver seleccionados
+               </button>
+             </div>`
+          : ""
+      }
       <div class="mesas-table-wrapper">
         <table class="mesas-fase6-table">
           <thead>
             <tr>
+              ${seleccionable ? "<th></th>" : ""}
               <th>Expediente</th>
               <th>Procedencia</th>
               <th>Actor</th>
+              <th>Demandado</th>
+              <th>Extracto del acuerdo</th>
+              <th>Ubicación</th>
               ${columnasExtra.map((c) => `<th>${c.titulo}</th>`).join("")}
               <th>Acciones</th>
             </tr>
@@ -556,11 +744,19 @@ function tablaRegistros(registros, columnasExtra, acciones) {
               .map(
                 (r) => `
               <tr>
+                ${
+                  seleccionable
+                    ? `<td><input type="checkbox" data-act-seleccion="${escapeHTML(r.id)}" aria-label="Seleccionar ${escapeHTML(r.expediente)}"></td>`
+                    : ""
+                }
                 <td>${celdaExpediente(r)}</td>
                 <td>${escapeHTML(r.procedencia)}<small class="actuaria-sub">Recibido ${escapeHTML(
                   formatFecha(r.recibidoEn),
                 )}</small></td>
                 <td>${escapeHTML(r.actor)}</td>
+                <td>${escapeHTML(r.demandado)}</td>
+                <td class="actuaria-extracto">${escapeHTML(r.acuerdo || "—")}</td>
+                <td>${escapeHTML(textoONada(r.ubicacion))}</td>
                 ${columnasExtra.map((c) => `<td>${c.valor(r)}</td>`).join("")}
                 <td><div class="mesas-actions">${acciones(r)}</div></td>
               </tr>`,
@@ -575,14 +771,28 @@ function tablaRegistros(registros, columnasExtra, acciones) {
 const botonVer = (r) =>
   `<button type="button" class="mesas-secondary-btn" data-act-accion="ver" data-id="${escapeHTML(r.id)}">Ver</button>`;
 
+// Control interno: un renglón por expediente de cada lista.
 function renderConstancias() {
-  const constancias = getConstancias().filter(
-    (c) =>
-      !busqueda.trim() ||
-      `${c.folio} ${c.area} ${c.expedientes.join(" ")}`.toLowerCase().includes(busqueda.trim().toLowerCase()),
+  const registros = getRegistros();
+  const filas = [];
+
+  getConstancias().forEach((c) => {
+    const detalle = Array.isArray(c.detalle) && c.detalle.length
+      ? c.detalle
+      : (c.expedientes || []).map((expediente) => {
+          const r = registros.find((x) => x.expediente === expediente) || {};
+
+          return { expediente, actor: r.actor, demandado: r.demandado, ubicacion: r.ubicacion };
+        });
+
+    detalle.forEach((d) => filas.push({ c, d }));
+  });
+
+  const visibles = filas.filter(({ c, d }) =>
+    coincideTexto(numeroDeLista(c), c.area, d.expediente, d.actor, d.demandado, d.observaciones),
   );
 
-  if (!constancias.length) return vacio("Aún no hay constancias de recepción ni de entrega.");
+  if (!visibles.length) return vacio("Aún no hay listas de recepción ni de devolución.");
 
   return `
     <section class="mesas-secretaria-table-card">
@@ -590,32 +800,163 @@ function renderConstancias() {
         <table class="mesas-fase6-table">
           <thead>
             <tr>
-              <th>Folio</th>
+              <th>Número de lista</th>
               <th>Tipo</th>
               <th>Fecha</th>
               <th>Área</th>
-              <th>Expedientes</th>
+              <th>Expediente</th>
+              <th>Actor</th>
+              <th>Demandado</th>
+              <th>Ubicación</th>
+              <th>Fojas</th>
+              <th>Observaciones</th>
               <th>Usuario</th>
             </tr>
           </thead>
           <tbody>
-            ${constancias
-              .map(
-                (c) => `
+            ${visibles
+              .map(({ c, d }) => {
+                const tipo = tipoLista(c);
+
+                return `
               <tr>
-                <td><strong>${escapeHTML(c.folio)}</strong></td>
-                <td><span class="actuaria-tag ${c.tipo}">${c.tipo === "recepcion" ? "Recepción" : "Entrega"}</span></td>
+                <td><strong>${escapeHTML(numeroDeLista(c))}</strong></td>
+                <td><span class="actuaria-tag ${tipo}">${tipo === "recepcion" ? "Recepción" : "Devolución"}</span></td>
                 <td>${escapeHTML(formatFecha(c.fecha))}</td>
                 <td>${escapeHTML(c.area || "—")}</td>
-                <td>${escapeHTML(c.expedientes.join(", "))}</td>
+                <td><strong>${escapeHTML(d.expediente || "—")}</strong></td>
+                <td>${escapeHTML(textoONada(d.actor))}</td>
+                <td>${escapeHTML(textoONada(d.demandado))}</td>
+                <td>${escapeHTML(textoONada(d.ubicacion))}</td>
+                <td>${escapeHTML(d.fojas ? String(d.fojas) : "—")}</td>
+                <td>${escapeHTML(textoONada(tipo === "recepcion" ? "" : d.observaciones || c.observaciones))}</td>
                 <td>${escapeHTML(c.usuario || "—")}</td>
+              </tr>`;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderRegistral() {
+  const registrales = expedientesRegistrales().filter(({ demanda }) =>
+    coincideTexto(demanda.expediente, demanda.actor, demanda.observacionesFecha),
+  );
+
+  if (!registrales.length) return vacio("No hay expedientes registrales.");
+
+  return `
+    <section class="mesas-secretaria-table-card">
+      <div class="mesas-table-wrapper">
+        <table class="mesas-fase6-table">
+          <thead>
+            <tr>
+              <th>Expediente</th>
+              <th>Sindicato / actor</th>
+              <th>Fecha de recepción</th>
+              <th>Diligencias registrales</th>
+              <th>Última diligencia</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${registrales
+              .map(({ demanda, diligencias }) => {
+                const ultima = diligencias[diligencias.length - 1];
+
+                return `
+              <tr>
+                <td><strong class="mesas-expediente-number">${escapeHTML(demanda.expediente || "—")}</strong>
+                  ${renderAlertas(demanda.expediente)}</td>
+                <td>${escapeHTML(textoONada(demanda.actor))}</td>
+                <td>${escapeHTML(formatFecha(demanda.fecha))}</td>
+                <td>${diligencias.length}</td>
+                <td>${
+                  ultima
+                    ? `${escapeHTML(TIPOS_DILIGENCIA_REGISTRAL[ultima.tipo] || ultima.tipo)} · ${escapeHTML(formatFecha(ultima.fecha))}`
+                    : "—"
+                }</td>
+                <td><div class="mesas-actions">
+                  <button type="button" class="mesas-secondary-btn" data-act-accion="ver-registral" data-id="${escapeHTML(demanda.id)}">Ver</button>
+                  <button type="button" class="mesas-primary-btn" data-act-accion="diligencia-registral" data-id="${escapeHTML(demanda.id)}">Agregar diligencia registral</button>
+                </div></td>
+              </tr>`;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function datosAbogado(abogado) {
+  if (!abogado?.nombre) return `<span class="actuaria-sub">Sin registrar</span>`;
+
+  return `<strong>${escapeHTML(abogado.nombre)}</strong>
+    <small class="actuaria-sub">${escapeHTML(textoONada(abogado.domicilio))}</small>
+    <small class="actuaria-sub">${escapeHTML(abogado.telefono ? `Tel. ${abogado.telefono}` : "")}</small>`;
+}
+
+function renderDirectorio() {
+  const registros = getRegistros();
+  const filas = Object.entries(getDirectorio())
+    .map(([expediente, datos]) => {
+      const r = registros.find((x) => x.expediente === expediente) || partesDe(expediente);
+
+      return { expediente, datos, actor: r.actor, demandado: r.demandado };
+    })
+    .filter((f) =>
+      coincideTexto(f.expediente, f.actor, f.demandado, f.datos.actor?.nombre, f.datos.demandado?.nombre),
+    )
+    .sort((a, b) => String(b.datos.actualizadoEn).localeCompare(String(a.datos.actualizadoEn)));
+
+  return `
+    <div class="actuaria-toolbar">
+      <span class="actuaria-sub">Abogados del actor y del demandado de cada expediente. Se registran al recibir el auto de radicación.</span>
+      <button type="button" class="mesas-primary-btn" data-act-accion="abogados-nuevo">
+        <i class="fa-solid fa-user-plus"></i> Registrar abogados
+      </button>
+    </div>
+    ${
+      !filas.length
+        ? vacio("Aún no hay abogados registrados.")
+        : `
+    <section class="mesas-secretaria-table-card">
+      <div class="mesas-table-wrapper">
+        <table class="mesas-fase6-table">
+          <thead>
+            <tr>
+              <th>Expediente</th>
+              <th>Actor</th>
+              <th>Abogado del actor</th>
+              <th>Demandado</th>
+              <th>Abogado del demandado</th>
+              <th>Actualizado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filas
+              .map(
+                (f) => `
+              <tr>
+                <td><strong class="mesas-expediente-number">${escapeHTML(f.expediente)}</strong></td>
+                <td>${escapeHTML(textoONada(f.actor))}</td>
+                <td>${datosAbogado(f.datos.actor)}</td>
+                <td>${escapeHTML(textoONada(f.demandado))}</td>
+                <td>${datosAbogado(f.datos.demandado)}</td>
+                <td>${escapeHTML(formatFecha(f.datos.actualizadoEn))}<small class="actuaria-sub">${escapeHTML(f.datos.actualizadoPor || "")}</small></td>
+                <td><button type="button" class="mesas-secondary-btn" data-act-accion="abogados" data-expediente="${escapeHTML(f.expediente)}">Editar</button></td>
               </tr>`,
               )
               .join("")}
           </tbody>
         </table>
       </div>
-    </section>`;
+    </section>`
+    }`;
 }
 
 export function renderActuaria() {
@@ -624,7 +965,7 @@ export function renderActuaria() {
   if (!host) return;
 
   const pendientes = pendientesDeRecibir();
-  const registros = getRegistros();
+  const registros = getRegistros().map((r) => ({ ...r, grupo: normalizarGrupo(r.grupo) }));
   const totales = contadores(pendientes, registros);
   const mensaje = aviso;
 
@@ -639,7 +980,7 @@ export function renderActuaria() {
       registros.filter((r) => r.estado === "por-distribuir"),
       [
         {
-          titulo: "Grupo sugerido",
+          titulo: "Actuario sugerido",
           valor: (r) => escapeHTML(GRUPOS[grupoSugerido(r)] || "—"),
         },
       ],
@@ -650,7 +991,7 @@ export function renderActuaria() {
     cuerpo = tablaRegistros(
       registros.filter((r) => r.estado === "en-diligencia"),
       [
-        { titulo: "Asignado a", valor: (r) => `${escapeHTML(GRUPOS[r.grupo] || "—")}<small class="actuaria-sub">${escapeHTML(r.actuario || "Sin actuario")}</small>` },
+        { titulo: "Asignado a", valor: (r) => `${escapeHTML(GRUPOS[r.grupo] || "—")}<small class="actuaria-sub">${escapeHTML(r.actuario || "Sin nombre de actuario")}</small>` },
         {
           titulo: "Diligencias",
           valor: (r) =>
@@ -666,6 +1007,7 @@ export function renderActuaria() {
         <button type="button" class="mesas-secondary-btn" data-act-accion="asignar" data-id="${escapeHTML(r.id)}">Reasignar</button>
         <button type="button" class="mesas-primary-btn" data-act-accion="diligencia" data-id="${escapeHTML(r.id)}">Registrar diligencia</button>
         <button type="button" class="mesas-primary-btn" data-act-accion="devolver" data-id="${escapeHTML(r.id)}">Devolver</button>`,
+      { seleccionable: true },
     );
   } else if (vistaActiva === "devueltos") {
     cuerpo = tablaRegistros(
@@ -673,10 +1015,16 @@ export function renderActuaria() {
       [
         { titulo: "Devuelto a", valor: (r) => escapeHTML(r.devolucion?.destino || "—") },
         { titulo: "Fecha", valor: (r) => escapeHTML(formatFecha(r.devolucion?.fecha)) },
-        { titulo: "Constancia", valor: (r) => escapeHTML(r.devolucion?.constancia || "—") },
+        { titulo: "Fojas", valor: (r) => escapeHTML(r.devolucion?.fojas ? String(r.devolucion.fojas) : "—") },
+        { titulo: "Observaciones", valor: (r) => escapeHTML(textoONada(r.devolucion?.observaciones)) },
+        { titulo: "Lista de devolución", valor: (r) => escapeHTML(r.devolucion?.numeroLista || r.devolucion?.constancia || "—") },
       ],
       botonVer,
     );
+  } else if (vistaActiva === "registral") {
+    cuerpo = renderRegistral();
+  } else if (vistaActiva === "directorio") {
+    cuerpo = renderDirectorio();
   } else {
     cuerpo = renderConstancias();
   }
@@ -689,15 +1037,22 @@ export function renderActuaria() {
         (v) => `
         <button type="button" role="tab" class="mesas-fase4-counter ${vistaActiva === v.clave ? "active" : ""}"
           data-act-vista="${v.clave}">
-          <span><b class="actuaria-paso">${v.paso}</b> ${v.etiqueta}</span>
+          <span>${
+            v.paso
+              ? `<b class="actuaria-paso">${v.paso}</b>`
+              : `<b class="actuaria-paso"><i class="fa-solid ${v.icono}"></i></b>`
+          } ${v.etiqueta}</span>
           <strong>${totales[v.clave]}</strong>
         </button>`,
       ).join("")}
     </div>
 
     <div class="actuaria-busqueda">
-      <input type="search" id="actuariaBuscar" placeholder="Buscar expediente, actor, actuario..."
+      <input type="search" id="actuariaBuscar" placeholder="Buscar expediente, actor, demandado, actuario..."
         value="${escapeHTML(busqueda)}" aria-label="Buscar en Actuaría">
+      <button type="button" class="mesas-secondary-btn" data-act-accion="catalogo-alertas">
+        <i class="fa-solid fa-bell"></i> Catálogo de alertas
+      </button>
     </div>
 
     ${cuerpo}
@@ -715,6 +1070,14 @@ export function renderActuaria() {
     nuevo?.setSelectionRange(nuevo.value.length, nuevo.value.length);
   };
 
+  host.onchange = (event) => {
+    if (event.target.matches("[data-act-todos]")) {
+      host.querySelectorAll("[data-act-seleccion]").forEach((input) => {
+        input.checked = event.target.checked;
+      });
+    }
+  };
+
   host.onclick = (event) => {
     const vista = event.target.closest("[data-act-vista]");
 
@@ -729,47 +1092,95 @@ export function renderActuaria() {
 
     if (!boton) return;
 
-    const { actAccion, id, procedencia } = boton.dataset;
+    const { actAccion, id, procedencia, expediente } = boton.dataset;
 
     if (actAccion === "recibir-listado") {
-      const claves = [
-        ...host.querySelectorAll(`[data-act-verificado][data-procedencia="${CSS.escape(procedencia)}"]:checked`),
-      ].map((input) => input.dataset.actVerificado);
-
-      if (!claves.length) {
-        aviso = "Marca al menos un expediente verificado para recibir el listado.";
-        renderActuaria();
-
-        return;
-      }
-
-      const constancia = recibirListado(procedencia, claves);
-
-      if (constancia) {
-        aviso = `Listado de ${procedencia} recibido: ${constancia.expedientes.length} expediente(s). Constancia de recepción ${constancia.folio}.`;
-        vistaActiva = "distribuir";
-      }
-
-      renderActuaria();
+      manejarRecepcion(boton.closest("[data-act-listado]"), procedencia);
     } else if (actAccion === "asignar") {
       abrirAsignar(id);
     } else if (actAccion === "diligencia") {
       abrirDiligencia(id);
     } else if (actAccion === "devolver") {
-      abrirDevolver(id);
+      abrirDevolver([id]);
+    } else if (actAccion === "devolver-seleccion") {
+      const ids = [...host.querySelectorAll("[data-act-seleccion]:checked")].map((i) => i.dataset.actSeleccion);
+
+      if (!ids.length) {
+        aviso = "Selecciona al menos un expediente para devolver.";
+        renderActuaria();
+
+        return;
+      }
+
+      abrirDevolver(ids);
     } else if (actAccion === "ver") {
       abrirDetalle(id);
+    } else if (actAccion === "abogados") {
+      abrirAbogados(expediente);
+    } else if (actAccion === "abogados-nuevo") {
+      abrirAbogados("");
+    } else if (actAccion === "catalogo-alertas") {
+      abrirCatalogoAlertas();
+    } else if (actAccion === "diligencia-registral") {
+      abrirDiligenciaRegistral(id);
+    } else if (actAccion === "ver-registral") {
+      abrirDetalleRegistral(id);
     }
   };
+}
+
+function manejarRecepcion(seccion, procedencia) {
+  const error = seccion?.querySelector(".actuaria-error-listado");
+  const ubicaciones = {};
+  const faltantes = [];
+
+  seccion?.querySelectorAll("[data-act-verificado]:checked").forEach((input) => {
+    const clave = input.dataset.actVerificado;
+    const anaquel = seccion.querySelector(`[data-act-anaquel="${CSS.escape(clave)}"]`)?.value.trim() || "";
+
+    if (!anaquel) {
+      faltantes.push(input.closest("tr")?.querySelector(".mesas-expediente-number")?.textContent || clave);
+    }
+
+    ubicaciones[clave] = anaquel;
+  });
+
+  const mostrar = (texto) => {
+    if (!error) return;
+
+    error.textContent = texto;
+    error.hidden = false;
+  };
+
+  if (!Object.keys(ubicaciones).length) {
+    mostrar("Marca al menos un expediente verificado para recibir el listado.");
+
+    return;
+  }
+
+  if (faltantes.length) {
+    mostrar(`Indica el anaquel de: ${faltantes.join(", ")}.`);
+
+    return;
+  }
+
+  const constancia = recibirListado(procedencia, ubicaciones);
+
+  if (constancia) {
+    aviso = `Listado de ${procedencia} recibido: ${constancia.expedientes.length} expediente(s). Lista de recepción ${constancia.numeroLista}.`;
+    vistaActiva = "distribuir";
+  }
+
+  renderActuaria();
 }
 
 // ------------------------------------------------------------
 // MODALES
 // ------------------------------------------------------------
 
-function modal({ icono, titulo, subtitulo, cuerpo, confirmar = "Guardar", soloCerrar = false }) {
+function modal({ icono, titulo, subtitulo, cuerpo, confirmar = "Guardar", soloCerrar = false, ancho = "" }) {
   showModal(`
-    <div class="mesas-modal-shell">
+    <div class="mesas-modal-shell ${ancho}">
       <header class="mesas-modal-header">
         <div class="mesas-modal-step"><i class="fa-solid ${icono}"></i></div>
         <div class="mesas-modal-header-text">
@@ -804,17 +1215,16 @@ function abrirAsignar(id) {
 
   if (!registro) return;
 
-  const grupo = registro.grupo || grupoSugerido(registro);
-  const actuarios = actuariosDisponibles();
+  const grupo = normalizarGrupo(registro.grupo) || grupoSugerido(registro);
 
   modal({
     icono: "fa-people-arrows",
     titulo: registro.estado === "en-diligencia" ? "Reasignar expediente" : "Distribuir a secretario actuario",
-    subtitulo: `${registro.expediente} · ${registro.procedencia}`,
+    subtitulo: `${registro.expediente} · ${registro.procedencia}${registro.mesa ? ` · Mesa ${registro.mesa}` : ""}`,
     confirmar: "Asignar",
     cuerpo: `
       <label class="mesas-fase6-field">
-        <span>Grupo</span>
+        <span>Actuario de</span>
         <select id="actuariaGrupo">
           <option value="">Selecciona</option>
           ${Object.entries(GRUPOS)
@@ -823,21 +1233,18 @@ function abrirAsignar(id) {
         </select>
       </label>
       <label class="mesas-fase6-field">
-        <span>Secretario actuario</span>
-        <input id="actuariaActuario" type="text" list="actuariaActuarios"
-          value="${escapeHTML(registro.actuario || "")}" placeholder="Nombre del actuario (opcional)">
-        <datalist id="actuariaActuarios">
-          ${actuarios.map((u) => `<option value="${escapeHTML(u.nombre)}"></option>`).join("")}
-        </datalist>
+        <span>Nombre del secretario actuario</span>
+        <input id="actuariaActuario" type="text"
+          value="${escapeHTML(registro.actuario || "")}" placeholder="Opcional">
       </label>
-      <p class="mesas-fase6-help">Grupo sugerido por el número del expediente o por venir de Amparos.</p>`,
+      <p class="mesas-fase6-help">Se sugiere el actuario de la mesa que lo envió. Lo de Mesa 3 y Proyectos va a Mesa 1 si el número es impar y a Mesa 2 si es par.</p>`,
   });
 
   document.getElementById("actuariaGuardar").onclick = () => {
     const nuevoGrupo = document.getElementById("actuariaGrupo").value;
 
     if (!nuevoGrupo) {
-      mostrarError("Selecciona el grupo de actuarios.");
+      mostrarError("Selecciona el actuario.");
 
       return;
     }
@@ -857,6 +1264,24 @@ function abrirAsignar(id) {
   };
 }
 
+function bloqueAbogados(expediente) {
+  const datos = abogadosDe(expediente);
+
+  if (!datos) return "";
+
+  const linea = (rotulo, a) =>
+    a?.nombre
+      ? `<li><strong>${rotulo}:</strong> ${escapeHTML(a.nombre)}${a.domicilio ? ` · ${escapeHTML(a.domicilio)}` : ""}${
+          a.telefono ? ` · Tel. ${escapeHTML(a.telefono)}` : ""
+        }</li>`
+      : "";
+
+  return `<div class="actuaria-referencia"><span>Abogados registrados</span><ul class="actuaria-lista">${linea(
+    "Actor",
+    datos.actor,
+  )}${linea("Demandado", datos.demandado)}</ul></div>`;
+}
+
 function abrirDiligencia(id) {
   const registro = getRegistros().find((r) => r.id === id);
 
@@ -871,6 +1296,7 @@ function abrirDiligencia(id) {
     titulo: "Registrar notificación o diligencia",
     subtitulo: `${registro.expediente} · ${registro.actor}`,
     cuerpo: `
+      ${bloqueAbogados(registro.expediente)}
       <label class="mesas-fase6-field">
         <span>Tipo</span>
         <select id="dilTipo">
@@ -990,75 +1416,355 @@ function abrirDiligencia(id) {
   };
 }
 
-function abrirDevolver(id) {
-  const registro = getRegistros().find((r) => r.id === id);
+// Devolución de uno o varios expedientes con el mismo destino.
+function abrirDevolver(ids) {
+  const registros = getRegistros().filter((r) => ids.includes(r.id) && r.estado === "en-diligencia");
 
-  if (!registro) return;
+  if (!registros.length) return;
 
-  const sugerido = registro.fuente === "amparo" ? "Amparos" : "Mesa de Acuerdos";
+  const sugerido = registros.every((r) => r.fuente === "amparo")
+    ? "Amparos"
+    : registros.every((r) => ["laudo", "aclaracion"].includes(r.fuente))
+      ? "Proyectos"
+      : "Mesa de Acuerdos";
 
   modal({
-    icono: "fa-reply",
-    titulo: "Devolver expediente",
-    subtitulo: `${registro.expediente} · ${registro.diligencias?.length || 0} diligencia(s)`,
-    confirmar: "Devolver con constancia",
+    icono: "fa-reply-all",
+    titulo: registros.length > 1 ? "Devolver expedientes" : "Devolver expediente",
+    subtitulo: `${registros.length} expediente(s). Se registra la lista de devolución en el control interno.`,
+    confirmar: "Devolver",
+    ancho: "actuaria-modal-ancho",
     cuerpo: `
       <label class="mesas-fase6-field">
-        <span>Área a la que se devuelve</span>
+        <span>Área a la que se devuelven</span>
         <select id="devDestino">
           ${DESTINOS_DEVOLUCION.map(
             (d) => `<option value="${d}" ${d === sugerido ? "selected" : ""}>${d}</option>`,
           ).join("")}
         </select>
       </label>
-      <label class="mesas-fase6-field">
-        <span>Observaciones / constancias que se anexan</span>
-        <textarea id="devObservaciones" rows="3"></textarea>
-      </label>
+      <div class="mesas-table-wrapper">
+        <table class="mesas-fase6-table actuaria-tabla-devolucion">
+          <thead>
+            <tr>
+              <th>No. expediente</th>
+              <th>Actor</th>
+              <th>Demandado</th>
+              <th>Fojas</th>
+              <th>Observaciones (para qué se devuelve)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${registros
+              .map(
+                (r) => `
+              <tr>
+                <td><strong>${escapeHTML(r.expediente)}</strong>
+                  <small class="actuaria-sub">${r.diligencias?.length || 0} diligencia(s)</small></td>
+                <td>${escapeHTML(r.actor)}</td>
+                <td>${escapeHTML(r.demandado)}</td>
+                <td><input type="number" min="1" step="1" class="actuaria-input-celda actuaria-fojas"
+                  data-dev-fojas="${escapeHTML(r.id)}" aria-label="Fojas de ${escapeHTML(r.expediente)}"></td>
+                <td><input type="text" class="actuaria-input-celda"
+                  data-dev-observaciones="${escapeHTML(r.id)}" aria-label="Observaciones de ${escapeHTML(r.expediente)}"></td>
+              </tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
       <p class="mesas-fase6-help">
-        Se genera la constancia de entrega. Si el asunto viene de Secretaría de Acuerdos,
-        "Archivo" lo pasa a Archivo y "Mesa de Acuerdos" lo regresa a la mesa.
+        Si el asunto viene de Secretaría de Acuerdos, "Archivo" lo pasa a Archivo y
+        "Mesa de Acuerdos" lo regresa a la mesa.
       </p>`,
   });
 
   document.getElementById("actuariaGuardar").onclick = () => {
-    if (!registro.diligencias?.length) {
-      mostrarError("Registra al menos una notificación o diligencia antes de devolver el expediente.");
+    const sinDiligencia = registros.filter((r) => !r.diligencias?.length).map((r) => r.expediente);
+
+    if (sinDiligencia.length) {
+      mostrarError(`Registra al menos una notificación o diligencia antes de devolver: ${sinDiligencia.join(", ")}.`);
+
+      return;
+    }
+
+    const capturas = registros.map((r) => ({
+      r,
+      fojas: Number(document.querySelector(`[data-dev-fojas="${CSS.escape(r.id)}"]`).value),
+      observaciones: document.querySelector(`[data-dev-observaciones="${CSS.escape(r.id)}"]`).value.trim(),
+    }));
+
+    const sinFojas = capturas.filter((c) => !Number.isInteger(c.fojas) || c.fojas < 1).map((c) => c.r.expediente);
+
+    if (sinFojas.length) {
+      mostrarError(`Indica el número de fojas de: ${sinFojas.join(", ")}.`);
+
+      return;
+    }
+
+    const sinObservaciones = capturas.filter((c) => !c.observaciones).map((c) => c.r.expediente);
+
+    if (sinObservaciones.length) {
+      mostrarError(`Indica para qué se devuelve: ${sinObservaciones.join(", ")}.`);
 
       return;
     }
 
     const destino = document.getElementById("devDestino").value;
-    const observaciones = document.getElementById("devObservaciones").value.trim();
 
-    const constancia = nuevaConstancia("entrega", {
+    const constancia = nuevaLista("devolucion", {
       area: destino,
-      expedientes: [registro.expediente],
-      observaciones,
+      expedientes: capturas.map((c) => c.r.expediente),
+      detalle: capturas.map((c) => ({
+        expediente: c.r.expediente,
+        actor: c.r.actor,
+        demandado: c.r.demandado,
+        ubicacion: c.r.ubicacion,
+        fojas: c.fojas,
+        observaciones: c.observaciones,
+      })),
     });
 
-    const actualizado = devolverEnOrigen(registro, destino);
+    capturas.forEach(({ r, fojas, observaciones }) => {
+      const actualizado = devolverEnOrigen(r, destino);
 
-    actualizarRegistro(
-      id,
-      {
-        estado: "devuelto",
-        devolucion: {
-          destino,
-          observaciones,
-          fecha: new Date().toISOString(),
-          por: usuario(),
-          constancia: constancia.folio,
-          origenActualizado: actualizado,
+      actualizarRegistro(
+        r.id,
+        {
+          estado: "devuelto",
+          devolucion: {
+            destino,
+            fojas,
+            observaciones,
+            fecha: new Date().toISOString(),
+            por: usuario(),
+            numeroLista: constancia.numeroLista,
+            origenActualizado: actualizado,
+          },
         },
-      },
-      `Devuelto a ${destino} (constancia ${constancia.folio})`,
-    );
+        `Devuelto a ${destino} con ${fojas} foja(s) (lista de devolución ${constancia.numeroLista}): ${observaciones}`,
+      );
+    });
 
     closeForm();
-    aviso = `${registro.expediente} devuelto a ${destino}. Constancia de entrega ${constancia.folio}.`;
+    aviso = `${capturas.length} expediente(s) devuelto(s) a ${destino}. Lista de devolución ${constancia.numeroLista}.`;
     vistaActiva = "devueltos";
     renderActuaria();
+  };
+}
+
+// Abogados del actor y del demandado (directorio).
+function abrirAbogados(expediente) {
+  const datos = expediente ? abogadosDe(expediente) || {} : {};
+  const expedientesActuaria = [...new Set(getRegistros().map((r) => r.expediente))];
+
+  const campos = (prefijo, rotulo, a = {}) => `
+    <fieldset class="actuaria-fieldset">
+      <legend>${rotulo}</legend>
+      <label class="mesas-fase6-field"><span>Nombre</span>
+        <input id="${prefijo}Nombre" type="text" value="${escapeHTML(a.nombre || "")}"></label>
+      <label class="mesas-fase6-field"><span>Domicilio para oír notificaciones</span>
+        <input id="${prefijo}Domicilio" type="text" value="${escapeHTML(a.domicilio || "")}"></label>
+      <label class="mesas-fase6-field"><span>Teléfono</span>
+        <input id="${prefijo}Telefono" type="tel" value="${escapeHTML(a.telefono || "")}"></label>
+    </fieldset>`;
+
+  modal({
+    icono: "fa-address-book",
+    titulo: expediente ? "Abogados del expediente" : "Registrar abogados",
+    subtitulo: expediente ? expediente : "Directorio de Actuaría",
+    cuerpo: `
+      ${
+        expediente
+          ? ""
+          : `<label class="mesas-fase6-field">
+               <span>Expediente</span>
+               <input id="aboExpediente" type="text" list="aboExpedientes" placeholder="Ej. 124/2026">
+               <datalist id="aboExpedientes">
+                 ${expedientesActuaria.map((e) => `<option value="${escapeHTML(e)}"></option>`).join("")}
+               </datalist>
+             </label>`
+      }
+      ${campos("aboActor", "Abogado del actor", datos.actor)}
+      ${campos("aboDemandado", "Abogado del demandado", datos.demandado)}`,
+  });
+
+  document.getElementById("actuariaGuardar").onclick = () => {
+    const numero = expediente || document.getElementById("aboExpediente").value.trim();
+
+    if (!numero) {
+      mostrarError("Indica el número de expediente.");
+
+      return;
+    }
+
+    const leer = (prefijo) => ({
+      nombre: document.getElementById(`${prefijo}Nombre`).value.trim(),
+      domicilio: document.getElementById(`${prefijo}Domicilio`).value.trim(),
+      telefono: document.getElementById(`${prefijo}Telefono`).value.trim(),
+    });
+
+    const actor = leer("aboActor");
+    const demandado = leer("aboDemandado");
+
+    if (!actor.nombre && !demandado.nombre) {
+      mostrarError("Indica al menos el nombre de un abogado.");
+
+      return;
+    }
+
+    guardarAbogados(numero, { actor, demandado });
+
+    closeForm();
+    aviso = `Abogados del expediente ${numero} guardados en el directorio.`;
+    renderActuaria();
+  };
+}
+
+function abrirCatalogoAlertas() {
+  const pintar = () => {
+    const catalogo = getCatalogoAlertas();
+
+    document.getElementById("catAlertasLista").innerHTML = catalogo.length
+      ? catalogo
+          .map(
+            (texto, i) => `
+          <li>
+            <span>${escapeHTML(texto)}</span>
+            <button type="button" class="mesas-secondary-btn" data-cat-quitar="${i}">Quitar</button>
+          </li>`,
+          )
+          .join("")
+      : `<li class="actuaria-sub">El catálogo está vacío.</li>`;
+  };
+
+  modal({
+    icono: "fa-bell",
+    titulo: "Catálogo de alertas",
+    subtitulo: "Alertas que Actuaría puede asignar a los expedientes",
+    soloCerrar: true,
+    cuerpo: `
+      <ul class="actuaria-catalogo" id="catAlertasLista"></ul>
+      <div class="actuaria-agregar">
+        <input id="catAlertasNueva" type="text" placeholder="Nueva alerta" aria-label="Nueva alerta">
+        <button type="button" class="mesas-primary-btn" id="catAlertasAgregar">Agregar</button>
+      </div>`,
+  });
+
+  pintar();
+
+  document.getElementById("catAlertasAgregar").onclick = () => {
+    const input = document.getElementById("catAlertasNueva");
+    const texto = input.value.trim();
+
+    if (!texto) {
+      mostrarError("Escribe el texto de la alerta.");
+
+      return;
+    }
+
+    const catalogo = getCatalogoAlertas();
+
+    if (catalogo.some((c) => c.toLowerCase() === texto.toLowerCase())) {
+      mostrarError("Esa alerta ya está en el catálogo.");
+
+      return;
+    }
+
+    saveData(KEY_CATALOGO_ALERTAS, [...catalogo, texto]);
+    input.value = "";
+    document.getElementById("actuariaError").hidden = true;
+    pintar();
+  };
+
+  document.getElementById("catAlertasLista").onclick = (event) => {
+    const boton = event.target.closest("[data-cat-quitar]");
+
+    if (!boton) return;
+
+    const catalogo = getCatalogoAlertas();
+
+    catalogo.splice(Number(boton.dataset.catQuitar), 1);
+    saveData(KEY_CATALOGO_ALERTAS, catalogo);
+    pintar();
+  };
+
+  document.getElementById("actuariaCancelar").onclick = () => {
+    closeForm();
+    renderActuaria();
+  };
+}
+
+// Sección de alertas dentro del detalle del expediente.
+function htmlAlertas(expediente) {
+  const alertas = alertasDe(expediente);
+  const catalogo = getCatalogoAlertas();
+
+  return `
+    <h4 class="actuaria-subtitulo">Alertas</h4>
+    ${
+      alertas.length
+        ? `<ul class="actuaria-lista">${alertas
+            .map(
+              (a) => `<li class="${a.atendida ? "actuaria-atendida" : ""}">
+                <strong>${escapeHTML(a.alerta)}</strong> · ${escapeHTML(formatFecha(a.fecha))} · ${escapeHTML(a.usuario || "")}
+                ${
+                  a.atendida
+                    ? `<br><small>Atendida el ${escapeHTML(formatFecha(a.atendidaEn))} por ${escapeHTML(a.atendidaPor || "")}</small>`
+                    : ` <button type="button" class="mesas-secondary-btn" data-alerta-atender="${escapeHTML(a.id)}">Marcar como atendida</button>`
+                }
+              </li>`,
+            )
+            .join("")}</ul>`
+        : "<p>Sin alertas.</p>"
+    }
+    ${
+      catalogo.length
+        ? `<div class="actuaria-agregar">
+             <select id="alertaNueva" aria-label="Alerta">
+               ${catalogo.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("")}
+             </select>
+             <button type="button" class="mesas-primary-btn" data-alerta-agregar>Agregar alerta</button>
+           </div>`
+        : `<p class="actuaria-sub">El catálogo de alertas está vacío. Agrégalas con el botón "Catálogo de alertas".</p>`
+    }`;
+}
+
+function activarAlertas(expediente, refrescar) {
+  const body = document.querySelector(".mesas-modal-body");
+
+  if (!body) return;
+
+  body.onclick = (event) => {
+    const agregar = event.target.closest("[data-alerta-agregar]");
+    const atender = event.target.closest("[data-alerta-atender]");
+
+    if (agregar) {
+      const texto = document.getElementById("alertaNueva").value;
+      const alertas = alertasDe(expediente);
+
+      if (alertas.some((a) => !a.atendida && a.alerta === texto)) {
+        mostrarError("Esa alerta ya está activa en el expediente.");
+
+        return;
+      }
+
+      guardarAlertas(expediente, [
+        ...alertas,
+        { id: createId(), alerta: texto, fecha: new Date().toISOString(), usuario: usuario(), atendida: false },
+      ]);
+      refrescar();
+    } else if (atender) {
+      guardarAlertas(
+        expediente,
+        alertasDe(expediente).map((a) =>
+          a.id === atender.dataset.alertaAtender
+            ? { ...a, atendida: true, atendidaEn: new Date().toISOString(), atendidaPor: usuario() }
+            : a,
+        ),
+      );
+      refrescar();
+    }
   };
 }
 
@@ -1067,15 +1773,16 @@ function abrirDetalle(id) {
 
   if (!r) return;
 
+  const grupo = normalizarGrupo(r.grupo);
   const filas = [
     ["Procedencia", `${r.procedencia}${r.mesa ? ` · Mesa ${r.mesa}` : ""}`],
     ["Asunto", FUENTES[r.fuente] || r.fuente],
     ["Actor", r.actor],
     ["Demandado", r.demandado],
-    ["Acuerdo / motivo", r.acuerdo],
+    ["Extracto del acuerdo", r.acuerdo],
     ["Tipo de notificación", r.tipoNotificacion || "—"],
-    ["Constancia de recepción", r.constanciaRecepcion],
-    ["Grupo", GRUPOS[r.grupo] || "Sin asignar"],
+    ["Lista de recepción", r.listaRecepcion || r.constanciaRecepcion],
+    ["Actuario de", GRUPOS[grupo] || "Sin asignar"],
     ["Secretario actuario", r.actuario || "—"],
   ];
 
@@ -1093,6 +1800,21 @@ function abrirDetalle(id) {
           )
           .join("")}
       </div>
+
+      <h4 class="actuaria-subtitulo">Ubicación del expediente</h4>
+      <div class="actuaria-agregar">
+        <input id="detUbicacion" type="text" value="${escapeHTML(r.ubicacion || "")}" placeholder="Ej. Anaquel 3" aria-label="Ubicación">
+        <button type="button" class="mesas-secondary-btn" id="detGuardarUbicacion">Guardar ubicación</button>
+      </div>
+
+      <div id="detAlertas">${htmlAlertas(r.expediente)}</div>
+
+      <h4 class="actuaria-subtitulo">Abogados</h4>
+      ${bloqueAbogados(r.expediente) || "<p>Sin abogados registrados.</p>"}
+      <button type="button" class="mesas-secondary-btn" id="detAbogados">
+        ${abogadosDe(r.expediente) ? "Editar abogados" : "Registrar abogados"}
+      </button>
+
       <h4 class="actuaria-subtitulo">Notificaciones y diligencias</h4>
       ${
         r.diligencias?.length
@@ -1112,7 +1834,9 @@ function abrirDetalle(id) {
       ${
         r.devolucion
           ? `<h4 class="actuaria-subtitulo">Devolución</h4>
-             <p>${escapeHTML(r.devolucion.destino)} · ${escapeHTML(formatFecha(r.devolucion.fecha))} · Constancia ${escapeHTML(r.devolucion.constancia)}${
+             <p>${escapeHTML(r.devolucion.destino)} · ${escapeHTML(formatFecha(r.devolucion.fecha))} · Lista de devolución ${escapeHTML(
+               r.devolucion.numeroLista || r.devolucion.constancia || "—",
+             )}${r.devolucion.fojas ? ` · ${escapeHTML(String(r.devolucion.fojas))} foja(s)` : ""}${
                r.devolucion.observaciones ? `<br><small>${escapeHTML(r.devolucion.observaciones)}</small>` : ""
              }</p>`
           : ""
@@ -1121,5 +1845,181 @@ function abrirDetalle(id) {
       <ul class="actuaria-lista">${(r.historial || [])
         .map((h) => `<li>${escapeHTML(formatFecha(h.fecha))} · ${escapeHTML(h.movimiento)} · ${escapeHTML(h.usuario || "")}</li>`)
         .join("")}</ul>`,
+  });
+
+  document.getElementById("actuariaCancelar").onclick = () => {
+    closeForm();
+    renderActuaria();
+  };
+
+  document.getElementById("detGuardarUbicacion").onclick = () => {
+    const ubicacion = document.getElementById("detUbicacion").value.trim();
+
+    if (!ubicacion) {
+      mostrarError("Indica la ubicación del expediente.");
+
+      return;
+    }
+
+    actualizarRegistro(r.id, { ubicacion }, `Ubicación actualizada: ${ubicacion}`);
+    closeForm();
+    aviso = `Ubicación de ${r.expediente} actualizada.`;
+    renderActuaria();
+  };
+
+  document.getElementById("detAbogados").onclick = () => abrirAbogados(r.expediente);
+
+  const refrescar = () => {
+    document.getElementById("detAlertas").innerHTML = htmlAlertas(r.expediente);
+  };
+
+  activarAlertas(r.expediente, refrescar);
+}
+
+// ------------------------------------------------------------
+// REGISTRAL: diligencias de cotejo e inspección
+// ------------------------------------------------------------
+
+function abrirDiligenciaRegistral(demandaId) {
+  const registral = expedientesRegistrales().find((x) => x.demanda.id === demandaId);
+
+  if (!registral) return;
+
+  const { demanda } = registral;
+  const ahora = new Date();
+  const hora = `${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
+
+  modal({
+    icono: "fa-file-signature",
+    titulo: "Agregar diligencia registral",
+    subtitulo: `${demanda.expediente} · ${demanda.actor || ""}`,
+    cuerpo: `
+      <label class="mesas-fase6-field">
+        <span>Tipo de diligencia</span>
+        <select id="regTipo">
+          ${Object.entries(TIPOS_DILIGENCIA_REGISTRAL).map(([c, t]) => `<option value="${c}">${t}</option>`).join("")}
+        </select>
+      </label>
+      <div class="actuaria-dos">
+        <label class="mesas-fase6-field"><span>Fecha</span><input id="regFecha" type="date" value="${todayISO()}"></label>
+        <label class="mesas-fase6-field"><span>Hora</span><input id="regHora" type="time" value="${hora}"></label>
+      </div>
+      <label class="mesas-fase6-field">
+        <span>Lugar de la diligencia</span>
+        <input id="regLugar" type="text" placeholder="Domicilio o lugar donde se practicó">
+      </label>
+      <label class="mesas-fase6-field">
+        <span>Persona que atiende</span>
+        <input id="regAtiende" type="text" placeholder="Nombre y cargo">
+      </label>
+      <label class="mesas-fase6-field">
+        <span id="regObjetoRotulo">Documentos cotejados</span>
+        <textarea id="regObjeto" rows="3"></textarea>
+      </label>
+      <label class="mesas-fase6-field">
+        <span>Resultado y circunstancias</span>
+        <textarea id="regResultado" rows="3"></textarea>
+      </label>`,
+  });
+
+  const tipo = document.getElementById("regTipo");
+
+  tipo.onchange = () => {
+    document.getElementById("regObjetoRotulo").textContent =
+      tipo.value === "cotejo" ? "Documentos cotejados" : "Objeto de la inspección";
+  };
+
+  document.getElementById("actuariaGuardar").onclick = () => {
+    const fecha = document.getElementById("regFecha").value;
+    const objeto = document.getElementById("regObjeto").value.trim();
+    const resultado = document.getElementById("regResultado").value.trim();
+
+    if (!fecha) {
+      mostrarError("Indica la fecha de la diligencia.");
+
+      return;
+    }
+
+    if (!objeto) {
+      mostrarError(
+        tipo.value === "cotejo" ? "Indica los documentos cotejados." : "Indica el objeto de la inspección.",
+      );
+
+      return;
+    }
+
+    if (!resultado) {
+      mostrarError("Indica el resultado de la diligencia.");
+
+      return;
+    }
+
+    const todas = getRegistralesActuaria();
+    const actuales = Array.isArray(todas[demandaId]) ? todas[demandaId] : [];
+
+    todas[demandaId] = [
+      ...actuales,
+      {
+        id: createId(),
+        expediente: demanda.expediente,
+        tipo: tipo.value,
+        fecha,
+        hora: document.getElementById("regHora").value,
+        lugar: document.getElementById("regLugar").value.trim(),
+        atiende: document.getElementById("regAtiende").value.trim(),
+        objeto,
+        resultado,
+        registradoEn: new Date().toISOString(),
+        registradoPor: usuario(),
+      },
+    ];
+
+    saveData(KEY_REGISTRALES, todas);
+
+    closeForm();
+    aviso = `Diligencia de ${TIPOS_DILIGENCIA_REGISTRAL[tipo.value].toLowerCase()} registrada en ${demanda.expediente}.`;
+    renderActuaria();
+  };
+}
+
+function abrirDetalleRegistral(demandaId) {
+  const registral = expedientesRegistrales().find((x) => x.demanda.id === demandaId);
+
+  if (!registral) return;
+
+  const { demanda, diligencias } = registral;
+
+  modal({
+    icono: "fa-file-signature",
+    titulo: `Expediente registral ${demanda.expediente}`,
+    subtitulo: demanda.actor || "",
+    soloCerrar: true,
+    cuerpo: `
+      <div id="detAlertas">${htmlAlertas(demanda.expediente)}</div>
+      <h4 class="actuaria-subtitulo">Diligencias registrales</h4>
+      ${
+        diligencias.length
+          ? `<ul class="actuaria-lista">${diligencias
+              .map(
+                (d) => `<li>
+                  <strong>${escapeHTML(TIPOS_DILIGENCIA_REGISTRAL[d.tipo] || d.tipo)}</strong> · ${escapeHTML(formatFecha(d.fecha))} ${escapeHTML(d.hora || "")}
+                  ${d.lugar ? ` · ${escapeHTML(d.lugar)}` : ""}${d.atiende ? ` · Atiende: ${escapeHTML(d.atiende)}` : ""}
+                  <br><small>${escapeHTML(d.objeto)}</small>
+                  <br><small>${escapeHTML(d.resultado)}</small>
+                  <br><small>${escapeHTML(d.registradoPor || "")}</small>
+                </li>`,
+              )
+              .join("")}</ul>`
+          : "<p>Sin diligencias registrales.</p>"
+      }`,
+  });
+
+  document.getElementById("actuariaCancelar").onclick = () => {
+    closeForm();
+    renderActuaria();
+  };
+
+  activarAlertas(demanda.expediente, () => {
+    document.getElementById("detAlertas").innerHTML = htmlAlertas(demanda.expediente);
   });
 }

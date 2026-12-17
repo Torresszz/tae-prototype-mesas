@@ -68,7 +68,8 @@
   background: #e0ecfb;
   color: #1e4f8a;
 }
-.actuaria-tag.entrega {
+.actuaria-tag.entrega,
+.actuaria-tag.devolucion {
   background: #dcfce7;
   color: #166534;
 }
@@ -205,4 +206,147 @@
   display: inline-flex;
   align-items: center;
   font-size: 11px;
+}
+
+/* ---------------------------------------------------------
+   17 dic: ubicación, alertas, directorio, registral y
+   devolución de varios expedientes.
+--------------------------------------------------------- */
+.actuaria-busqueda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.actuaria-tag.alerta {
+  background: #fde8e8;
+  color: #a61b1b;
+}
+.actuaria-tag.pendiente {
+  background: #fff6cc;
+  color: #7a5b00;
+}
+.actuaria-input-celda {
+  width: 100%;
+  min-width: 110px;
+  padding: 7px 9px;
+  border: 1px solid #d3dde7;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.actuaria-fojas {
+  min-width: 70px;
+  max-width: 90px;
+}
+.actuaria-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e4ebf2;
+}
+.actuaria-check-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4a5b70;
+  font-size: 12px;
+}
+.actuaria-extracto {
+  max-width: 260px;
+}
+.actuaria-error-listado {
+  margin: 10px 16px 0;
+}
+.actuaria-fieldset {
+  margin: 0 0 12px;
+  padding: 10px 14px 4px;
+  border: 1px solid #e4ebf2;
+  border-radius: 9px;
+}
+.actuaria-fieldset legend {
+  padding: 0 6px;
+  color: #1f3550;
+  font-weight: 700;
+  font-size: 13px;
+}
+.actuaria-catalogo {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.actuaria-catalogo li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef2f6;
+  font-size: 13px;
+}
+.actuaria-agregar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.actuaria-agregar input,
+.actuaria-agregar select {
+  flex: 1 1 220px;
+  padding: 8px 10px;
+  border: 1px solid #d3dde7;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.actuaria-referencia {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #f3f7fc;
+  font-size: 12px;
+}
+.actuaria-referencia > span {
+  color: #1e4f8a;
+  font-weight: 700;
+}
+.actuaria-atendida {
+  color: #8a99a8;
+}
+#modal.show:has(.actuaria-modal-ancho) .modal-card {
+  width: 920px !important;
+  max-width: calc(100vw - 40px) !important;
+}
+.actuaria-tabla-devolucion {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.actuaria-tabla-devolucion th {
+  padding: 8px;
+  background: #f5f8fb;
+  color: #4a5b70;
+  font-size: 11px;
+  text-align: left;
+  text-transform: uppercase;
+}
+.actuaria-tabla-devolucion td {
+  padding: 8px;
+  border-bottom: 1px solid #e6ecf1;
+  vertical-align: middle;
+}
+#actuariaPage .actuaria-tag,
+.mesas-modal-shell .actuaria-tag {
+  white-space: nowrap;
+}
+#actuariaPage .mesas-fase6-table td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#actuariaPage .mesas-fase6-table td:nth-child(n) .mesas-actions {
+  flex-wrap: nowrap;
 }
