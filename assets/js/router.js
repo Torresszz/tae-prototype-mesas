@@ -20,7 +20,7 @@ import { renderAdminDashboard, renderUsuarios } from "./modules/admin.js";
 import { renderPerfil } from "./modules/perfil.js";
 import { renderAdminListas } from "./modules/adminListas.js";
 import { renderMesas } from "./modules/mesas.js";
-import { renderActuaria } from "./modules/actuaria.js";
+import { renderActuaria, renderAgendaActuaria } from "./modules/actuaria.js";
 
 // =====================================================
 // AMPAROS DIRECTOS
@@ -99,6 +99,8 @@ const routes = {
 
   // ACTUARÍA
   actuaria: "pages/actuaria.html",
+  "actuaria-agenda-interna": "pages/actuaria-agenda-interna.html",
+  "actuaria-agenda-personal": "pages/actuaria-agenda-personal.html",
 
   // ADMINISTRACIÓN
 
@@ -367,6 +369,16 @@ function initializePage(page) {
 
     case "actuaria":
       renderActuaria();
+
+      break;
+
+    case "actuaria-agenda-interna":
+      renderAgendaActuaria("interna");
+
+      break;
+
+    case "actuaria-agenda-personal":
+      renderAgendaActuaria("personal-actuaria");
 
       break;
 

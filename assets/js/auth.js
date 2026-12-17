@@ -537,7 +537,7 @@ export function canAccessPage(page) {
     // ========================================================
 
     if (session.rol === "actuaria") {
-        return requestedPage === "actuaria";
+        return PAGINAS_ACTUARIA.includes(requestedPage);
     }
 
     // ========================================================
@@ -564,7 +564,7 @@ export function canAccessPage(page) {
 
         return (
             requestedPage !== "mesas" &&
-            requestedPage !== "actuaria" &&
+            !PAGINAS_ACTUARIA.includes(requestedPage) &&
             !requestedPage.startsWith("mesas-amparos")
         );
     }
@@ -762,6 +762,14 @@ export function canManageTemplatesAmparosDirectos() {
 // ============================================================
 
 const PAGINAS_SOLO_ADMIN = ["admin", "usuarios", "admin-listas"];
+
+// Páginas del rol Actuaría (módulo y sus agendas).
+const PAGINAS_ACTUARIA = [
+    "actuaria",
+    "actuaria-agenda-interna",
+    "actuaria-agenda-personal"
+];
+
 const PAGINAS_ADMIN = [...PAGINAS_SOLO_ADMIN, "catalogos"];
 
 export function isAdminUser() {

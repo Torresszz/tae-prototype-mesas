@@ -3,14 +3,28 @@
 Se aplican encima del proyecto actualizado del 17 de diciembre (con el módulo de Proyectos).
 Copia la carpeta `tae-prototype-mesas` sobre tu proyecto y acepta reemplazar.
 
+Este paquete incluye también lo del primer paquete del 17 de diciembre (`cambios-17dic-actuaria.zip`); basta con copiar este.
+
+## Archivos nuevos
+
+| Archivo | Qué es |
+|---|---|
+| `pages/actuaria-agenda-interna.html` | Página de la agenda interna de Actuaría (solo consulta). |
+| `pages/actuaria-agenda-personal.html` | Página de la agenda personal de Actuaría. |
+
 ## Archivos modificados
 
 | Archivo | Cambio |
 |---|---|
-| `assets/js/modules/actuaria.js` | Todo lo de la lista de abajo. |
-| `assets/css/actuaria.css` | Estilos de alertas, directorio, devolución múltiple y tablas. |
+| `assets/js/modules/actuaria.js` | Todo lo de la lista de abajo y `renderAgendaActuaria()`. |
+| `assets/css/actuaria.css` | Estilos de alertas, directorio, devolución múltiple, tablas y eventos de la agenda personal. |
+| `assets/js/modules/mesas/agendaPresidencia.js` | Actuaría ve la agenda interna (solo consulta) y tiene su agenda personal; la Magistrada puede dirigir eventos "Para: Actuaría". |
+| `assets/js/auth.js` | El rol Actuaría puede abrir sus 3 páginas; Oficialía no. |
+| `assets/js/app.js` | El menú de Actuaría muestra sus 3 módulos; a Oficialía se le ocultan. |
+| `assets/js/router.js` | Rutas `actuaria-agenda-interna` y `actuaria-agenda-personal`. |
+| `components/sidebar.html` | Opciones "Agenda interna" y "Agenda personal". |
 
-No hay archivos nuevos ni cambios en otros módulos. `cambios.diff` contiene las diferencias exactas.
+`cambios.diff` contiene las diferencias exactas.
 
 ## Qué cambió
 
@@ -44,6 +58,11 @@ No hay archivos nuevos ni cambios en otros módulos. `cambios.diff` contiene las
    - El botón "Catálogo de alertas" permite a Actuaría agregar o quitar alertas; el catálogo inicia vacío.
    - Desde "Ver" se asignan alertas al expediente. Quedan como estatus, en rojo, en todas las tablas hasta que se marcan como atendidas, y conservan su historial.
 9. **Proyectos como procedencia.** Los laudos y los acuerdos de aclaración que Proyectos remite a Actuaría aparecen en "Por recibir".
+
+10. **Agendas como módulos del menú de Actuaría.**
+    - **Agenda interna:** solo consulta. La administra la Magistrada. Actuaría ve los eventos "Para: Todos" y los nuevos "Para: Actuaría". Los eventos dirigidos a Actuaría no los ven las mesas.
+    - **Agenda personal:** Actuaría registra, edita y elimina sus propios eventos. No la ven la Magistrada ni las mesas.
+    - Se guarda en la misma clave `presidenciaAgenda`, con `agenda: "personal-actuaria"`.
 
 ## Datos nuevos (localStorage)
 

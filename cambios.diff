@@ -1,5 +1,5 @@
 diff --git a/assets/css/actuaria.css b/assets/css/actuaria.css
-index e258a0f..e40ce9e 100644
+index e258a0f..4af62c3 100644
 --- a/assets/css/actuaria.css
 +++ b/assets/css/actuaria.css
 @@ -68,7 +68,8 @@
@@ -12,7 +12,7 @@ index e258a0f..e40ce9e 100644
    background: #dcfce7;
    color: #166534;
  }
-@@ -206,3 +207,146 @@
+@@ -206,3 +207,150 @@
    align-items: center;
    font-size: 11px;
  }
@@ -159,8 +159,75 @@ index e258a0f..e40ce9e 100644
 +#actuariaPage .mesas-fase6-table td:nth-child(n) .mesas-actions {
 +  flex-wrap: nowrap;
 +}
++.agenda-pres-evento.personal-actuaria {
++  background: #e7f6ee;
++  color: #166534;
++}
+diff --git a/assets/js/app.js b/assets/js/app.js
+index cb45ab2..be503bf 100644
+--- a/assets/js/app.js
++++ b/assets/js/app.js
+@@ -649,6 +649,12 @@ const MESA_SCOPED_ROLES = {
+     page:
+       "actuaria",
+ 
++    pages: [
++      "actuaria",
++      "actuaria-agenda-interna",
++      "actuaria-agenda-personal"
++    ],
++
+     nombre:
+       "Actuaría",
+ 
+@@ -798,7 +804,7 @@ if (currentSession?.rol !== "proyectos") {
+ 
+     document
+       .querySelectorAll(
+-        '.nav-item[data-page^="mesas-amparos"], .nav-item[data-page="actuaria"]'
++        '.nav-item[data-page^="mesas-amparos"], .nav-item[data-page^="actuaria"]'
+       )
+       .forEach(
+         button =>
+diff --git a/assets/js/auth.js b/assets/js/auth.js
+index e8e6715..f438c22 100644
+--- a/assets/js/auth.js
++++ b/assets/js/auth.js
+@@ -537,7 +537,7 @@ export function canAccessPage(page) {
+     // ========================================================
+ 
+     if (session.rol === "actuaria") {
+-        return requestedPage === "actuaria";
++        return PAGINAS_ACTUARIA.includes(requestedPage);
+     }
+ 
+     // ========================================================
+@@ -564,7 +564,7 @@ export function canAccessPage(page) {
+ 
+         return (
+             requestedPage !== "mesas" &&
+-            requestedPage !== "actuaria" &&
++            !PAGINAS_ACTUARIA.includes(requestedPage) &&
+             !requestedPage.startsWith("mesas-amparos")
+         );
+     }
+@@ -762,6 +762,14 @@ export function canManageTemplatesAmparosDirectos() {
+ // ============================================================
+ 
+ const PAGINAS_SOLO_ADMIN = ["admin", "usuarios", "admin-listas"];
++
++// Páginas del rol Actuaría (módulo y sus agendas).
++const PAGINAS_ACTUARIA = [
++    "actuaria",
++    "actuaria-agenda-interna",
++    "actuaria-agenda-personal"
++];
++
+ const PAGINAS_ADMIN = [...PAGINAS_SOLO_ADMIN, "catalogos"];
+ 
+ export function isAdminUser() {
 diff --git a/assets/js/modules/actuaria.js b/assets/js/modules/actuaria.js
-index aa3e14e..a7e54a2 100644
+index aa3e14e..bf287df 100644
 --- a/assets/js/modules/actuaria.js
 +++ b/assets/js/modules/actuaria.js
 @@ -3,46 +3,51 @@
@@ -244,7 +311,11 @@ index aa3e14e..a7e54a2 100644
  import { showModal, closeForm } from "../forms/formHelper.js";
  import {
    aplicarAccion,
-@@ -56,15 +61,24 @@ import { etiquetaTipoNotificacion } from "./mesas/expedienteExtras.js";
+@@ -53,18 +58,28 @@ import {
+   parseNumeroExpediente,
+ } from "./mesas/mesaUtils.js";
+ import { etiquetaTipoNotificacion } from "./mesas/expedienteExtras.js";
++import { montarAgendaPresidencia } from "./mesas/agendaPresidencia.js";
  
  const KEY = "actuariaExpedientes";
  const KEY_CONSTANCIAS = "actuariaConstancias";
@@ -272,7 +343,7 @@ index aa3e14e..a7e54a2 100644
  export const DESTINOS_DEVOLUCION = ["Archivo", "Mesa de Acuerdos", "Proyectos", "Amparos"];
  
  export const TIPOS_DILIGENCIA = {
-@@ -84,21 +98,38 @@ export const RESULTADOS_DILIGENCIA = {
+@@ -84,21 +99,38 @@ export const RESULTADOS_DILIGENCIA = {
    otro: "Otro",
  };
  
@@ -317,7 +388,7 @@ index aa3e14e..a7e54a2 100644
  ];
  
  let vistaActiva = "recibir";
-@@ -151,6 +182,12 @@ function formatFecha(valor) {
+@@ -151,6 +183,12 @@ function formatFecha(valor) {
        });
  }
  
@@ -330,7 +401,7 @@ index aa3e14e..a7e54a2 100644
  export function getRegistros() {
    return lista(KEY);
  }
-@@ -163,20 +200,20 @@ function getConstancias() {
+@@ -163,20 +201,20 @@ function getConstancias() {
    return lista(KEY_CONSTANCIAS);
  }
  
@@ -358,7 +429,7 @@ index aa3e14e..a7e54a2 100644
      fecha: new Date().toISOString(),
      usuario: usuario(),
      ...datos,
-@@ -188,17 +225,91 @@ function nuevaConstancia(tipo, datos) {
+@@ -188,17 +226,91 @@ function nuevaConstancia(tipo, datos) {
    return constancia;
  }
  
@@ -453,7 +524,7 @@ index aa3e14e..a7e54a2 100644
  }
  
  // ------------------------------------------------------------
-@@ -308,27 +419,75 @@ export function pendientesDeRecibir() {
+@@ -308,27 +420,75 @@ export function pendientesDeRecibir() {
      });
    });
  
@@ -533,7 +604,7 @@ index aa3e14e..a7e54a2 100644
    });
  
    const ahora = new Date().toISOString();
-@@ -341,14 +500,15 @@ function recibirListado(procedencia, claves) {
+@@ -341,14 +501,15 @@ function recibirListado(procedencia, claves) {
        estado: "por-distribuir",
        recibidoEn: ahora,
        recibidoPor: usuario(),
@@ -551,7 +622,7 @@ index aa3e14e..a7e54a2 100644
            usuario: usuario(),
          },
        ],
-@@ -364,10 +524,6 @@ function recibirListado(procedencia, claves) {
+@@ -364,10 +525,6 @@ function recibirListado(procedencia, claves) {
  // 3. DISTRIBUCIÓN
  // ------------------------------------------------------------
  
@@ -562,7 +633,7 @@ index aa3e14e..a7e54a2 100644
  function actualizarRegistro(id, cambios, movimiento) {
    const registros = getRegistros();
    const registro = registros.find((r) => r.id === id);
-@@ -394,7 +550,7 @@ function devolverEnOrigen(registro, destino) {
+@@ -394,7 +551,7 @@ function devolverEnOrigen(registro, destino) {
    const accion =
      destino === "Archivo" ? "archivar" : destino === "Mesa de Acuerdos" ? "regresar-mesa" : "";
  
@@ -571,7 +642,7 @@ index aa3e14e..a7e54a2 100644
  
    const movimiento = `Actuaría devuelve el expediente a ${destino}`;
    const opciones = { movimiento, usuario: usuario() };
-@@ -441,31 +597,46 @@ function contadores(pendientes, registros) {
+@@ -441,31 +598,46 @@ function contadores(pendientes, registros) {
      diligencias: registros.filter((r) => r.estado === "en-diligencia").length,
      devueltos: registros.filter((r) => r.estado === "devuelto").length,
      constancias: getConstancias().length,
@@ -625,7 +696,7 @@ index aa3e14e..a7e54a2 100644
  }
  
  function vacio(texto) {
-@@ -489,17 +660,18 @@ function renderRecibir(pendientes) {
+@@ -489,17 +661,18 @@ function renderRecibir(pendientes) {
      if (!deArea.length) return "";
  
      return `
@@ -646,7 +717,7 @@ index aa3e14e..a7e54a2 100644
          <div class="mesas-table-wrapper">
            <table class="mesas-fase6-table">
              <thead>
-@@ -508,7 +680,8 @@ function renderRecibir(pendientes) {
+@@ -508,7 +681,8 @@ function renderRecibir(pendientes) {
                  <th>Expediente</th>
                  <th>Actor</th>
                  <th>Demandado</th>
@@ -656,7 +727,7 @@ index aa3e14e..a7e54a2 100644
                </tr>
              </thead>
              <tbody>
-@@ -517,12 +690,13 @@ function renderRecibir(pendientes) {
+@@ -517,12 +691,13 @@ function renderRecibir(pendientes) {
                    (item) => `
                  <tr>
                    <td><input type="checkbox" checked data-act-verificado="${escapeHTML(item.clave)}"
@@ -671,7 +742,7 @@ index aa3e14e..a7e54a2 100644
                  </tr>`,
                  )
                  .join("")}
-@@ -533,20 +707,34 @@ function renderRecibir(pendientes) {
+@@ -533,20 +708,34 @@ function renderRecibir(pendientes) {
    }).join("");
  }
  
@@ -707,7 +778,7 @@ index aa3e14e..a7e54a2 100644
                ${columnasExtra.map((c) => `<th>${c.titulo}</th>`).join("")}
                <th>Acciones</th>
              </tr>
-@@ -556,11 +744,19 @@ function tablaRegistros(registros, columnasExtra, acciones) {
+@@ -556,11 +745,19 @@ function tablaRegistros(registros, columnasExtra, acciones) {
                .map(
                  (r) => `
                <tr>
@@ -727,7 +798,7 @@ index aa3e14e..a7e54a2 100644
                  ${columnasExtra.map((c) => `<td>${c.valor(r)}</td>`).join("")}
                  <td><div class="mesas-actions">${acciones(r)}</div></td>
                </tr>`,
-@@ -575,14 +771,28 @@ function tablaRegistros(registros, columnasExtra, acciones) {
+@@ -575,14 +772,28 @@ function tablaRegistros(registros, columnasExtra, acciones) {
  const botonVer = (r) =>
    `<button type="button" class="mesas-secondary-btn" data-act-accion="ver" data-id="${escapeHTML(r.id)}">Ver</button>`;
  
@@ -761,7 +832,7 @@ index aa3e14e..a7e54a2 100644
  
    return `
      <section class="mesas-secretaria-table-card">
-@@ -590,32 +800,163 @@ function renderConstancias() {
+@@ -590,32 +801,163 @@ function renderConstancias() {
          <table class="mesas-fase6-table">
            <thead>
              <tr>
@@ -934,7 +1005,7 @@ index aa3e14e..a7e54a2 100644
  }
  
  export function renderActuaria() {
-@@ -624,7 +965,7 @@ export function renderActuaria() {
+@@ -624,7 +966,7 @@ export function renderActuaria() {
    if (!host) return;
  
    const pendientes = pendientesDeRecibir();
@@ -943,7 +1014,7 @@ index aa3e14e..a7e54a2 100644
    const totales = contadores(pendientes, registros);
    const mensaje = aviso;
  
-@@ -639,7 +980,7 @@ export function renderActuaria() {
+@@ -639,7 +981,7 @@ export function renderActuaria() {
        registros.filter((r) => r.estado === "por-distribuir"),
        [
          {
@@ -952,7 +1023,7 @@ index aa3e14e..a7e54a2 100644
            valor: (r) => escapeHTML(GRUPOS[grupoSugerido(r)] || "—"),
          },
        ],
-@@ -650,7 +991,7 @@ export function renderActuaria() {
+@@ -650,7 +992,7 @@ export function renderActuaria() {
      cuerpo = tablaRegistros(
        registros.filter((r) => r.estado === "en-diligencia"),
        [
@@ -961,7 +1032,7 @@ index aa3e14e..a7e54a2 100644
          {
            titulo: "Diligencias",
            valor: (r) =>
-@@ -666,6 +1007,7 @@ export function renderActuaria() {
+@@ -666,6 +1008,7 @@ export function renderActuaria() {
          <button type="button" class="mesas-secondary-btn" data-act-accion="asignar" data-id="${escapeHTML(r.id)}">Reasignar</button>
          <button type="button" class="mesas-primary-btn" data-act-accion="diligencia" data-id="${escapeHTML(r.id)}">Registrar diligencia</button>
          <button type="button" class="mesas-primary-btn" data-act-accion="devolver" data-id="${escapeHTML(r.id)}">Devolver</button>`,
@@ -969,7 +1040,7 @@ index aa3e14e..a7e54a2 100644
      );
    } else if (vistaActiva === "devueltos") {
      cuerpo = tablaRegistros(
-@@ -673,10 +1015,16 @@ export function renderActuaria() {
+@@ -673,10 +1016,16 @@ export function renderActuaria() {
        [
          { titulo: "Devuelto a", valor: (r) => escapeHTML(r.devolucion?.destino || "—") },
          { titulo: "Fecha", valor: (r) => escapeHTML(formatFecha(r.devolucion?.fecha)) },
@@ -987,7 +1058,7 @@ index aa3e14e..a7e54a2 100644
    } else {
      cuerpo = renderConstancias();
    }
-@@ -689,15 +1037,22 @@ export function renderActuaria() {
+@@ -689,15 +1038,22 @@ export function renderActuaria() {
          (v) => `
          <button type="button" role="tab" class="mesas-fase4-counter ${vistaActiva === v.clave ? "active" : ""}"
            data-act-vista="${v.clave}">
@@ -1012,7 +1083,7 @@ index aa3e14e..a7e54a2 100644
      </div>
  
      ${cuerpo}
-@@ -715,6 +1070,14 @@ export function renderActuaria() {
+@@ -715,6 +1071,14 @@ export function renderActuaria() {
      nuevo?.setSelectionRange(nuevo.value.length, nuevo.value.length);
    };
  
@@ -1027,7 +1098,7 @@ index aa3e14e..a7e54a2 100644
    host.onclick = (event) => {
      const vista = event.target.closest("[data-act-vista]");
  
-@@ -729,47 +1092,95 @@ export function renderActuaria() {
+@@ -729,47 +1093,95 @@ export function renderActuaria() {
  
      if (!boton) return;
  
@@ -1145,7 +1216,7 @@ index aa3e14e..a7e54a2 100644
        <header class="mesas-modal-header">
          <div class="mesas-modal-step"><i class="fa-solid ${icono}"></i></div>
          <div class="mesas-modal-header-text">
-@@ -804,17 +1215,16 @@ function abrirAsignar(id) {
+@@ -804,17 +1216,16 @@ function abrirAsignar(id) {
  
    if (!registro) return;
  
@@ -1166,7 +1237,7 @@ index aa3e14e..a7e54a2 100644
          <select id="actuariaGrupo">
            <option value="">Selecciona</option>
            ${Object.entries(GRUPOS)
-@@ -823,21 +1233,18 @@ function abrirAsignar(id) {
+@@ -823,21 +1234,18 @@ function abrirAsignar(id) {
          </select>
        </label>
        <label class="mesas-fase6-field">
@@ -1193,7 +1264,7 @@ index aa3e14e..a7e54a2 100644
  
        return;
      }
-@@ -857,6 +1264,24 @@ function abrirAsignar(id) {
+@@ -857,6 +1265,24 @@ function abrirAsignar(id) {
    };
  }
  
@@ -1218,7 +1289,7 @@ index aa3e14e..a7e54a2 100644
  function abrirDiligencia(id) {
    const registro = getRegistros().find((r) => r.id === id);
  
-@@ -871,6 +1296,7 @@ function abrirDiligencia(id) {
+@@ -871,6 +1297,7 @@ function abrirDiligencia(id) {
      titulo: "Registrar notificación o diligencia",
      subtitulo: `${registro.expediente} · ${registro.actor}`,
      cuerpo: `
@@ -1226,7 +1297,7 @@ index aa3e14e..a7e54a2 100644
        <label class="mesas-fase6-field">
          <span>Tipo</span>
          <select id="dilTipo">
-@@ -990,92 +1416,373 @@ function abrirDiligencia(id) {
+@@ -990,92 +1417,373 @@ function abrirDiligencia(id) {
    };
  }
  
@@ -1640,7 +1711,7 @@ index aa3e14e..a7e54a2 100644
      ["Secretario actuario", r.actuario || "—"],
    ];
  
-@@ -1093,6 +1800,21 @@ function abrirDetalle(id) {
+@@ -1093,6 +1801,21 @@ function abrirDetalle(id) {
            )
            .join("")}
        </div>
@@ -1662,7 +1733,7 @@ index aa3e14e..a7e54a2 100644
        <h4 class="actuaria-subtitulo">Notificaciones y diligencias</h4>
        ${
          r.diligencias?.length
-@@ -1112,7 +1834,9 @@ function abrirDetalle(id) {
+@@ -1112,7 +1835,9 @@ function abrirDetalle(id) {
        ${
          r.devolucion
            ? `<h4 class="actuaria-subtitulo">Devolución</h4>
@@ -1673,7 +1744,7 @@ index aa3e14e..a7e54a2 100644
                 r.devolucion.observaciones ? `<br><small>${escapeHTML(r.devolucion.observaciones)}</small>` : ""
               }</p>`
            : ""
-@@ -1122,4 +1846,180 @@ function abrirDetalle(id) {
+@@ -1122,4 +1847,190 @@ function abrirDetalle(id) {
          .map((h) => `<li>${escapeHTML(formatFecha(h.fecha))} · ${escapeHTML(h.movimiento)} · ${escapeHTML(h.usuario || "")}</li>`)
          .join("")}</ul>`,
    });
@@ -1853,4 +1924,226 @@ index aa3e14e..a7e54a2 100644
 +  activarAlertas(demanda.expediente, () => {
 +    document.getElementById("detAlertas").innerHTML = htmlAlertas(demanda.expediente);
 +  });
++}
++
++// ------------------------------------------------------------
++// AGENDAS (módulos aparte en el menú de Actuaría)
++//   interna            -> agenda de la Magistrada, solo consulta
++//   personal-actuaria  -> agenda propia de Actuaría
++// ------------------------------------------------------------
++
++export function renderAgendaActuaria(agenda) {
++  montarAgendaPresidencia(document.getElementById("actuariaAgenda"), agenda);
  }
+diff --git a/assets/js/modules/mesas/agendaPresidencia.js b/assets/js/modules/mesas/agendaPresidencia.js
+index ebef501..dba9468 100644
+--- a/assets/js/modules/mesas/agendaPresidencia.js
++++ b/assets/js/modules/mesas/agendaPresidencia.js
+@@ -6,12 +6,16 @@
+ //   Magistrada agenda eventos; puede dirigirlos a todos o a una mesa.
+ // - Agenda personal: solo la ven y la editan los usuarios de
+ //   Presidencia (Magistrada).
++// - Actuaría ve la agenda interna (solo consulta: los eventos para
++//   todos y los dirigidos a Actuaría) y tiene su propia agenda
++//   personal ("personal-actuaria"), que solo ve y edita Actuaría.
+ //   PENDIENTE: el "auxiliar" de la Magistrada no existe como usuario
+ //   en el prototipo; cuando exista su rol, agregarlo en
+ //   puedeVerPersonal().
+ //
+ // Llave: "presidenciaAgenda" = [{ id, agenda: "interna"|"personal",
+-//   fecha, hora, titulo, descripcion, para: "todos"|"1"|"2"|"3",
++//   fecha, hora, titulo, descripcion, para: "todos"|"1"|"2"|"3"|"actuaria",
++//   (agenda también puede ser "personal-actuaria")
+ //   creadoPor, creadoEn }]
+ // ============================================================
+ 
+@@ -27,6 +31,14 @@ export const AGENDAS_PRESIDENCIA = [
+   { clave: "personal", etiqueta: "Agenda personal" },
+ ];
+ 
++// Etiquetas de todas las agendas, incluida la personal de Actuaría
++// (que no se muestra en Mesas).
++const ETIQUETAS_AGENDA = {
++  interna: "Agenda interna",
++  personal: "Agenda personal",
++  "personal-actuaria": "Agenda personal",
++};
++
+ const MESES = [
+   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+@@ -39,17 +51,21 @@ const PARA = [
+   { clave: "1", etiqueta: "Mesa 1" },
+   { clave: "2", etiqueta: "Mesa 2" },
+   { clave: "3", etiqueta: "Mesa 3" },
++  { clave: "actuaria", etiqueta: "Actuaría" },
+ ];
+ 
+ const mesDe = new WeakMap();
+ 
+ const esPresidencia = () => getSession()?.rol === "presidencia";
++const esActuaria = () => getSession()?.rol === "actuaria";
+ 
+ export function puedeVerPersonal() {
+   return esPresidencia();
+ }
+ 
+ function puedeEditar(agenda) {
++  if (agenda === "personal-actuaria") return esActuaria();
++
+   return esPresidencia() && (agenda === "interna" || agenda === "personal");
+ }
+ 
+@@ -67,9 +83,15 @@ export function eventosVisibles(agenda) {
+ 
+     if (agenda === "personal") return puedeVerPersonal();
+ 
++    if (agenda === "personal-actuaria") return esActuaria();
++
++    // Actuaría: eventos para todos o dirigidos a Actuaría.
++    if (esActuaria()) return !evento.para || evento.para === "todos" || evento.para === "actuaria";
++
+     // Interna: todos, o solo la mesa a la que va dirigida.
+     if (!sesion?.mesa || evento.para === "todos" || !evento.para) return true;
+ 
++
+     return String(evento.para) === String(sesion.mesa);
+   });
+ }
+@@ -94,7 +116,7 @@ export function montarAgendaPresidencia(contenedor, agenda) {
+   const { anio, mes } = mesDe.get(contenedor);
+   const eventos = eventosVisibles(agenda);
+   const editable = puedeEditar(agenda);
+-  const etiqueta = AGENDAS_PRESIDENCIA.find((a) => a.clave === agenda)?.etiqueta || "Agenda";
++  const etiqueta = ETIQUETAS_AGENDA[agenda] || "Agenda";
+ 
+   const primero = new Date(anio, mes, 1);
+   const inicio = (primero.getDay() + 6) % 7; // lunes = 0
+@@ -139,9 +161,13 @@ export function montarAgendaPresidencia(contenedor, agenda) {
+           <p>${
+             agenda === "interna"
+               ? editable
+-                ? "La ven todos los usuarios de Mesas (o solo la mesa elegida). Haz clic en un día para agendar."
+-                : "Eventos que agenda la Magistrada para las mesas."
+-              : "Solo la ve Presidencia. Haz clic en un día para agendar."
++                ? "La ven todos los usuarios de Mesas y Actuaría (o solo el área elegida). Haz clic en un día para agendar."
++                : esActuaria()
++                  ? "Solo consulta. La administra la Magistrada."
++                  : "Eventos que agenda la Magistrada para las mesas."
++              : agenda === "personal-actuaria"
++                ? "Solo la ve Actuaría. Haz clic en un día para agendar."
++                : "Solo la ve Presidencia. Haz clic en un día para agendar."
+           }</p>
+         </div>
+         <div class="agenda-pres-nav">
+@@ -239,7 +265,7 @@ function abrirFormulario(agenda, evento, alTerminar) {
+         <div class="mesas-modal-step"><i class="fa-solid fa-calendar-plus"></i></div>
+         <div class="mesas-modal-header-text">
+           <h2>${existente ? (editable ? "Editar evento" : "Evento") : "Agendar evento"}</h2>
+-          <p>${escapeHTML(AGENDAS_PRESIDENCIA.find((a) => a.clave === agenda)?.etiqueta || "")}</p>
++          <p>${escapeHTML(ETIQUETAS_AGENDA[agenda] || "")}</p>
+         </div>
+       </header>
+       <div class="mesas-modal-body">
+diff --git a/assets/js/router.js b/assets/js/router.js
+index bcfecd9..fb4416c 100644
+--- a/assets/js/router.js
++++ b/assets/js/router.js
+@@ -20,7 +20,7 @@ import { renderAdminDashboard, renderUsuarios } from "./modules/admin.js";
+ import { renderPerfil } from "./modules/perfil.js";
+ import { renderAdminListas } from "./modules/adminListas.js";
+ import { renderMesas } from "./modules/mesas.js";
+-import { renderActuaria } from "./modules/actuaria.js";
++import { renderActuaria, renderAgendaActuaria } from "./modules/actuaria.js";
+ 
+ // =====================================================
+ // AMPAROS DIRECTOS
+@@ -99,6 +99,8 @@ const routes = {
+ 
+   // ACTUARÍA
+   actuaria: "pages/actuaria.html",
++  "actuaria-agenda-interna": "pages/actuaria-agenda-interna.html",
++  "actuaria-agenda-personal": "pages/actuaria-agenda-personal.html",
+ 
+   // ADMINISTRACIÓN
+ 
+@@ -370,6 +372,16 @@ function initializePage(page) {
+ 
+       break;
+ 
++    case "actuaria-agenda-interna":
++      renderAgendaActuaria("interna");
++
++      break;
++
++    case "actuaria-agenda-personal":
++      renderAgendaActuaria("personal-actuaria");
++
++      break;
++
+     // ================================================
+     // AMPAROS INDIRECTOS - INICIO
+     // ================================================
+diff --git a/components/sidebar.html b/components/sidebar.html
+index b876d50..b3930f4 100644
+--- a/components/sidebar.html
++++ b/components/sidebar.html
+@@ -109,6 +109,16 @@
+       <span>Actuaría</span>
+     </button>
+ 
++    <button type="button" class="nav-item" data-page="actuaria-agenda-interna">
++      <i class="fa-solid fa-calendar-days"></i>
++      <span>Agenda interna</span>
++    </button>
++
++    <button type="button" class="nav-item" data-page="actuaria-agenda-personal">
++      <i class="fa-solid fa-calendar-check"></i>
++      <span>Agenda personal</span>
++    </button>
++
+ 
+     <!-- ==================================================
+      PROYECTOS DE LAUDO
+diff --git a/pages/actuaria-agenda-interna.html b/pages/actuaria-agenda-interna.html
+new file mode 100644
+index 0000000..83a2587
+--- /dev/null
++++ b/pages/actuaria-agenda-interna.html
+@@ -0,0 +1,15 @@
++<!-- =========================================================
++     ACTUARÍA · AGENDA INTERNA
++     Lo dibuja assets/js/modules/actuaria.js (renderAgendaActuaria)
++========================================================= -->
++<section class="page mesas-page" id="actuariaAgendaPage">
++  <header class="mesas-page-header">
++    <div>
++      <span class="eyebrow">Actuaría</span>
++      <h1>Agenda interna</h1>
++      <p>Eventos que agenda la Magistrada para todos o para Actuaría. Solo consulta.</p>
++    </div>
++  </header>
++
++  <div id="actuariaAgenda"></div>
++</section>
+diff --git a/pages/actuaria-agenda-personal.html b/pages/actuaria-agenda-personal.html
+new file mode 100644
+index 0000000..6d19548
+--- /dev/null
++++ b/pages/actuaria-agenda-personal.html
+@@ -0,0 +1,15 @@
++<!-- =========================================================
++     ACTUARÍA · AGENDA PERSONAL
++     Lo dibuja assets/js/modules/actuaria.js (renderAgendaActuaria)
++========================================================= -->
++<section class="page mesas-page" id="actuariaAgendaPage">
++  <header class="mesas-page-header">
++    <div>
++      <span class="eyebrow">Actuaría</span>
++      <h1>Agenda personal</h1>
++      <p>Agenda de Actuaría para registrar sus propios pendientes y eventos.</p>
++    </div>
++  </header>
++
++  <div id="actuariaAgenda"></div>
++</section>

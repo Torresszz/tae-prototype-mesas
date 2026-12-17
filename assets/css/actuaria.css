@@ -350,3 +350,7 @@
 #actuariaPage .mesas-fase6-table td:nth-child(n) .mesas-actions {
   flex-wrap: nowrap;
 }
+.agenda-pres-evento.personal-actuaria {
+  background: #e7f6ee;
+  color: #166534;
+}

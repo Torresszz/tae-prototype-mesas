@@ -6,12 +6,16 @@
 //   Magistrada agenda eventos; puede dirigirlos a todos o a una mesa.
 // - Agenda personal: solo la ven y la editan los usuarios de
 //   Presidencia (Magistrada).
+// - Actuaría ve la agenda interna (solo consulta: los eventos para
+//   todos y los dirigidos a Actuaría) y tiene su propia agenda
+//   personal ("personal-actuaria"), que solo ve y edita Actuaría.
 //   PENDIENTE: el "auxiliar" de la Magistrada no existe como usuario
 //   en el prototipo; cuando exista su rol, agregarlo en
 //   puedeVerPersonal().
 //
 // Llave: "presidenciaAgenda" = [{ id, agenda: "interna"|"personal",
-//   fecha, hora, titulo, descripcion, para: "todos"|"1"|"2"|"3",
+//   fecha, hora, titulo, descripcion, para: "todos"|"1"|"2"|"3"|"actuaria",
+//   (agenda también puede ser "personal-actuaria")
 //   creadoPor, creadoEn }]
 // ============================================================
 
@@ -27,6 +31,14 @@ export const AGENDAS_PRESIDENCIA = [
   { clave: "personal", etiqueta: "Agenda personal" },
 ];
 
+// Etiquetas de todas las agendas, incluida la personal de Actuaría
+// (que no se muestra en Mesas).
+const ETIQUETAS_AGENDA = {
+  interna: "Agenda interna",
+  personal: "Agenda personal",
+  "personal-actuaria": "Agenda personal",
+};
+
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
@@ -39,17 +51,21 @@ const PARA = [
   { clave: "1", etiqueta: "Mesa 1" },
   { clave: "2", etiqueta: "Mesa 2" },
   { clave: "3", etiqueta: "Mesa 3" },
+  { clave: "actuaria", etiqueta: "Actuaría" },
 ];
 
 const mesDe = new WeakMap();
 
 const esPresidencia = () => getSession()?.rol === "presidencia";
+const esActuaria = () => getSession()?.rol === "actuaria";
 
 export function puedeVerPersonal() {
   return esPresidencia();
 }
 
 function puedeEditar(agenda) {
+  if (agenda === "personal-actuaria") return esActuaria();
+
   return esPresidencia() && (agenda === "interna" || agenda === "personal");
 }
 
@@ -67,8 +83,14 @@ export function eventosVisibles(agenda) {
 
     if (agenda === "personal") return puedeVerPersonal();
 
+    if (agenda === "personal-actuaria") return esActuaria();
+
+    // Actuaría: eventos para todos o dirigidos a Actuaría.
+    if (esActuaria()) return !evento.para || evento.para === "todos" || evento.para === "actuaria";
+
     // Interna: todos, o solo la mesa a la que va dirigida.
     if (!sesion?.mesa || evento.para === "todos" || !evento.para) return true;
+
 
     return String(evento.para) === String(sesion.mesa);
   });
@@ -94,7 +116,7 @@ export function montarAgendaPresidencia(contenedor, agenda) {
   const { anio, mes } = mesDe.get(contenedor);
   const eventos = eventosVisibles(agenda);
   const editable = puedeEditar(agenda);
-  const etiqueta = AGENDAS_PRESIDENCIA.find((a) => a.clave === agenda)?.etiqueta || "Agenda";
+  const etiqueta = ETIQUETAS_AGENDA[agenda] || "Agenda";
 
   const primero = new Date(anio, mes, 1);
   const inicio = (primero.getDay() + 6) % 7; // lunes = 0
@@ -139,9 +161,13 @@ export function montarAgendaPresidencia(contenedor, agenda) {
           <p>${
             agenda === "interna"
               ? editable
-                ? "La ven todos los usuarios de Mesas (o solo la mesa elegida). Haz clic en un día para agendar."
-                : "Eventos que agenda la Magistrada para las mesas."
-              : "Solo la ve Presidencia. Haz clic en un día para agendar."
+                ? "La ven todos los usuarios de Mesas y Actuaría (o solo el área elegida). Haz clic en un día para agendar."
+                : esActuaria()
+                  ? "Solo consulta. La administra la Magistrada."
+                  : "Eventos que agenda la Magistrada para las mesas."
+              : agenda === "personal-actuaria"
+                ? "Solo la ve Actuaría. Haz clic en un día para agendar."
+                : "Solo la ve Presidencia. Haz clic en un día para agendar."
           }</p>
         </div>
         <div class="agenda-pres-nav">
@@ -239,7 +265,7 @@ function abrirFormulario(agenda, evento, alTerminar) {
         <div class="mesas-modal-step"><i class="fa-solid fa-calendar-plus"></i></div>
         <div class="mesas-modal-header-text">
           <h2>${existente ? (editable ? "Editar evento" : "Evento") : "Agendar evento"}</h2>
-          <p>${escapeHTML(AGENDAS_PRESIDENCIA.find((a) => a.clave === agenda)?.etiqueta || "")}</p>
+          <p>${escapeHTML(ETIQUETAS_AGENDA[agenda] || "")}</p>
         </div>
       </header>
       <div class="mesas-modal-body">

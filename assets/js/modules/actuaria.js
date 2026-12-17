@@ -58,6 +58,7 @@ import {
   parseNumeroExpediente,
 } from "./mesas/mesaUtils.js";
 import { etiquetaTipoNotificacion } from "./mesas/expedienteExtras.js";
+import { montarAgendaPresidencia } from "./mesas/agendaPresidencia.js";
 
 const KEY = "actuariaExpedientes";
 const KEY_CONSTANCIAS = "actuariaConstancias";
@@ -2022,4 +2023,14 @@ function abrirDetalleRegistral(demandaId) {
   activarAlertas(demanda.expediente, () => {
     document.getElementById("detAlertas").innerHTML = htmlAlertas(demanda.expediente);
   });
+}
+
+// ------------------------------------------------------------
+// AGENDAS (módulos aparte en el menú de Actuaría)
+//   interna            -> agenda de la Magistrada, solo consulta
+//   personal-actuaria  -> agenda propia de Actuaría
+// ------------------------------------------------------------
+
+export function renderAgendaActuaria(agenda) {
+  montarAgendaPresidencia(document.getElementById("actuariaAgenda"), agenda);
 }

@@ -649,6 +649,12 @@ const MESA_SCOPED_ROLES = {
     page:
       "actuaria",
 
+    pages: [
+      "actuaria",
+      "actuaria-agenda-interna",
+      "actuaria-agenda-personal"
+    ],
+
     nombre:
       "Actuaría",
 
@@ -798,7 +804,7 @@ if (currentSession?.rol !== "proyectos") {
 
     document
       .querySelectorAll(
-        '.nav-item[data-page^="mesas-amparos"], .nav-item[data-page="actuaria"]'
+        '.nav-item[data-page^="mesas-amparos"], .nav-item[data-page^="actuaria"]'
       )
       .forEach(
         button =>
