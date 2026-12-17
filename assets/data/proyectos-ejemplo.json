@@ -1,0 +1,115 @@
+
+[
+  {
+    "id": "proyecto-demo-001",
+    "expediente": "135/2026",
+    "actor": "Persona Ficticia 01",
+    "demandado": "Entidad Ficticia A",
+    "proyectista": "proyectista-1",
+    "fechaTurno": "2026-12-02",
+    "origen": "agenda",
+    "ubicacion": "repisa",
+    "calendario": {
+      "fechaAgendada": "2026-12-18",
+      "fechaAdmision": null,
+      "fechaEjecutoria": null,
+      "fechaCumplimiento": null
+    },
+    "revision": {
+      "estado": "pendiente"
+    },
+    "laudo": {},
+    "aclaraciones": [],
+    "bitacora": []
+  },
+  {
+    "id": "proyecto-demo-002",
+    "expediente": "9504/2026",
+    "actor": "Persona Ficticia 04",
+    "demandado": "Entidad Ficticia B",
+    "proyectista": "proyectista-1",
+    "fechaTurno": "2026-11-28",
+    "origen": "amparo-indirecto",
+    "ubicacion": "magistrada",
+    "calendario": {
+      "fechaAgendada": null,
+      "fechaAdmision": "2026-12-01",
+      "fechaEjecutoria": "2026-12-10",
+      "fechaCumplimiento": null
+    },
+    "revision": {
+      "estado": "pendiente",
+      "fechaEnvio": "2026-12-11"
+    },
+    "laudo": {},
+    "aclaraciones": [],
+    "bitacora": []
+  },
+  {
+    "id": "proyecto-demo-003",
+    "expediente": "872/2025",
+    "actor": "Persona Ficticia 07",
+    "demandado": "Entidad Ficticia C",
+    "proyectista": "proyectista-2",
+    "fechaTurno": "2026-11-10",
+    "origen": "agenda",
+    "ubicacion": "actuaria",
+    "calendario": {
+      "fechaAgendada": "2026-11-30"
+    },
+    "revision": {
+      "estado": "revisado",
+      "fechaEnvio": "2026-12-01",
+      "fechaRevision": "2026-12-03"
+    },
+    "laudo": {
+      "fechaEmision": "2026-12-04",
+      "sentido": "condenatorio",
+      "fechaRemisionActuaria": "2026-12-05",
+      "firme": null,
+      "fechaFirmeza": null
+    },
+    "aclaraciones": [],
+    "bitacora": []
+  },
+  {
+    "id": "proyecto-demo-004",
+    "expediente": "246/2026",
+    "actor": "Persona Ficticia 09",
+    "demandado": "Entidad Ficticia D",
+    "proyectista": "proyectista-2",
+    "fechaTurno": "2026-12-01",
+    "origen": "agenda",
+    "ubicacion": "mesa",
+    "calendario": {
+      "fechaAgendada": "2026-12-22"
+    },
+    "revision": {
+      "estado": "pendiente"
+    },
+    "laudo": {},
+    "aclaraciones": [],
+    "bitacora": []
+  },
+  {
+    "id": "proyecto-demo-005",
+    "expediente": "312/2024",
+    "actor": "Persona Ficticia 12",
+    "demandado": "Entidad Ficticia E",
+    "proyectista": "proyectista-1",
+    "fechaTurno": "2026-12-03",
+    "origen": "amparo-indirecto",
+    "ubicacion": "requerimiento",
+    "calendario": {
+      "fechaAdmision": "2026-12-04",
+      "fechaEjecutoria": null,
+      "fechaCumplimiento": null
+    },
+    "revision": {
+      "estado": "pendiente"
+    },
+    "laudo": {},
+    "aclaraciones": [],
+    "bitacora": []
+  }
+]

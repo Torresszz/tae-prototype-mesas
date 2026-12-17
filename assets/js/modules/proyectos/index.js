@@ -1,6 +1,13 @@
 
 // ============================================================
 // MÓDULO DE PROYECTOS DE LAUDO
+// assets/js/modules/proyectos/index.js
+// ============================================================
+
+import { renderProyectosInicio } from "./inicio.js";
+
+// ============================================================
+// INICIALIZAR MÓDULO
 // ============================================================
 
 export function initProyectos() {
@@ -17,44 +24,60 @@ export function initProyectos() {
     "proyectosAclaraciones"
   );
 
+  // ========================================================
   // INICIO
+  // ========================================================
 
   if (inicio) {
 
-    inicio.innerHTML = `
-      <div class="proyecto-empty">
-        <i class="fa-solid fa-folder-open"></i>
-        <strong>Proyectos de laudo</strong>
-        <p>El listado de expedientes aparecerá aquí.</p>
-      </div>
-    `;
+    renderProyectosInicio();
 
   }
 
+  // ========================================================
   // PRESIDENCIA
+  // ========================================================
 
   if (presidencia) {
 
     presidencia.innerHTML = `
+
       <div class="proyecto-empty">
+
         <i class="fa-solid fa-scale-balanced"></i>
+
         <strong>Presidencia</strong>
-        <p>Los proyectos enviados a revisión aparecerán aquí.</p>
+
+        <p>
+          Los proyectos enviados a revisión aparecerán aquí.
+        </p>
+
       </div>
+
     `;
 
   }
 
+  // ========================================================
   // ACLARACIONES
+  // ========================================================
 
   if (aclaraciones) {
 
     aclaraciones.innerHTML = `
+
       <div class="proyecto-empty">
+
         <i class="fa-solid fa-file-lines"></i>
+
         <strong>Aclaraciones</strong>
-        <p>Las aclaraciones de laudo aparecerán aquí.</p>
+
+        <p>
+          Las aclaraciones de laudo aparecerán aquí.
+        </p>
+
       </div>
+
     `;
 
   }
