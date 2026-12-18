@@ -116,7 +116,9 @@ function crearFilaDemanda(demanda) {
   const demandado = demanda.demandado || "—";
 
   const actos = esRegistral(demanda)
-    ? "Solicitud registral (sindicato)"
+    ? demanda.tipoRegistral === "nuevo-sindicato"
+      ? "Solicitud de nuevo sindicato"
+      : "Escrito de sindicato"
     : demanda.actos || demanda.actosDemanda || "—";
 
   return `
@@ -261,7 +263,9 @@ function filtrarDemandas(texto) {
   const termino = texto.toLowerCase().trim();
 
   const dePestana = demandas.filter((demanda) =>
-    pestanaDemandas === "registral" ? esRegistral(demanda) : !esRegistral(demanda),
+    pestanaDemandas === "registral"
+      ? esRegistral(demanda)
+      : !esRegistral(demanda),
   );
 
   if (!termino) {

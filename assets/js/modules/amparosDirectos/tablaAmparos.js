@@ -15,7 +15,7 @@ import { escapeHTML } from "../../utils.js";
 
 import { quejosoDe, formatFecha, identificadorAmparo } from "./datos.js";
 
-import { firmasDe, ESTADO_FIRMADO } from "./firma.js";
+import { firmasDe, ESTADO_FIRMADO, ESTADO_RECHAZADO } from "./firma.js";
 
 // Días HÁBILES para presentar el informe justificado, contados desde
 // el día siguiente a la llegada del documento desde Actuaría. El plazo
@@ -39,6 +39,10 @@ export function estadoFirma(seg) {
   const ultima = firmas[firmas.length - 1];
 
   if (ultima.listaNumero) return `Listado · lista #${ultima.listaNumero}`;
+
+  if (ultima.estado === ESTADO_RECHAZADO) {
+    return "Rechazado por la Magistrada · sin firma";
+  }
 
   return ultima.estado === ESTADO_FIRMADO
     ? "Firmado · pendiente de lista"
@@ -140,6 +144,19 @@ export function ubicacionDe(seg) {
   return seg.actuaria?.activo ? "Actuaría" : "Mesa de Amparos";
 }
 
+function htmlFirma(seg) {
+  if (!seg) return "—";
+
+  const ultima = firmasDe(seg).at(-1);
+
+  const obs =
+    ultima?.estado === ESTADO_RECHAZADO && ultima.observacion
+      ? `<small class="mampd-pend-sub mampd-obs">Observación: ${escapeHTML(ultima.observacion)}</small>`
+      : "";
+
+  return `${escapeHTML(estadoFirma(seg))}${obs}`;
+}
+
 function htmlRadicacion(seg) {
   const rad = seg?.radicacion;
 
@@ -190,13 +207,13 @@ export function htmlEncabezadoTabla(ultimas = ["Acciones"]) {
 export function htmlCeldasDatos({ amparo, seg }) {
   return `
       <td>
-        <strong><Amparo ${escapeHTML(identificadorAmparo(amparo, seg))}></strong>
+        <strong> Amparo ${escapeHTML(identificadorAmparo(amparo, seg))} </strong>
         <small class="mampd-pend-sub">${escapeHTML(amparo.actoReclamado || "—")}</small>
       </td>
       <td><strong class="mesas-expediente-number">${escapeHTML(amparo.expediente || "—")}</strong></td>
       <td>${escapeHTML(quejosoDe(amparo, seg))}</td>
       <td>${escapeHTML(formatFecha(amparo.dia))}</td>
       <td>${htmlRadicacion(seg)}</td>
-      <td>${seg ? escapeHTML(estadoFirma(seg)) : "—"}</td>
+      <td>${htmlFirma(seg)}</td>
       <td><span class="mesas-stage-badge">${escapeHTML(ubicacionDe(seg))}</span></td>`;
 }

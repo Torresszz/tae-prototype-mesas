@@ -12,6 +12,7 @@ import { renderPromociones } from "./modules/promociones.js";
 import { renderOficios } from "./modules/oficios.js";
 import { renderRegistral } from "./modules/registral.js";
 import { initHistorico } from "./modules/historico.js";
+import { renderAsistente } from "./modules/asistente/index.js";
 
 import { renderCatalogos, initCatalogos } from "./modules/catalogos.js";
 
@@ -97,11 +98,14 @@ const routes = {
 
   "proyectos-aclaraciones": "pages/proyectos-aclaraciones.html",
 
+  "proyectos-interlocutorias": "pages/proyectos-interlocutorias.html",
+
   // ACTUARÍA
   actuaria: "pages/actuaria.html",
   "actuaria-agenda-interna": "pages/actuaria-agenda-interna.html",
   "actuaria-agenda-personal": "pages/actuaria-agenda-personal.html",
 
+  asistente: "pages/asistente.html",
   // ADMINISTRACIÓN
 
   admin: "pages/admin.html",
@@ -359,6 +363,7 @@ function initializePage(page) {
     case "proyectos":
     case "proyectos-presidencia":
     case "proyectos-aclaraciones":
+    case "proyectos-interlocutorias":
       initProyectos();
 
       break;
@@ -369,6 +374,11 @@ function initializePage(page) {
 
     case "actuaria":
       renderActuaria();
+
+      break;
+
+    case "asistente":
+      renderAsistente();
 
       break;
 

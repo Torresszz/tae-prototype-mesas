@@ -136,34 +136,34 @@ export function guardarBorradorInforme(amparoId, datos = {}) {
   }
 
   const firmantesRequeridos = [
-  ...new Set(
-    Array.isArray(datos.firmantesRequeridos)
-      ? datos.firmantesRequeridos
-      : anterior?.firmantesRequeridos || []
-  ),
-];
+    ...new Set(
+      Array.isArray(datos.firmantesRequeridos)
+        ? datos.firmantesRequeridos
+        : anterior?.firmantesRequeridos || [],
+    ),
+  ];
 
-if (
-  firmantesRequeridos.some(
-    clave => !existeEnCatalogo(AUTORIDADES_FIRMANTES, clave)
-  )
-) {
-  throw new Error("Se seleccionó una autoridad firmante inválida.");
-}
+  if (
+    firmantesRequeridos.some(
+      (clave) => !existeEnCatalogo(AUTORIDADES_FIRMANTES, clave),
+    )
+  ) {
+    throw new Error("Se seleccionó una autoridad firmante inválida.");
+  }
 
-const campos = {
-  sentido,
+  const campos = {
+    sentido,
 
-  oficio: texto(datos.oficio),
+    oficio: texto(datos.oficio),
 
-  fundamentos,
+    fundamentos,
 
-  anexos: texto(datos.anexos),
+    anexos: texto(datos.anexos),
 
-  observaciones: texto(datos.observaciones),
+    observaciones: texto(datos.observaciones),
 
-  firmantesRequeridos,
-};
+    firmantesRequeridos,
+  };
 
   // Respaldo de las colecciones modificadas.
 
@@ -457,24 +457,22 @@ function renderFormularioInforme(detalle, tipo, informe = null) {
 
   <div class="ai-firmantes-grid">
 
-    ${AUTORIDADES_FIRMANTES.map(item => `
+    ${AUTORIDADES_FIRMANTES.map(
+      (item) => `
       <label class="ai-firmante-option">
 
         <input
           type="checkbox"
           name="firmantes"
           value="${e(item.clave)}"
-          ${
-            informe?.firmantesRequeridos?.includes(item.clave)
-              ? "checked"
-              : ""
-          }
+          ${informe?.firmantesRequeridos?.includes(item.clave) ? "checked" : ""}
         >
 
         <span>${e(item.etiqueta)}</span>
 
       </label>
-    `).join("")}
+    `,
+    ).join("")}
 
   </div>
 
@@ -546,15 +544,9 @@ function renderFormularioInforme(detalle, tipo, informe = null) {
 // ============================================================
 
 function renderRegistroInforme(informe, detalle, tipo) {
+  const editable = informe.estado === "borrador" && puedeEditar(detalle);
 
-  const editable =
-    informe.estado === "borrador" &&
-    puedeEditar(detalle);
-
-  const validacionFirma = validarEnvioFirma(
-    detalle,
-    informe
-  );
+  const validacionFirma = validarEnvioFirma(detalle, informe);
 
   const enFirma = informe.estado === "en-firma";
 
@@ -565,46 +557,38 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
         <h3>${e(tipo.etiqueta)}</h3>
 
-        ${estadoVisual(
-          informe.estado,
-          etiquetaEstadoInforme(informe.estado)
-        )}
+        ${estadoVisual(informe.estado, etiquetaEstadoInforme(informe.estado))}
 
       </div>
+
+            ${
+              informe.estado === "borrador" && informe.rechazoObservacion
+                ? `<div class="ai-local-notice">
+               <strong>Rechazado por la Magistrada</strong>
+               (${e(formatDateTime(informe.rechazadoEn))}):<br>
+               ${e(informe.rechazoObservacion)}
+             </div>`
+                : ""
+            }
 
       <div class="ai-detail-grid">
 
         ${campo("Oficio", informe.oficio)}
 
-        ${campo(
-          "Sentido",
-          etiquetaCatalogo(
-            SENTIDOS_INFORME,
-            informe.sentido
-          )
-        )}
+        ${campo("Sentido", etiquetaCatalogo(SENTIDOS_INFORME, informe.sentido))}
 
-        ${campo(
-          "Elaborado por",
-          informe.creadoPor
-        )}
+        ${campo("Elaborado por", informe.creadoPor)}
 
-        ${campo(
-          "Fecha de elaboración",
-          formatDateTime(informe.creadoEn)
-        )}
+        ${campo("Fecha de elaboración", formatDateTime(informe.creadoEn))}
 
         ${campo(
           "Documento",
           informe.documentoId
             ? "Documento registrado"
-            : "Pendiente de adjuntar"
+            : "Pendiente de adjuntar",
         )}
 
-        ${campo(
-          "Presentación",
-          formatDateTime(informe.fechaPresentacion)
-        )}
+        ${campo("Presentación", formatDateTime(informe.fechaPresentacion))}
 
       </div>
 
@@ -617,17 +601,15 @@ function renderRegistroInforme(informe, detalle, tipo) {
           data-informe-id="${e(informe.id)}"
         >
 
-          <i class="fa-solid ${
-            editable ? "fa-pen-to-square" : "fa-eye"
-          }"></i>
+          <i class="fa-solid ${editable ? "fa-pen-to-square" : "fa-eye"}"></i>
 
-          ${editable
-            ? "Editar informe"
-            : "Consultar informe"}
+          ${editable ? "Editar informe" : "Consultar informe"}
 
         </button>
 
-        ${editable ? `
+        ${
+          editable
+            ? `
 
           <button
             type="button"
@@ -637,9 +619,9 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
             <i class="fa-solid fa-paperclip"></i>
 
-            ${informe.documentoId
-              ? "Sustituir documento"
-              : "Adjuntar documento"}
+            ${
+              informe.documentoId ? "Sustituir documento" : "Adjuntar documento"
+            }
 
           </button>
 
@@ -656,7 +638,9 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
           </button>
 
-          ${!validacionFirma.ok ? `
+          ${
+            !validacionFirma.ok
+              ? `
 
             <small class="ai-firma-ayuda">
 
@@ -664,11 +648,17 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
             </small>
 
-          ` : ""}
+          `
+              : ""
+          }
 
-        ` : ""}
+        `
+            : ""
+        }
 
-        ${enFirma ? `
+        ${
+          enFirma
+            ? `
 
           <div class="ai-firma-notice">
 
@@ -685,9 +675,7 @@ function renderRegistroInforme(informe, detalle, tipo) {
               <span>
 
                 Enviado:
-                ${e(formatDateTime(
-                  informe.enviadoFirmaEn
-                ))}
+                ${e(formatDateTime(informe.enviadoFirmaEn))}
 
               </span>
 
@@ -702,16 +690,15 @@ function renderRegistroInforme(informe, detalle, tipo) {
 
           </div>
 
-        ` : ""}
+        `
+            : ""
+        }
 
       </div>
 
       <!-- FIRMA Y PRESENTACIÓN DEL INFORME -->
 
-      ${renderGestionInforme(
-        detalle,
-        informe
-      )}
+      ${renderGestionInforme(detalle, informe)}
 
     </article>
   `;
@@ -1028,29 +1015,16 @@ export function configurarInformes(
   host,
   detalle,
   alGuardar,
-  abrirDocumentos = null
+  abrirDocumentos = null,
 ) {
-
-  configurarGestionInformes(
-    host,
-    detalle,
-    alGuardar
-  );
+  configurarGestionInformes(host, detalle, alGuardar);
 
   // ADJUNTAR DOCUMENTO
 
-  host.querySelectorAll(
-    "[data-ai-adjuntar-informe]"
-  ).forEach(btn => {
-
+  host.querySelectorAll("[data-ai-adjuntar-informe]").forEach((btn) => {
     btn.onclick = () => {
-
-      abrirDocumentos?.(
-        btn.dataset.aiAdjuntarInforme
-      );
-
+      abrirDocumentos?.(btn.dataset.aiAdjuntarInforme);
     };
-
   });
   // Abrir modal de elaboración, edición o consulta.
 
@@ -1080,9 +1054,9 @@ export function configurarInformes(
 
       const formData = new FormData(form);
 
-const datos = Object.fromEntries(formData);
+      const datos = Object.fromEntries(formData);
 
-datos.firmantesRequeridos = formData.getAll("firmantes");
+      datos.firmantesRequeridos = formData.getAll("firmantes");
 
       try {
         exigirPermiso();

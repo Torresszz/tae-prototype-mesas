@@ -12,6 +12,7 @@ import { getSession } from "../auth.js";
 
 import { expedientesDelActor } from "../modules/anexos.js";
 
+import { registrarMovimientoExpediente } from "../modules/asistente/store.js";
 // ============================================================
 // CATÁLOGOS
 // ============================================================
@@ -226,6 +227,17 @@ export async function openDemandaForm() {
                                     sin demandado, terceros ni acto demandado.
                                 </small>
 
+                            </div>
+
+                            <div class="demanda-field full" id="demTipoRegistralBox" hidden>
+                              <label for="demTipoRegistral">
+                                Tipo de solicitud registral <span>*</span>
+                              </label>
+
+                              <select id="demTipoRegistral">
+                                <option value="escrito" selected>Escrito de un sindicato ya registrado</option>
+                                <option value="nuevo-sindicato">Solicitud de registro de un nuevo sindicato</option>
+                              </select>
                             </div>
 
 
@@ -1194,8 +1206,12 @@ function setupAnexarExpediente() {
       ? { nombres: [] }
       : getPartyData("demActorTipo", "demActorNombre", "demActor");
 
-    const coincidencias = expedientesDelActor(actor.nombres || actor.nombre || "");
-    const nuevaFirma = coincidencias.map((e) => e.numero || e.expediente).join("|");
+    const coincidencias = expedientesDelActor(
+      actor.nombres || actor.nombre || "",
+    );
+    const nuevaFirma = coincidencias
+      .map((e) => e.numero || e.expediente)
+      .join("|");
 
     if (nuevaFirma === firma) {
       return;
@@ -1217,7 +1233,10 @@ function setupAnexarExpediente() {
         <div>
           <strong>El actor ya tiene ${coincidencias.length === 1 ? "un expediente" : `${coincidencias.length} expedientes`}</strong>
           <span>${coincidencias
-            .map((e) => `${escapeHTML(e.numero || e.expediente)} · ${escapeHTML(e.actor || "")}`)
+            .map(
+              (e) =>
+                `${escapeHTML(e.numero || e.expediente)} · ${escapeHTML(e.actor || "")}`,
+            )
             .join("<br>")}</span>
         </div>
       </div>
@@ -1280,6 +1299,7 @@ function setupOrganoRegistral() {
     const demandadoTipo = document.getElementById("demDemandadoTipo");
 
     document.getElementById("demOrganoAyuda").hidden = !registral;
+    document.getElementById("demTipoRegistralBox").hidden = !registral;
     document.getElementById("demDemandadoCard").hidden = registral;
     document.getElementById("demSeccionTerceros").hidden = registral;
     document.getElementById("demSeccionActos").hidden = registral;
@@ -1647,6 +1667,8 @@ function saveDemanda(event) {
       estado: "por-recibir",
       historial: [],
     };
+    nuevaDemanda.tipoRegistral =
+      document.getElementById("demTipoRegistral")?.value || "escrito";
   }
 
   demandas.unshift(nuevaDemanda);
@@ -1654,6 +1676,15 @@ function saveDemanda(event) {
   saveData("demandas", demandas);
 
   if (registral) {
+    registrarMovimientoExpediente(
+      actor.nombre,
+      nuevaDemanda.tipoRegistral === "nuevo-sindicato"
+        ? "Solicitud de nuevo sindicato recibida en Oficialía"
+        : "Escrito registral recibido en Oficialía",
+      numeroExpediente,
+      { folio: numeroExpediente },
+    );
+
     closeForm();
 
     window.renderDemandas?.();
@@ -1673,7 +1704,7 @@ function saveDemanda(event) {
     fechaRecepcion: nuevaDemanda.fecha,
     actor: nuevaDemanda.actor,
     demandado: nuevaDemanda.demandado,
-        organo: nuevaDemanda.organo,
+    organo: nuevaDemanda.organo,
     actoDemandado: nuevaDemanda.actos || nuevaDemanda.accion || "",
     estado: nuevaDemanda.estado,
     clasificacion: "",
@@ -1800,7 +1831,9 @@ function siguienteNumeroRegistral(demandas, anio) {
   const patron = new RegExp(`^REG-(\\d+)/${anio}$`, "i");
 
   const ultimo = demandas.reduce((maximo, item) => {
-    const coincide = String(item.expediente || "").trim().match(patron);
+    const coincide = String(item.expediente || "")
+      .trim()
+      .match(patron);
 
     return coincide ? Math.max(maximo, Number(coincide[1]) || 0) : maximo;
   }, 0);
@@ -1816,7 +1849,9 @@ function siguienteNumeroRegistral(demandas, anio) {
 
 function setupNombresMultiples(contenedorId) {
   const contenedor = document.getElementById(contenedorId);
-  const boton = document.querySelector(`[data-agregar-nombre="${contenedorId}"]`);
+  const boton = document.querySelector(
+    `[data-agregar-nombre="${contenedorId}"]`,
+  );
 
   if (!contenedor || !boton) {
     return;
@@ -1879,9 +1914,7 @@ function setupNombresMultiples(contenedorId) {
 // no vuelven a aparecer.
 // ============================================================
 
-const ACTOS_NUEVOS = [
-  { id: "antiguedad", nombre: "Antigüedad", activo: true },
-];
+const ACTOS_NUEVOS = [{ id: "antiguedad", nombre: "Antigüedad", activo: true }];
 
 function agregarActosNuevos(catalogo) {
   const agregados = getData("actosDemandadosAgregados", []);

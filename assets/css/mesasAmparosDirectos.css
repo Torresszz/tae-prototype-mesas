@@ -1353,3 +1353,80 @@
   color: #4c647b;
   font-size: 13px;
 }
+
+.mampd-firma-obs {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid #d97706;
+  background: rgba(217, 119, 6, 0.08);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.mampd-obs {
+  color: #b45309;
+}
+
+.mampd-btn-rechazar {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.mampd-btn-rechazar:hover {
+  background: rgba(185, 28, 28, 0.08);
+}
+
+/* ---------- Caja de observación (revisión de Presidencia) ---------- */
+.mampd-obs-field {
+  margin-top: 4px;
+  gap: 6px;
+}
+
+.mampd-obs-field > span {
+  color: #102b45;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mampd-obs-field > span > i {
+  color: #2b72d6;
+  font-size: 11px;
+}
+
+.mampd-obs-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 11px 13px;
+  box-sizing: border-box;
+  border: 1px solid #d5dfe8;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfcfe;
+  color: #29445c;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 17px;
+  resize: vertical;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.mampd-obs-field textarea::placeholder {
+  color: #9aabbb;
+  font-weight: 400;
+}
+
+.mampd-obs-field textarea:hover {
+  border-color: #b9c9d9;
+}
+
+.mampd-obs-field textarea:focus {
+  border-color: #8eb4e5;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(43, 114, 214, 0.1);
+}

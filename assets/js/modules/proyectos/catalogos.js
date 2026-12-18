@@ -1,4 +1,3 @@
-
 // ============================================================
 // CATÁLOGOS - PROYECTOS DE LAUDO
 // ============================================================
@@ -13,26 +12,17 @@ export const PROYECTISTAS = [
 // UBICACIONES
 
 export const UBICACIONES_PROYECTO = [
+  { clave: "repisa", etiqueta: "Repisa" },
+  { clave: "asistente", etiqueta: "Asistente para revisar", soloFlujo: true },
   {
-    clave: "repisa",
-    etiqueta: "Repisa",
+    clave: "correccion",
+    etiqueta: "Devuelto con observaciones",
+    soloFlujo: true,
   },
-  {
-    clave: "magistrada",
-    etiqueta: "Magistrada para revisar",
-  },
-  {
-    clave: "mesa",
-    etiqueta: "Mesa para acordar promoción",
-  },
-  {
-    clave: "requerimiento",
-    etiqueta: "Pendiente (requerimiento)",
-  },
-  {
-    clave: "actuaria",
-    etiqueta: "Actuaría",
-  },
+  { clave: "magistrada", etiqueta: "Magistrada para revisar" },
+  { clave: "mesa", etiqueta: "Mesa para acordar promoción" },
+  { clave: "requerimiento", etiqueta: "Pendiente (requerimiento)" },
+  { clave: "actuaria", etiqueta: "Actuaría" },
 ];
 
 // ORIGEN DEL PROYECTO
@@ -57,6 +47,8 @@ export const SENTIDOS_LAUDO = [
 
 export const ESTADOS_REVISION = [
   { clave: "pendiente", etiqueta: "Pendiente" },
+  { clave: "en-asistente", etiqueta: "En revisión de la Asistente" },
+  { clave: "observado", etiqueta: "Devuelto con observaciones" },
   { clave: "revisado", etiqueta: "Revisado" },
 ];
 
@@ -82,19 +74,13 @@ export const PESTANAS_PROYECTO = [
 // ============================================================
 
 export function obtenerOpcion(catalogo, clave) {
-  return catalogo.find(
-    item => item.clave === clave
-  ) || null;
+  return catalogo.find((item) => item.clave === clave) || null;
 }
 
 export function etiquetaCatalogo(catalogo, clave) {
-  return obtenerOpcion(catalogo, clave)?.etiqueta
-    || clave
-    || "—";
+  return obtenerOpcion(catalogo, clave)?.etiqueta || clave || "—";
 }
 
 export function existeEnCatalogo(catalogo, clave) {
-  return catalogo.some(
-    item => item.clave === clave
-  );
+  return catalogo.some((item) => item.clave === clave);
 }

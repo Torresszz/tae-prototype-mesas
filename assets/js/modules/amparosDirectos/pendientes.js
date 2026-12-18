@@ -59,7 +59,14 @@ import {
   nombreUsuario,
 } from "./datos.js";
 
-import { firmasDe, enviarAFirma, ESTADO_EN_FIRMA } from "./firma.js";
+import {
+  firmasDe,
+  enviarAFirma,
+  ESTADO_EN_FIRMA,
+  ESTADO_RECHAZADO,
+  ORIGEN_RADICACION,
+  registrarCambioArchivo,
+} from "./firma.js";
 
 import {
   tieneRadicacion,
@@ -301,6 +308,7 @@ export function renderPendientesDirectos(host, deps = {}) {
 
         // El documento de la radicación ya cuenta: no se vuelve a pedir.
         enviarAFirma(id, {
+          origen: ORIGEN_RADICACION,
           alTerminar: refrescar,
           documento: rad?.documentoId
             ? { documentoId: rad.documentoId, archivo: rad.archivo }
@@ -327,6 +335,8 @@ function htmlFila({ amparo, seg }, puedeActuar) {
 
   const enFirma = firmasDe(seg).some((f) => f.estado === ESTADO_EN_FIRMA);
 
+  const rechazada = firmasDe(seg).at(-1)?.estado === ESTADO_RECHAZADO;
+
   const radicada = tieneRadicacion(seg);
 
   return `
@@ -342,7 +352,7 @@ function htmlFila({ amparo, seg }, puedeActuar) {
                 <button type="button" class="mesas-secondary-btn" data-pend-action="firma" data-amparo-id="${id}"
                   ${radicada && !enFirma ? "" : "disabled"}
                   title="${radicada ? (enFirma ? "Ya hay un documento esperando la firma de la Magistrada" : "Enviar documento a firma de la Magistrada") : "Primero genera la radicación y sube su documento"}">
-                  <i class="fa-solid fa-paper-plane"></i> Enviar a firma
+                   <i class="fa-solid fa-paper-plane"></i> ${rechazada ? "Reenviar a firma" : "Enviar a firma"}
                 </button>
                 <button type="button" class="mesas-primary-btn" data-pend-action="actuaria" data-amparo-id="${id}"
                   ${falta.length ? "disabled" : ""}
@@ -624,6 +634,7 @@ function abrirRadicacion({ id, filas, deps, refrescar }) {
 
     const guardado = actualizarSeg(amparo.id, (s) => {
       const antes = s.radicacion || {};
+      const ahora = new Date().toISOString();
       if (cambiaTipo) {
         s.radicacion.cambios = [
           ...(antes.cambios || []),
@@ -638,8 +649,6 @@ function abrirRadicacion({ id, filas, deps, refrescar }) {
           },
         ];
       }
-
-      const ahora = new Date().toISOString();
 
       // No se borra el anterior si ya se mandó a firma (la firma lo usa).
       if (
@@ -664,6 +673,15 @@ function abrirRadicacion({ id, filas, deps, refrescar }) {
             }
           : {}),
       };
+
+      if (documento && antes.documentoId) {
+        registrarCambioArchivo(s, {
+          anteriorId: antes.documentoId,
+          nuevoId: documento.id,
+          anteriorArchivo: antes.archivo,
+          nuevoArchivo: documento.nombre,
+        });
+      }
 
       logSeg(
         s,
