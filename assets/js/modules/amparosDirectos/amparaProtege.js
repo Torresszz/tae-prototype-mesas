@@ -48,6 +48,15 @@ import {
   activarVistasPreviasDocumento,
   DOCUMENTO_MAX_MB,
 } from "../mesas/documentosFirma.js";
+import {
+  firmasDe,
+  enviarAFirma,
+  estadoFirmaLaudo,
+  ORIGEN_LAUDO,
+  ESTADO_EN_FIRMA,
+  ESTADO_FIRMADO,
+  ESTADO_RECHAZADO,
+} from "./firma.js";
 import { CATEGORIA_LISTA } from "./listas.js";
 
 export const SECCION_OFICIO = "oficio-ampara-protege";
@@ -141,12 +150,19 @@ function textoEstado(seg) {
   if (ap.enReposicion) return "En reposición";
   const sinLaudo = "Falta subir el laudo";
   const fases = {
-    laudo:
-      ap.efecto === "caducar" || !tieneDoc(ap.laudo)
-        ? sinLaudo
-        : "Laudo listo para enviar al TCC",
-    "espera-tcc": "Laudo enviado · esperando respuesta del TCC",
-    respuesta: "Respuesta del TCC recibida · define el resultado",
+    laudo: (() => {
+      if (ap.efecto === "caducar" || !tieneDoc(ap.laudo)) return sinLaudo;
+
+      const f = estadoFirmaLaudo(seg);
+
+      if (f === ESTADO_FIRMADO) return "Laudo autorizado";
+      if (f === ESTADO_EN_FIRMA) return "Laudo en espera de firma";
+      if (f === ESTADO_RECHAZADO)
+        return "Laudo rechazado - Se necesitan correcciones";
+
+      return "Laudo subido - Enviar a firma";
+    })(),
+    respuesta: "Respuesta del TCC recibida",
     cumplido: ap.listaNumero
       ? `Cumplido · listado en la lista #${ap.listaNumero}`
       : "Cumplido · en Actuaría, pendiente de lista",
@@ -206,18 +222,30 @@ async function subirLaudo(id, archivo) {
   const resultado = await guardarArchivo(archivo);
   if (!resultado.ok) return resultado;
   let previoId = "";
+  let referenciado = false;
   actualizarSeg(id, (s) => {
     const a = apDe(s);
     previoId = a.laudo?.documentoId || "";
+    const archivoPrevio = a.laudo?.archivo || "";
     a.laudo = {
       documentoId: resultado.documento.id,
       archivo: archivo.name,
       subidoEn: ahoraISO(),
       subidoPor: nombreUsuario(),
     };
+    // Si el laudo anterior estaba en revisión, la Magistrada recibe el aviso
+    if (previoId) {
+      registrarCambioArchivo(s, {
+        anteriorId: previoId,
+        nuevoId: resultado.documento.id,
+        anteriorArchivo: archivoPrevio,
+        nuevoArchivo: archivo.name,
+      });
+    }
+    referenciado = firmasDe(s).some((f) => f.documentoId === previoId);
     logSeg(s, `Ampara y protege: laudo cargado (${archivo.name})`);
   });
-  if (previoId) borrarDocumento(previoId);
+  if (previoId && !referenciado) borrarDocumento(previoId);
   return { ok: true };
 }
 
@@ -321,10 +349,32 @@ export function renderAmparaProtege(host, deps = {}) {
         );
         break;
 
-      case "enviar-laudo": {
+      case "firma-laudo": {
         const ap = obtenerAmparo(id)?.seg.amparaProtege || {};
         if (!tieneDoc(ap.laudo)) {
+          return falla("Sube el laudo antes de enviarlo a firma.");
+        }
+        enviarAFirma(id, {
+          origen: ORIGEN_LAUDO,
+          alTerminar: refrescar,
+          documento: {
+            documentoId: ap.laudo.documentoId,
+            archivo: ap.laudo.archivo,
+          },
+        });
+        break;
+      }
+
+      case "enviar-laudo": {
+        const datos = obtenerAmparo(id);
+        const ap = datos?.seg.amparaProtege || {};
+        if (!tieneDoc(ap.laudo)) {
           return falla("Sube el laudo antes de enviarlo al TCC.");
+        }
+        if (estadoFirmaLaudo(datos.seg) !== ESTADO_FIRMADO) {
+          return falla(
+            "El laudo debe estar autorizado por la Magistrada antes de enviarlo al TCC.",
+          );
         }
         if (
           !window.confirm("¿Enviar el laudo al Tribunal Colegiado de Circuito?")
@@ -550,19 +600,50 @@ function htmlAcciones(seg, id) {
         "subir-laudo",
         "fa-file-arrow-up",
         hayLaudo ? "Reemplazar laudo" : "Subir laudo",
+        { primario: ap.efecto === "caducar" || !hayLaudo },
+      );
+
+      if (ap.efecto === "caducar") return subir + cumplimiento;
+
+      const estadoF = estadoFirmaLaudo(seg);
+
+      const aFirma = boton(
+        "firma-laudo",
+        "fa-file-signature",
+        estadoF === ESTADO_RECHAZADO
+          ? "Reenviar laudo a firma"
+          : "Enviar laudo a firma",
         {
-          primario: ap.efecto === "caducar" || !hayLaudo,
+          primario: hayLaudo && !estadoF,
+          off:
+            !hayLaudo ||
+            estadoF === ESTADO_EN_FIRMA ||
+            estadoF === ESTADO_FIRMADO,
+          titulo: !hayLaudo
+            ? "Sube primero el laudo"
+            : estadoF === ESTADO_EN_FIRMA
+              ? "Esperando la firma de la Magistrada"
+              : estadoF === ESTADO_FIRMADO
+                ? "El laudo ya está autorizado"
+                : "",
         },
       );
-      return ap.efecto === "caducar"
-        ? subir + cumplimiento
-        : subir +
-            boton("enviar-laudo", "fa-paper-plane", "Enviar laudo al TCC", {
-              primario: hayLaudo,
-              off: !hayLaudo,
-              titulo: hayLaudo ? "" : "Sube primero el laudo",
-            }) +
-            cumplimiento;
+
+      const enviar = boton(
+        "enviar-laudo",
+        "fa-paper-plane",
+        "Enviar laudo al TCC",
+        {
+          primario: estadoF === ESTADO_FIRMADO,
+          off: estadoF !== ESTADO_FIRMADO,
+          titulo:
+            estadoF === ESTADO_FIRMADO
+              ? ""
+              : "El laudo debe ser autorizado por la Magistrada",
+        },
+      );
+
+      return subir + aFirma + enviar + cumplimiento;
     }
     case "espera-tcc":
       return (

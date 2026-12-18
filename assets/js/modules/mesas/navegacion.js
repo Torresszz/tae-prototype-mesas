@@ -12,13 +12,11 @@ import { ESTADO_POR_ACORDAR } from "./estados.js";
 import { montarPlantillasEn } from "./plantillas.js";
 import { getSession } from "../../auth.js";
 
-
 // ============================================================
 // APARTADOS DEL MENÚ LATERAL
 // ============================================================
 
 export const SECCIONES = [
-
   {
     id: "mesas",
     etiqueta: "Mesas",
@@ -36,7 +34,8 @@ export const SECCIONES = [
     id: "expedientes",
     etiqueta: "Expedientes",
     icono: "fa-folder-open",
-    resumen: "Consulta general y detalle de los expedientes, demandas, promociones y actuaciones.",
+    resumen:
+      "Consulta general y detalle de los expedientes, demandas, promociones y actuaciones.",
     filtros: { visible: false },
   },
 
@@ -75,7 +74,8 @@ export const SECCIONES = [
     etiqueta: "Exhortos",
     icono: "fa-file-import",
     fase: 9,
-    resumen: "Exhortos recibidos de Oficialía, fecha por señalar y envío a Actuaría.",
+    resumen:
+      "Exhortos recibidos de Oficialía, fecha por señalar y envío a Actuaría.",
     filtros: {},
   },
 
@@ -84,7 +84,8 @@ export const SECCIONES = [
     etiqueta: "Agenda",
     icono: "fa-calendar-days",
     fase: 9,
-    resumen: "Agenda Auxiliar y Agenda Titular (promociones, calificaciones y exhortos).",
+    resumen:
+      "Agenda Auxiliar y Agenda Titular (promociones, calificaciones y exhortos).",
     filtros: { estado: false },
   },
 
@@ -93,7 +94,8 @@ export const SECCIONES = [
     etiqueta: "Audiencia",
     icono: "fa-gavel",
     fase: 5,
-    resumen: "Agenda de audiencias, tipo, estado de la audiencia y del expediente.",
+    resumen:
+      "Agenda de audiencias, tipo, estado de la audiencia y del expediente.",
     plantillas: "audiencia",
     filtros: {},
   },
@@ -115,8 +117,20 @@ export const SECCIONES = [
     etiqueta: "Registrales",
     icono: "fa-people-group",
     fase: 6,
-    resumen: "Solicitudes registrales de los sindicatos (Oficialía · Órgano Registral).",
+    resumen:
+      "Solicitudes registrales de los sindicatos (Oficialía · Órgano Registral).",
     roles: ["presidencia"],
+    filtros: { estado: false },
+  },
+
+  // Registrales devueltos por la Asistente de la Magistrada (solo mesas).
+  {
+    id: "registrales-mesa",
+    etiqueta: "Registrales observados",
+    icono: "fa-people-group",
+    fase: 6,
+    resumen: "Registrales devueltos por la Asistente con observaciones.",
+    roles: ["mesa"],
     filtros: { estado: false },
   },
 
@@ -175,7 +189,8 @@ export const SECCIONES = [
     etiqueta: "Estadística",
     icono: "fa-chart-column",
     fase: 7,
-    resumen: "Demandas, promociones, audiencias, calificaciones y acuerdos emitidos por rango de fechas.",
+    resumen:
+      "Demandas, promociones, audiencias, calificaciones y acuerdos emitidos por rango de fechas.",
     filtros: { visible: false },
   },
 
@@ -191,16 +206,13 @@ export const SECCIONES = [
       placeholderExpediente: "Buscar plantilla...",
     },
   },
-
 ];
-
 
 // ============================================================
 // ESTADO DE LA NAVEGACIÓN
 // ============================================================
 
 let seccionActiva = "mesas";
-
 
 // Las secciones registran aquí su propia función de render.
 //
@@ -212,35 +224,27 @@ let seccionActiva = "mesas";
 
 const renderers = {};
 
-
 // ============================================================
 // REGISTRAR SECCIÓN
 // ============================================================
 
 export function registrarSeccion(id, renderFn) {
-
   renderers[id] = renderFn;
-
 }
-
 
 // ============================================================
 // OBTENER SECCIÓN ACTIVA
 // ============================================================
 
 export function getSeccionActiva() {
-
   return seccionActiva;
-
 }
-
 
 // ============================================================
 // RENDERIZAR SECCIÓN ACTIVA
 // ============================================================
 
 export function renderSeccionActiva() {
-
   if (seccionActiva === "mesas") return;
 
   renderers[seccionActiva]?.();
@@ -256,22 +260,16 @@ export function renderSeccionActiva() {
   if (!cargaPlantillasPropias) {
     montarSlotsPlantillas();
   }
-
 }
-
 
 // ============================================================
 // MONTAR PLANTILLAS DE LA SECCIÓN
 // ============================================================
 
 function montarSlotsPlantillas() {
-
-  const seccion = SECCIONES.find(
-    (s) => s.id === seccionActiva,
-  );
+  const seccion = SECCIONES.find((s) => s.id === seccionActiva);
 
   if (!seccion?.plantillas) return;
-
 
   document
 
@@ -280,16 +278,9 @@ function montarSlotsPlantillas() {
     )
 
     .forEach((slot) =>
-
-      montarPlantillasEn(
-        slot,
-        { categoria: seccion.plantillas },
-      ),
-
+      montarPlantillasEn(slot, { categoria: seccion.plantillas }),
     );
-
 }
-
 
 // ============================================================
 // INICIALIZACIÓN
@@ -297,21 +288,16 @@ function montarSlotsPlantillas() {
 // ============================================================
 
 export function initNavegacionMesas(onChange) {
-
-  const contenedor =
-    document.getElementById("mesasVistas");
+  const contenedor = document.getElementById("mesasVistas");
 
   if (!contenedor) return;
-
 
   initSidebarMesas(onChange);
 
   asegurarVistas(contenedor);
 
   mostrarSeccion();
-
 }
-
 
 // ============================================================
 // MENÚ LATERAL DE MESAS
@@ -322,23 +308,19 @@ export function initNavegacionMesas(onChange) {
 // Así el router no intenta cargar otra página.
 
 function initSidebarMesas(onChange) {
-
-  const nav =
-    document.querySelector(".sidebar .nav");
+  const nav = document.querySelector(".sidebar .nav");
 
   if (!nav) return;
 
-
   if (!nav.querySelector(".mesas-sidebar-item")) {
-
     // Apartados exclusivos de un rol (p. ej. Presidencia).
     const rol = getSession()?.rol;
 
     const html = SECCIONES.filter(
       (seccion) => !seccion.roles || seccion.roles.includes(rol),
-    ).map(
-
-      (seccion) => `
+    )
+      .map(
+        (seccion) => `
 
         <button
           type="button"
@@ -355,34 +337,19 @@ function initSidebarMesas(onChange) {
         </button>
 
       `,
+      )
+      .join("");
 
-    ).join("");
-
-
-    const botonPagina =
-      nav.querySelector('.nav-item[data-page="mesas"]');
-
+    const botonPagina = nav.querySelector('.nav-item[data-page="mesas"]');
 
     if (botonPagina) {
-
-      botonPagina.insertAdjacentHTML(
-        "beforebegin",
-        html,
-      );
+      botonPagina.insertAdjacentHTML("beforebegin", html);
 
       botonPagina.remove();
-
     } else {
-
-      nav.insertAdjacentHTML(
-        "afterbegin",
-        html,
-      );
-
+      nav.insertAdjacentHTML("afterbegin", html);
     }
-
   }
-
 
   // Configurar eventos de navegación.
 
@@ -391,60 +358,35 @@ function initSidebarMesas(onChange) {
     .querySelectorAll(".mesas-sidebar-item")
 
     .forEach((boton) => {
-
       boton.onclick = () => {
+        if (boton.dataset.mesasSeccion === seccionActiva) return;
 
-        if (
-          boton.dataset.mesasSeccion === seccionActiva
-        ) return;
-
-
-        seccionActiva =
-          boton.dataset.mesasSeccion;
-
+        seccionActiva = boton.dataset.mesasSeccion;
 
         mostrarSeccion();
 
         onChange();
 
         window.scrollTo(0, 0);
-
       };
-
     });
-
 }
-
 
 // ============================================================
 // CREAR CONTENEDORES DE LAS VISTAS
 // ============================================================
 
 function asegurarVistas(contenedor) {
-
   SECCIONES.forEach((seccion) => {
+    if (contenedor.querySelector(`[data-mesas-vista="${seccion.id}"]`)) return;
 
-    if (
+    const panel = document.createElement("section");
 
-      contenedor.querySelector(
-        `[data-mesas-vista="${seccion.id}"]`,
-      )
+    panel.className = "mesas-vista";
 
-    ) return;
-
-
-    const panel =
-      document.createElement("section");
-
-
-    panel.className =
-      "mesas-vista";
-
-    panel.dataset.mesasVista =
-      seccion.id;
+    panel.dataset.mesasVista = seccion.id;
 
     panel.hidden = true;
-
 
     panel.innerHTML = `
 
@@ -462,13 +404,11 @@ function asegurarVistas(contenedor) {
 
         ${
           seccion.fase
-
             ? `
               <span>
                 Se implementa en la Fase ${seccion.fase}
               </span>
             `
-
             : `
               <span>
                 Cargando información...
@@ -479,30 +419,19 @@ function asegurarVistas(contenedor) {
       </div>
 
 
-      ${
-        seccion.plantillas
-
-          ? `<div data-plantillas-slot></div>`
-
-          : ""
-      }
+      ${seccion.plantillas ? `<div data-plantillas-slot></div>` : ""}
 
     `;
 
-
     contenedor.appendChild(panel);
-
   });
-
 }
-
 
 // ============================================================
 // MOSTRAR SECCIÓN SELECCIONADA
 // ============================================================
 
 function mostrarSeccion() {
-
   // Actualizar botón activo del menú lateral.
 
   document
@@ -510,34 +439,16 @@ function mostrarSeccion() {
     .querySelectorAll("[data-mesas-seccion]")
 
     .forEach((boton) => {
+      const activa = boton.dataset.mesasSeccion === seccionActiva;
 
-      const activa =
-        boton.dataset.mesasSeccion === seccionActiva;
-
-
-      boton.classList.toggle(
-        "active",
-        activa,
-      );
-
+      boton.classList.toggle("active", activa);
 
       if (activa) {
-
-        boton.setAttribute(
-          "aria-current",
-          "page",
-        );
-
+        boton.setAttribute("aria-current", "page");
       } else {
-
-        boton.removeAttribute(
-          "aria-current",
-        );
-
+        boton.removeAttribute("aria-current");
       }
-
     });
-
 
   // Mostrar únicamente la vista seleccionada.
 
@@ -546,50 +457,30 @@ function mostrarSeccion() {
     .querySelectorAll("[data-mesas-vista]")
 
     .forEach((vista) => {
-
-      vista.hidden =
-        vista.dataset.mesasVista !== seccionActiva;
-
+      vista.hidden = vista.dataset.mesasVista !== seccionActiva;
     });
 
-
-  const seccion = SECCIONES.find(
-    (s) => s.id === seccionActiva,
-  );
-
+  const seccion = SECCIONES.find((s) => s.id === seccionActiva);
 
   // Actualizar encabezado.
 
-  const eyebrow =
-    document.querySelector(
-      "#mesasPage .mesas-page-header .eyebrow",
-    );
-
+  const eyebrow = document.querySelector(
+    "#mesasPage .mesas-page-header .eyebrow",
+  );
 
   if (eyebrow && seccion) {
-
-    eyebrow.textContent =
-      `Mesas y Secretaría de Acuerdos · ${seccion.etiqueta}`;
-
+    eyebrow.textContent = `Mesas y Secretaría de Acuerdos · ${seccion.etiqueta}`;
   }
-
 
   // Mostrar alertas únicamente donde corresponda.
 
-  mostrarPanelAlertas(
-    seccion?.alertas === true,
-  );
-
+  mostrarPanelAlertas(seccion?.alertas === true);
 
   // Configurar barra global de filtros.
   // Expedientes utiliza sus propios filtros internos.
 
-  configurarBarraFiltros(
-    seccion?.filtros || {},
-  );
-
+  configurarBarraFiltros(seccion?.filtros || {});
 }
-
 
 // ============================================================
 // PANEL DE ALERTAS
@@ -599,33 +490,15 @@ function mostrarSeccion() {
 // Los demás apartados ocupan todo el ancho disponible.
 
 function mostrarPanelAlertas(visible) {
+  const layout = document.querySelector("#mesasPage .mesas-secretaria-layout");
 
-  const layout =
-    document.querySelector(
-      "#mesasPage .mesas-secretaria-layout",
-    );
-
-
-  const panel =
-    document.querySelector(
-      "#mesasPage .mesas-secretaria-sidebar",
-    );
-
+  const panel = document.querySelector("#mesasPage .mesas-secretaria-sidebar");
 
   if (panel) {
-
     panel.hidden = !visible;
-
   }
-
 
   if (layout) {
-
-    layout.classList.toggle(
-      "sin-alertas",
-      !visible,
-    );
-
+    layout.classList.toggle("sin-alertas", !visible);
   }
-
 }

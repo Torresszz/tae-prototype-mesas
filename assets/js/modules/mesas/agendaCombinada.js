@@ -8,9 +8,14 @@
 //   - Agenda Titular
 // La agenda de Audiencias vive en el apartado Audiencia.
 // Cada evento guarda su agenda en el campo `agenda`.
+//
+// PRESIDENCIA (Magistrada): maneja solo dos agendas, la Personal y
+// la Interna (esta última incluye la agenda de Proyectos). No ve las
+// agendas Auxiliar / Titular de las mesas.
 // ============================================================
 
 import { montarAgendaEn } from "./agenda.js";
+import { getSession } from "../../auth.js";
 import { AGENDAS, TIPOS_AGENDA_PROMOCIONES } from "./catalogos.js";
 import {
   AGENDAS_PRESIDENCIA,
@@ -26,6 +31,25 @@ function agendasExtra() {
   );
 }
 
+const esPresidencia = () => getSession()?.rol === "presidencia";
+
+// Agendas de Promociones / Calificaciones / Exhortos: no aplican a
+// Presidencia.
+function agendasMesa() {
+  return esPresidencia() ? [] : AGENDAS;
+}
+
+// Todas las pestañas que ve el usuario. Presidencia: Personal e Interna.
+function agendasVisibles() {
+  if (esPresidencia()) {
+    return ["personal", "interna"]
+      .map((clave) => AGENDAS_PRESIDENCIA.find((a) => a.clave === clave))
+      .filter(Boolean);
+  }
+
+  return [...AGENDAS, ...agendasExtra()];
+}
+
 let agendaActiva = "auxiliar";
 
 export function renderAgendaCombinada() {
@@ -33,8 +57,8 @@ export function renderAgendaCombinada() {
 
   if (!vista) return;
 
-  if (![...AGENDAS, ...agendasExtra()].some((a) => a.clave === agendaActiva)) {
-    agendaActiva = "auxiliar";
+  if (!agendasVisibles().some((a) => a.clave === agendaActiva)) {
+    agendaActiva = agendasVisibles()[0]?.clave || "auxiliar";
   }
 
   vista.innerHTML = `
@@ -42,16 +66,23 @@ export function renderAgendaCombinada() {
       <div class="mesas-fase4-header">
         <div>
           <span class="mesas-mini-eyebrow">Agenda</span>
-          <h2>Agendas de Promociones / Calificaciones / Exhortos</h2>
+          <h2>${
+            esPresidencia()
+              ? "Agendas de Presidencia"
+              : "Agendas de Promociones / Calificaciones / Exhortos"
+          }</h2>
           <p>
-            Cada agenda reúne promociones, calificaciones y exhortos con
-            fecha señalada. Las audiencias están en el apartado Audiencia.
+            ${
+              esPresidencia()
+                ? "La agenda personal es solo tuya. La agenda interna es para el personal del tribunal e incluye la agenda de Proyectos."
+                : "Cada agenda reúne promociones, calificaciones y exhortos con fecha señalada. Las audiencias están en el apartado Audiencia."
+            }
           </p>
         </div>
       </div>
 
       <div class="mesas-fase4-counters" role="tablist">
-        ${[...AGENDAS, ...agendasExtra()].map(
+        ${agendasVisibles().map(
           (agenda) => `
           <button type="button" role="tab"
             class="mesas-fase4-counter ${agendaActiva === agenda.clave ? "active" : ""}"
@@ -61,14 +92,14 @@ export function renderAgendaCombinada() {
         ).join("")}
       </div>
 
-      ${[...AGENDAS, ...agendasExtra()].map(
+      ${agendasVisibles().map(
         (agenda) => `
         <div data-agenda-panel="${agenda.clave}" ${agendaActiva === agenda.clave ? "" : "hidden"}></div>`,
       ).join("")}
     </section>
   `;
 
-  AGENDAS.forEach((agenda) => {
+  agendasMesa().forEach((agenda) => {
     montarAgendaEn(vista.querySelector(`[data-agenda-panel="${agenda.clave}"]`), {
       tipos: TIPOS_AGENDA_PROMOCIONES,
       tipoInicial: "promocion",

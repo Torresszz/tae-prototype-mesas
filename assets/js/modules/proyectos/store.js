@@ -1,12 +1,8 @@
-
 // ============================================================
 // ALMACENAMIENTO - PROYECTOS DE LAUDO
 // ============================================================
 
-import {
-  getData,
-  saveData,
-} from "../../storage.js";
+import { getData, saveData } from "../../storage.js";
 
 import { createId } from "../../utils.js";
 import { getSession } from "../../auth.js";
@@ -49,10 +45,10 @@ function nombreUsuario() {
   return getSession()?.nombre || "Usuario";
 }
 
-function exigirPermiso() {
-  if (getSession()?.rol !== "proyectos") {
+function exigirPermiso(roles = ["proyectos"]) {
+  if (!roles.includes(getSession()?.rol)) {
     throw new Error(
-      "No tienes permiso para gestionar proyectos."
+      "No tienes permiso para realizar esta acción en Proyectos.",
     );
   }
 }
@@ -64,15 +60,11 @@ function exigirPermiso() {
 export function listarProyectos() {
   const proyectos = getData(KEY_PROYECTOS, []);
 
-  return Array.isArray(proyectos)
-    ? proyectos
-    : [];
+  return Array.isArray(proyectos) ? proyectos : [];
 }
 
 export function obtenerProyecto(id) {
-  return listarProyectos().find(
-    item => mismoId(item.id, id)
-  ) || null;
+  return listarProyectos().find((item) => mismoId(item.id, id)) || null;
 }
 
 export function buscarProyecto(expediente) {
@@ -80,9 +72,11 @@ export function buscarProyecto(expediente) {
 
   if (!referencia) return null;
 
-  return listarProyectos().find(
-    item => normalizar(item.expediente) === referencia
-  ) || null;
+  return (
+    listarProyectos().find(
+      (item) => normalizar(item.expediente) === referencia,
+    ) || null
+  );
 }
 
 // ============================================================
@@ -94,16 +88,13 @@ export function buscarExpedienteLaboral(numero) {
 
   if (!referencia) return null;
 
-  const expedientes = getData(
-    KEY_EXPEDIENTES,
-    []
-  );
+  const expedientes = getData(KEY_EXPEDIENTES, []);
 
-  return expedientes.find(item =>
-    normalizar(
-      item.numero || item.expediente
-    ) === referencia
-  ) || null;
+  return (
+    expedientes.find(
+      (item) => normalizar(item.numero || item.expediente) === referencia,
+    ) || null
+  );
 }
 
 // ============================================================
@@ -130,71 +121,40 @@ export function crearProyecto(datos = {}) {
   const expediente = normalizar(datos.expediente);
 
   if (!expediente) {
-    throw new Error(
-      "Captura el número de expediente."
-    );
+    throw new Error("Captura el número de expediente.");
   }
 
   if (buscarProyecto(expediente)) {
-    throw new Error(
-      "El expediente ya está registrado en Proyectos."
-    );
+    throw new Error("El expediente ya está registrado en Proyectos.");
   }
 
   if (!texto(datos.actor) || !texto(datos.demandado)) {
-    throw new Error(
-      "Captura el actor y el demandado."
-    );
+    throw new Error("Captura el actor y el demandado.");
   }
 
   if (!texto(datos.fechaTurno)) {
-    throw new Error(
-      "Captura la fecha de turno."
-    );
+    throw new Error("Captura la fecha de turno.");
   }
 
-  if (!existeEnCatalogo(
-    PROYECTISTAS,
-    datos.proyectista
-  )) {
-    throw new Error(
-      "Selecciona una proyectista."
-    );
+  if (!existeEnCatalogo(PROYECTISTAS, datos.proyectista)) {
+    throw new Error("Selecciona una proyectista.");
   }
 
-  if (!existeEnCatalogo(
-    ORIGENES_PROYECTO,
-    datos.origen
-  )) {
-    throw new Error(
-      "Selecciona el origen del proyecto."
-    );
+  if (!existeEnCatalogo(ORIGENES_PROYECTO, datos.origen)) {
+    throw new Error("Selecciona el origen del proyecto.");
   }
 
-  if (!existeEnCatalogo(
-    UBICACIONES_PROYECTO,
-    datos.ubicacion
-  )) {
-    throw new Error(
-      "Selecciona la ubicación del expediente."
-    );
+  if (!existeEnCatalogo(UBICACIONES_PROYECTO, datos.ubicacion)) {
+    throw new Error("Selecciona la ubicación del expediente.");
   }
 
-  if (
-    datos.origen === "agenda" &&
-    !texto(datos.fechaAgendada)
-  ) {
-    throw new Error(
-      "Captura la fecha agendada."
-    );
+  if (datos.origen === "agenda" && !texto(datos.fechaAgendada)) {
+    throw new Error("Captura la fecha agendada.");
   }
 
-  const referencia = buscarExpedienteLaboral(
-    expediente
-  );
+  const referencia = buscarExpedienteLaboral(expediente);
 
   const proyecto = {
-
     id: createId(),
 
     expedienteId: referencia?.id || null,
@@ -210,10 +170,7 @@ export function crearProyecto(datos = {}) {
     ubicacion: datos.ubicacion,
 
     calendario: {
-      fechaAgendada:
-        datos.origen === "agenda"
-          ? datos.fechaAgendada
-          : null,
+      fechaAgendada: datos.origen === "agenda" ? datos.fechaAgendada : null,
 
       fechaAdmision: null,
       fechaEjecutoria: null,
@@ -240,7 +197,7 @@ export function crearProyecto(datos = {}) {
     bitacora: [
       crearMovimiento(
         "Expediente registrado",
-        `Se registró el expediente ${expediente} en Proyectos.`
+        `Se registró el expediente ${expediente} en Proyectos.`,
       ),
     ],
 
@@ -268,26 +225,21 @@ export function actualizarProyecto(
   id,
   cambios,
   accion,
-  detalle
+  detalle,
+  permisos = ["proyectos"],
 ) {
-  exigirPermiso();
+  exigirPermiso(permisos);
 
   if (!texto(accion) || !texto(detalle)) {
-    throw new Error(
-      "El movimiento debe incluir una acción y un detalle."
-    );
+    throw new Error("El movimiento debe incluir una acción y un detalle.");
   }
 
   const proyectos = listarProyectos();
 
-  const index = proyectos.findIndex(
-    item => mismoId(item.id, id)
-  );
+  const index = proyectos.findIndex((item) => mismoId(item.id, id));
 
   if (index === -1) {
-    throw new Error(
-      "No se encontró el proyecto."
-    );
+    throw new Error("No se encontró el proyecto.");
   }
 
   const anterior = proyectos[index];
@@ -318,10 +270,7 @@ export function actualizarProyecto(
     actualizadoEn: ahoraISO(),
     actualizadoPor: nombreUsuario(),
 
-    bitacora: [
-      ...(anterior.bitacora || []),
-      crearMovimiento(accion, detalle),
-    ],
+    bitacora: [...(anterior.bitacora || []), crearMovimiento(accion, detalle)],
   };
 
   proyectos[index] = actualizado;
@@ -336,17 +285,12 @@ export function actualizarProyecto(
 // ============================================================
 
 export async function cargarProyectosDemo() {
-
   exigirPermiso();
 
-  const respuesta = await fetch(
-    "./assets/data/proyectos-ejemplo.json"
-  );
+  const respuesta = await fetch("./assets/data/proyectos-ejemplo.json");
 
   if (!respuesta.ok) {
-    throw new Error(
-      "No se pudieron cargar los proyectos de ejemplo."
-    );
+    throw new Error("No se pudieron cargar los proyectos de ejemplo.");
   }
 
   const ejemplos = await respuesta.json();
@@ -361,12 +305,11 @@ export async function cargarProyectosDemo() {
 
   let agregados = 0;
 
-  ejemplos.forEach(item => {
-
-    const existe = proyectos.some(proyecto =>
-      mismoId(proyecto.id, item.id) ||
-      normalizar(proyecto.expediente) ===
-        normalizar(item.expediente)
+  ejemplos.forEach((item) => {
+    const existe = proyectos.some(
+      (proyecto) =>
+        mismoId(proyecto.id, item.id) ||
+        normalizar(proyecto.expediente) === normalizar(item.expediente),
     );
 
     if (existe) return;
@@ -380,13 +323,12 @@ export async function cargarProyectosDemo() {
         ...(item.bitacora || []),
         crearMovimiento(
           "Registro de prueba",
-          "Expediente ficticio cargado para demostración."
+          "Expediente ficticio cargado para demostración.",
         ),
       ],
     });
 
     agregados++;
-
   });
 
   if (agregados > 0) {
@@ -394,6 +336,148 @@ export async function cargarProyectosDemo() {
   }
 
   return agregados;
-
 }
 
+// ============================================================
+// REVISIÓN DE LA ASISTENTE
+//   Proyectos --enviar--> Asistente --observar--> Proyectos (corrección)
+//                                   --aprobar --> Magistrada
+// ============================================================
+
+const UBICACIONES_NO_ENVIABLES = ["asistente", "magistrada", "actuaria"];
+
+function historialRevision(proyecto) {
+  return Array.isArray(proyecto?.revision?.historial)
+    ? proyecto.revision.historial
+    : [];
+}
+
+function eventoRevision(tipo, contenido = "") {
+  return {
+    id: createId(),
+    fecha: ahoraISO(),
+    por: nombreUsuario(),
+    tipo,
+    texto: contenido,
+  };
+}
+
+function proyectoEnAsistente(id) {
+  const proyecto = obtenerProyecto(id);
+
+  if (!proyecto) {
+    throw new Error("No se encontró el proyecto.");
+  }
+
+  if (
+    proyecto.ubicacion !== "asistente" ||
+    proyecto.revision?.estado !== "en-asistente"
+  ) {
+    throw new Error("El proyecto ya no está en revisión de la Asistente.");
+  }
+
+  return proyecto;
+}
+
+// PROYECTOS -> ASISTENTE (también reenvío tras observaciones)
+export function enviarProyectoAAsistente(id) {
+  exigirPermiso(["proyectos"]);
+
+  const proyecto = obtenerProyecto(id);
+
+  if (!proyecto) {
+    throw new Error("No se encontró el proyecto.");
+  }
+
+  if (UBICACIONES_NO_ENVIABLES.includes(proyecto.ubicacion)) {
+    throw new Error(
+      "El proyecto no puede enviarse a la Asistente desde su ubicación actual.",
+    );
+  }
+
+  const reenvio = proyecto.revision?.estado === "observado";
+
+  return actualizarProyecto(
+    id,
+    {
+      ubicacion: "asistente",
+      revision: {
+        estado: "en-asistente",
+        enviadoAsistenteEn: ahoraISO(),
+        historial: [
+          ...historialRevision(proyecto),
+          eventoRevision(reenvio ? "reenvio" : "envio"),
+        ],
+      },
+    },
+    reenvio
+      ? "Proyecto reenviado a la Asistente"
+      : "Proyecto enviado a la Asistente",
+    reenvio
+      ? "Se atendieron las observaciones y regresa a revisión."
+      : "Se envía a revisión de la Asistente de la Magistrada.",
+    ["proyectos"],
+  );
+}
+
+// ASISTENTE -> PROYECTOS (con observaciones)
+export function observarProyecto(id, observacion) {
+  exigirPermiso(["asistente"]);
+
+  const proyecto = proyectoEnAsistente(id);
+
+  const contenido = texto(observacion);
+
+  if (!contenido) {
+    throw new Error("Escribe la observación.");
+  }
+
+  return actualizarProyecto(
+    id,
+    {
+      ubicacion: "correccion",
+      revision: {
+        estado: "observado",
+        observaciones: contenido,
+        fechaRevision: ahoraISO(),
+        historial: [
+          ...historialRevision(proyecto),
+          eventoRevision("observacion", contenido),
+        ],
+      },
+    },
+    "Proyecto observado por la Asistente",
+    `Observación: ${contenido}`,
+    ["asistente"],
+  );
+}
+
+// ASISTENTE -> MAGISTRADA (sin observaciones)
+export function enviarProyectoAMagistrada(id) {
+  exigirPermiso(["asistente"]);
+
+  const proyecto = proyectoEnAsistente(id);
+
+  const ahora = ahoraISO();
+
+  return actualizarProyecto(
+    id,
+    {
+      ubicacion: "magistrada",
+      revision: {
+        estado: "pendiente",
+        fechaEnvio: ahora,
+        observaciones: "",
+        revisadoAsistenteEn: ahora,
+        revisadoAsistentePor: nombreUsuario(),
+        historial: [
+          ...historialRevision(proyecto),
+          eventoRevision("aprobacion"),
+        ],
+      },
+    },
+    "Proyecto enviado a la Magistrada",
+    "Revisado por la Asistente sin observaciones.",
+    ["asistente"],
+  );
+}

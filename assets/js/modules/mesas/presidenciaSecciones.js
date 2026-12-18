@@ -20,6 +20,8 @@ import { getSession } from "../../auth.js";
 import { showModal, closeForm } from "../../forms/formHelper.js";
 import { leerComoDataUrl } from "./documentosFirma.js";
 import { coincideExpediente } from "./filtros.js";
+import { registrarMovimientoExpediente } from "../asistente/store.js";
+import { ESTADOS_ASISTENTE } from "../asistente/registralesStore.js";
 
 const KEY_REGISTRALES = "presidenciaRegistrales";
 
@@ -81,7 +83,10 @@ export function getRegistrales() {
     .filter((demanda) => demanda.organo === "Registral")
     .map((demanda) => ({
       demanda,
-      seguimiento: seguimiento[demanda.id] || { estado: "por-recibir", historial: [] },
+      seguimiento: seguimiento[demanda.id] || {
+        estado: "en-asistente",
+        historial: [],
+      },
     }));
 }
 
@@ -100,6 +105,13 @@ function guardarSeguimiento(id, cambios, movimiento) {
   };
 
   saveData(KEY_REGISTRALES, seguimiento);
+  const demanda = lista("demandas").find((d) => d.id === id);
+  registrarMovimientoExpediente(
+    demanda?.actor,
+    movimiento,
+    demanda?.expediente || "",
+    { registralId: id, folio: demanda?.expediente },
+  );
 }
 
 export function renderRegistrales() {
@@ -107,9 +119,15 @@ export function renderRegistrales() {
 
   if (!vista) return;
 
-  const todos = getRegistrales();
+  const todos = getRegistrales().filter(
+    (item) => !ESTADOS_ASISTENTE.includes(item.seguimiento.estado),
+  );
   const visibles = todos
-    .filter((item) => filtroRegistral === "todas" || item.seguimiento.estado === filtroRegistral)
+    .filter(
+      (item) =>
+        filtroRegistral === "todas" ||
+        item.seguimiento.estado === filtroRegistral,
+    )
     .filter((item) => coincideExpediente(item.demanda.expediente));
 
   const contador = (clave, texto, total) => `
@@ -129,7 +147,11 @@ export function renderRegistrales() {
         ${contador("todas", "Todas", todos.length)}
         ${Object.entries(ESTADOS)
           .map(([clave, texto]) =>
-            contador(clave, texto, todos.filter((i) => i.seguimiento.estado === clave).length),
+            contador(
+              clave,
+              texto,
+              todos.filter((i) => i.seguimiento.estado === clave).length,
+            ),
           )
           .join("")}
       </div>
@@ -182,7 +204,11 @@ export function renderRegistrales() {
     if (accion === "recibir") {
       guardarSeguimiento(
         id,
-        { estado: "por-acordar", recibidoEn: new Date().toISOString(), recibidoPor: usuario() },
+        {
+          estado: "por-acordar",
+          recibidoEn: new Date().toISOString(),
+          recibidoPor: usuario(),
+        },
         "Recibida en Presidencia",
       );
       renderRegistrales();
@@ -191,7 +217,11 @@ export function renderRegistrales() {
     } else if (accion === "firmar") {
       guardarSeguimiento(
         id,
-        { estado: "acordada", firmadoEn: new Date().toISOString(), firmadoPor: usuario() },
+        {
+          estado: "acordada",
+          firmadoEn: new Date().toISOString(),
+          firmadoPor: usuario(),
+        },
         "Acuerdo firmado por la Magistrada",
       );
       renderRegistrales();

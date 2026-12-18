@@ -58,6 +58,8 @@ const CONTADORES = [
     clave: "repisa",
     etiqueta: "En repisa",
   },
+  { clave: "asistente", etiqueta: "Con la asistente" },
+  { clave: "correccion", etiqueta: "Devueltos" },
   {
     clave: "magistrada",
     etiqueta: "Con la magistrada",
@@ -146,6 +148,8 @@ function renderUbicacion(proyecto) {
     mesa: "Mesa para acordar",
     requerimiento: "Requerimiento",
     actuaria: "Actuaría",
+    asistente: "En revisión con asistente",
+    correccion: "Devuelto con observaciones",
   };
 
   return `
@@ -353,15 +357,15 @@ export function renderProyectosInicio() {
 
   if (!host) return;
 
-const encabezado = host
-  .closest(".proyecto-page")
-  ?.querySelector(".proyecto-header");
+  const encabezado = host
+    .closest(".proyecto-page")
+    ?.querySelector(".proyecto-header");
 
-if (encabezado) {
-  encabezado.hidden = false;
-}
+  if (encabezado) {
+    encabezado.hidden = false;
+  }
 
-host.innerHTML = `
+  host.innerHTML = `
 
     <!-- CONTADORES -->
 
@@ -489,28 +493,17 @@ host.innerHTML = `
 
     host.querySelector("#proyectoTabs").innerHTML = renderPestanas();
 
-    host.querySelector(
-  "#proyectoTabla"
-).innerHTML = renderFilas(visibles);
+    host.querySelector("#proyectoTabla").innerHTML = renderFilas(visibles);
 
-// ABRIR DETALLE DEL PROYECTO
+    // ABRIR DETALLE DEL PROYECTO
 
-host.querySelectorAll(
-  "[data-proyecto-gestionar]"
-).forEach(btn => {
-
-  btn.onclick = () => {
-
-    renderDetalleProyecto(
-      btn.dataset.proyectoGestionar,
-      {
-        alVolver: renderProyectosInicio,
-      }
-    );
-
-  };
-
-});
+    host.querySelectorAll("[data-proyecto-gestionar]").forEach((btn) => {
+      btn.onclick = () => {
+        renderDetalleProyecto(btn.dataset.proyectoGestionar, {
+          alVolver: renderProyectosInicio,
+        });
+      };
+    });
 
     host.querySelector("#proyectoConteo").textContent =
       `${visibles.length} expediente(s)`;

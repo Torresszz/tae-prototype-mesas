@@ -1112,3 +1112,89 @@
   color: #6b7c90;
   font-size: 13px;
 }
+
+/* ------------------------------------------------------------
+   AGENDAS DE PRESIDENCIA: tipos de evento y filtros
+   ------------------------------------------------------------ */
+.agenda-pres-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.agenda-pres-chip {
+  padding: 4px 10px;
+  border: 1px solid #d5dfea;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a5b70;
+  font-size: 12px;
+  cursor: pointer;
+}
+.agenda-pres-chip.active {
+  border-color: #1f3550;
+  background: #1f3550;
+  color: #fff;
+}
+.agenda-pres-evento i,
+.agenda-pres-chip i,
+.agenda-pres-tag i {
+  margin-right: 3px;
+}
+
+/* Reunión */
+.agenda-pres-evento.tipo-reunion,
+.agenda-pres-tag.tipo-reunion {
+  background: #e0ecfb;
+  color: #1e4f8a;
+}
+/* Evento */
+.agenda-pres-evento.tipo-evento,
+.agenda-pres-tag.tipo-evento {
+  background: #efe3fb;
+  color: #5b2a86;
+}
+/* Persona a recibir */
+.agenda-pres-evento.tipo-visita,
+.agenda-pres-tag.tipo-visita {
+  background: #dcf3e6;
+  color: #1d6b43;
+}
+/* Otro asunto */
+.agenda-pres-evento.tipo-asunto,
+.agenda-pres-tag.tipo-asunto {
+  background: #fdf0d2;
+  color: #8a5a00;
+}
+/* Agenda de Proyectos (solo consulta) */
+.agenda-pres-evento.tipo-proyecto,
+.agenda-pres-tag.tipo-proyecto {
+  background: #d9f1f1;
+  color: #0f6a6a;
+}
+.agenda-pres-evento.tipo-proyecto {
+  border: 1px dashed #5fb4b4;
+}
+.agenda-pres-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.agenda-pres-proximos li .agenda-pres-tag {
+  color: inherit;
+}
+/* El chip de filtro activo conserva el fondo oscuro */
+.agenda-pres-chip.active[class*="tipo-"] {
+  border-color: #1f3550;
+  background: #1f3550;
+  color: #fff;
+}
+.agenda-pres-chip[class*="tipo-"]:not(.active) {
+  background: #fff;
+}
+
+/* El atributo hidden debe ganarle al display de los campos del formulario */
+.mesas-fase6-field[hidden] {
+  display: none !important;
+}

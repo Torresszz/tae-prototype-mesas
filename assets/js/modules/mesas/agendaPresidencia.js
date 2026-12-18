@@ -2,10 +2,17 @@
 // AGENDA INTERNA Y AGENDA PERSONAL (PRESIDENCIA)
 // assets/js/modules/mesas/agendaPresidencia.js
 //
-// - Agenda interna: la ven todos los usuarios de Mesas. Solo la
-//   Magistrada agenda eventos; puede dirigirlos a todos o a una mesa.
-// - Agenda personal: solo la ven y la editan los usuarios de
-//   Presidencia (Magistrada).
+// La Magistrada maneja DOS agendas:
+//
+// - Agenda personal: reuniones, eventos y personas que serán
+//   recibidas en Presidencia (tipo "visita", con el nombre de la
+//   persona). Solo la ven y la editan los usuarios de Presidencia.
+// - Agenda interna: reuniones y otros asuntos con el personal del
+//   tribunal. La ven todos los usuarios de Mesas; solo la Magistrada
+//   agenda eventos y puede dirigirlos a todos o a una mesa. A ella
+//   (y solo a ella) se le suma la agenda de Proyectos: las fechas
+//   de los proyectos de laudo (agendado, admisión y cumplimiento), en
+//   modo solo consulta.
 // - Actuaría ve la agenda interna (solo consulta: los eventos para
 //   todos y los dirigidos a Actuaría) y tiene su propia agenda
 //   personal ("personal-actuaria"), que solo ve y edita Actuaría.
@@ -14,6 +21,8 @@
 //   puedeVerPersonal().
 //
 // Llave: "presidenciaAgenda" = [{ id, agenda: "interna"|"personal",
+//   tipo: "reunion"|"evento"|"visita"|"asunto" (agendas de Presidencia),
+//   persona (solo tipo "visita"),
 //   fecha, hora, titulo, descripcion, para: "todos"|"1"|"2"|"3"|"actuaria",
 //   (agenda también puede ser "personal-actuaria")
 //   creadoPor, creadoEn }]
@@ -23,6 +32,12 @@ import { getData, saveData } from "../../storage.js";
 import { createId, escapeHTML, todayISO } from "../../utils.js";
 import { getSession } from "../../auth.js";
 import { showModal, closeForm } from "../../forms/formHelper.js";
+import { listarProyectos } from "../proyectos/store.js";
+import {
+  PROYECTISTAS,
+  UBICACIONES_PROYECTO,
+  etiquetaCatalogo,
+} from "../proyectos/catalogos.js";
 
 const KEY = "presidenciaAgenda";
 
@@ -38,6 +53,46 @@ const ETIQUETAS_AGENDA = {
   personal: "Agenda personal",
   "personal-actuaria": "Agenda personal",
 };
+
+// Tipos de evento de las agendas de Presidencia. La agenda personal
+// de Actuaría ("personal-actuaria") no usa tipos.
+const TIPOS_EVENTO = {
+  personal: [
+    { clave: "reunion", etiqueta: "Reunión", icono: "fa-users" },
+    { clave: "evento", etiqueta: "Evento", icono: "fa-calendar-day" },
+    { clave: "visita", etiqueta: "Persona a recibir", icono: "fa-door-open" },
+  ],
+  interna: [
+    { clave: "reunion", etiqueta: "Reunión con personal", icono: "fa-users" },
+    { clave: "asunto", etiqueta: "Otro asunto", icono: "fa-clipboard-list" },
+  ],
+};
+
+// Solo en la agenda interna de la Magistrada: viene de Proyectos y no
+// se edita aquí.
+const TIPO_PROYECTO = {
+  clave: "proyecto",
+  etiqueta: "Agenda de Proyectos",
+  icono: "fa-diagram-project",
+};
+
+const TIPO_PREDETERMINADO = { personal: "evento", interna: "reunion" };
+
+function tiposDe(agenda) {
+  return TIPOS_EVENTO[agenda] || [];
+}
+
+function tipoDe(evento, agenda) {
+  if (evento.tipo === TIPO_PROYECTO.clave) return TIPO_PROYECTO;
+
+  const tipos = tiposDe(agenda);
+
+  return (
+    tipos.find((t) => t.clave === evento.tipo) ||
+    tipos.find((t) => t.clave === TIPO_PREDETERMINADO[agenda]) ||
+    null
+  );
+}
 
 const MESES = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -55,6 +110,7 @@ const PARA = [
 ];
 
 const mesDe = new WeakMap();
+const filtroDe = new WeakMap();
 
 const esPresidencia = () => getSession()?.rol === "presidencia";
 const esActuaria = () => getSession()?.rol === "actuaria";
@@ -75,10 +131,60 @@ function getEventos() {
   return Array.isArray(datos) ? datos : [];
 }
 
+// Agenda de Proyectos: fechas de los proyectos de laudo. Cada fecha
+// es un evento: agendado (origen agenda), admisión y cumplimiento
+// (origen amparo indirecto). Solo consulta, y solo para la Magistrada.
+const FECHAS_PROYECTO = [
+  { campo: "fechaAgendada", etiqueta: "Agendado" },
+  { campo: "fechaAdmision", etiqueta: "Admisión" },
+  { campo: "fechaCumplimiento", etiqueta: "Cumplimiento" },
+];
+
+function eventosDeProyectos() {
+  if (!esPresidencia()) return [];
+
+  let proyectos = [];
+
+  try {
+    proyectos = listarProyectos();
+  } catch (error) {
+    return [];
+  }
+
+  return proyectos.flatMap((proyecto) => {
+    const calendario = proyecto?.calendario || {};
+    const descripcion = [
+      [proyecto.actor, proyecto.demandado].filter(Boolean).join(" vs. "),
+      proyecto.proyectista
+        ? `Proyectista: ${etiquetaCatalogo(PROYECTISTAS, proyecto.proyectista)}`
+        : "",
+      proyecto.ubicacion
+        ? `Ubicación: ${etiquetaCatalogo(UBICACIONES_PROYECTO, proyecto.ubicacion)}`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    return FECHAS_PROYECTO.filter(({ campo }) => calendario[campo]).map(
+      ({ campo, etiqueta }) => ({
+        id: `proyecto:${proyecto.id}:${campo}`,
+        agenda: "interna",
+        tipo: TIPO_PROYECTO.clave,
+        soloLectura: true,
+        fecha: calendario[campo],
+        hora: "",
+        titulo: `Exp. ${proyecto.expediente || "—"} · ${etiqueta}`,
+        descripcion,
+        creadoPor: "Módulo de Proyectos",
+      }),
+    );
+  });
+}
+
 export function eventosVisibles(agenda) {
   const sesion = getSession();
 
-  return getEventos().filter((evento) => {
+  const propios = getEventos().filter((evento) => {
     if (evento.agenda !== agenda) return false;
 
     if (agenda === "personal") return puedeVerPersonal();
@@ -94,6 +200,8 @@ export function eventosVisibles(agenda) {
 
     return String(evento.para) === String(sesion.mesa);
   });
+
+  return agenda === "interna" ? [...propios, ...eventosDeProyectos()] : propios;
 }
 
 function pad(n) {
@@ -103,6 +211,36 @@ function pad(n) {
 // ------------------------------------------------------------
 // CALENDARIO
 // ------------------------------------------------------------
+
+// Textos de encabezado según la agenda y quién la mira.
+function descripcionAgenda(agenda, editable) {
+  if (agenda === "personal-actuaria") {
+    return "Solo la ve Actuaría. Haz clic en un día para agendar.";
+  }
+
+  if (agenda === "personal") {
+    return "Reuniones, eventos y personas que serán recibidas en Presidencia. Solo la ve Presidencia. Haz clic en un día para agendar.";
+  }
+
+  if (editable) {
+    return "Reuniones y asuntos con el personal del tribunal; la ven los usuarios de Mesas y Actuaría (o solo el área elegida). Incluye las fechas de la agenda de Proyectos (solo consulta). Haz clic en un día para agendar.";
+  }
+
+  return esActuaria()
+    ? "Solo consulta. La administra la Magistrada."
+    : "Eventos que agenda la Magistrada para las mesas.";
+}
+
+// Texto corto que se ve dentro del recuadro del día.
+function textoChip(evento, agenda) {
+  const tipo = tipoDe(evento, agenda);
+
+  if (tipo?.clave === "visita" && evento.persona) {
+    return `${evento.persona} · ${evento.titulo}`;
+  }
+
+  return evento.titulo;
+}
 
 export function montarAgendaPresidencia(contenedor, agenda) {
   if (!contenedor) return;
@@ -114,7 +252,20 @@ export function montarAgendaPresidencia(contenedor, agenda) {
   }
 
   const { anio, mes } = mesDe.get(contenedor);
-  const eventos = eventosVisibles(agenda);
+  const todos = eventosVisibles(agenda);
+
+  // Filtro por tipo (solo agendas de Presidencia).
+  const tiposAgenda =
+    agenda === "interna" && esPresidencia()
+      ? [...tiposDe(agenda), TIPO_PROYECTO]
+      : tiposDe(agenda);
+  const filtro = tiposAgenda.some((t) => t.clave === filtroDe.get(contenedor))
+    ? filtroDe.get(contenedor)
+    : "";
+  const eventos = filtro
+    ? todos.filter((e) => tipoDe(e, agenda)?.clave === filtro)
+    : todos;
+
   const editable = puedeEditar(agenda);
   const etiqueta = ETIQUETAS_AGENDA[agenda] || "Agenda";
 
@@ -137,13 +288,16 @@ export function montarAgendaPresidencia(contenedor, agenda) {
       <div class="agenda-pres-dia ${fecha === hoyISO ? "hoy" : ""}" data-agenda-pres-dia="${fecha}">
         <span class="agenda-pres-num">${d}</span>
         ${delDia
-          .map(
-            (e) => `
-          <button type="button" class="agenda-pres-evento ${agenda}" data-agenda-pres-evento="${escapeHTML(e.id)}"
-            title="${escapeHTML(`${e.hora || ""} ${e.titulo}`)}">
-            ${e.hora ? `<b>${escapeHTML(e.hora)}</b>` : ""} ${escapeHTML(e.titulo)}
-          </button>`,
-          )
+          .map((e) => {
+            const tipo = tipoDe(e, agenda);
+
+            return `
+          <button type="button" class="agenda-pres-evento ${agenda} ${tipo ? `tipo-${tipo.clave}` : ""}" data-agenda-pres-evento="${escapeHTML(e.id)}"
+            title="${escapeHTML(`${tipo ? `${tipo.etiqueta}: ` : ""}${e.hora || ""} ${textoChip(e, agenda)}`)}">
+            ${tipo ? `<i class="fa-solid ${tipo.icono}"></i>` : ""}
+            ${e.hora ? `<b>${escapeHTML(e.hora)}</b>` : ""} ${escapeHTML(textoChip(e, agenda))}
+          </button>`;
+          })
           .join("")}
       </div>`);
   }
@@ -153,22 +307,26 @@ export function montarAgendaPresidencia(contenedor, agenda) {
     .sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`))
     .slice(0, 8);
 
+  const filtrosHTML = tiposAgenda.length
+    ? `<div class="agenda-pres-filtros" role="group" aria-label="Filtrar por tipo">
+        <button type="button" class="agenda-pres-chip ${filtro ? "" : "active"}" data-agenda-pres-filtro="">Todos</button>
+        ${tiposAgenda
+          .map(
+            (t) => `
+        <button type="button" class="agenda-pres-chip tipo-${t.clave} ${filtro === t.clave ? "active" : ""}" data-agenda-pres-filtro="${t.clave}">
+          <i class="fa-solid ${t.icono}"></i> ${escapeHTML(t.etiqueta)}
+        </button>`,
+          )
+          .join("")}
+      </div>`
+    : "";
+
   contenedor.innerHTML = `
     <section class="agenda-pres">
       <header class="agenda-pres-header">
         <div>
           <h3>${escapeHTML(etiqueta)}</h3>
-          <p>${
-            agenda === "interna"
-              ? editable
-                ? "La ven todos los usuarios de Mesas y Actuaría (o solo el área elegida). Haz clic en un día para agendar."
-                : esActuaria()
-                  ? "Solo consulta. La administra la Magistrada."
-                  : "Eventos que agenda la Magistrada para las mesas."
-              : agenda === "personal-actuaria"
-                ? "Solo la ve Actuaría. Haz clic en un día para agendar."
-                : "Solo la ve Presidencia. Haz clic en un día para agendar."
-          }</p>
+          <p>${escapeHTML(descripcionAgenda(agenda, editable))}</p>
         </div>
         <div class="agenda-pres-nav">
           <button type="button" class="mesas-secondary-btn" data-agenda-pres-mes="-1" aria-label="Mes anterior">‹</button>
@@ -184,6 +342,8 @@ export function montarAgendaPresidencia(contenedor, agenda) {
         </div>
       </header>
 
+      ${filtrosHTML}
+
       <div class="agenda-pres-grid">
         ${DIAS.map((d) => `<div class="agenda-pres-cab">${d}</div>`).join("")}
         ${celdas.join("")}
@@ -194,14 +354,18 @@ export function montarAgendaPresidencia(contenedor, agenda) {
         ${
           proximos.length
             ? `<ul>${proximos
-                .map(
-                  (e) => `
+                .map((e) => {
+                  const tipo = tipoDe(e, agenda);
+
+                  return `
               <li>
                 <span>${escapeHTML(formatFecha(e.fecha))}${e.hora ? ` · ${escapeHTML(e.hora)}` : ""}</span>
+                ${tipo ? `<span class="agenda-pres-tag tipo-${tipo.clave}"><i class="fa-solid ${tipo.icono}"></i> ${escapeHTML(tipo.etiqueta)}</span>` : ""}
                 <strong>${escapeHTML(e.titulo)}</strong>
-                ${agenda === "interna" ? `<em>${escapeHTML(etiquetaPara(e.para))}</em>` : ""}
-              </li>`,
-                )
+                ${tipo?.clave === "visita" && e.persona ? `<em>${escapeHTML(e.persona)}</em>` : ""}
+                ${agenda === "interna" && tipo?.clave !== "proyecto" ? `<em>${escapeHTML(etiquetaPara(e.para))}</em>` : ""}
+              </li>`;
+                })
                 .join("")}</ul>`
             : `<p class="agenda-pres-vacio">Sin eventos próximos.</p>`
         }
@@ -220,6 +384,13 @@ export function montarAgendaPresidencia(contenedor, agenda) {
     };
   });
 
+  contenedor.querySelectorAll("[data-agenda-pres-filtro]").forEach((boton) => {
+    boton.onclick = () => {
+      filtroDe.set(contenedor, boton.dataset.agendaPresFiltro);
+      refrescar();
+    };
+  });
+
   contenedor.querySelector("[data-agenda-pres-nuevo]")?.addEventListener("click", () =>
     abrirFormulario(agenda, { fecha: hoyISO }, refrescar),
   );
@@ -229,7 +400,7 @@ export function montarAgendaPresidencia(contenedor, agenda) {
       const boton = event.target.closest("[data-agenda-pres-evento]");
 
       if (boton) {
-        const evento = getEventos().find((e) => e.id === boton.dataset.agendaPresEvento);
+        const evento = todos.find((e) => e.id === boton.dataset.agendaPresEvento);
 
         if (evento) abrirFormulario(agenda, evento, refrescar);
 
@@ -256,20 +427,54 @@ function formatFecha(fecha) {
 // ------------------------------------------------------------
 
 function abrirFormulario(agenda, evento, alTerminar) {
-  const editable = puedeEditar(agenda);
+  const delProyecto = Boolean(evento.soloLectura);
+  const editable = puedeEditar(agenda) && !delProyecto;
   const existente = Boolean(evento.id);
+  const tipos = tiposDe(agenda);
+  const tipoActual = tipoDe(evento, agenda)?.clave || "";
 
   showModal(`
     <div class="mesas-modal-shell">
       <header class="mesas-modal-header">
-        <div class="mesas-modal-step"><i class="fa-solid fa-calendar-plus"></i></div>
+        <div class="mesas-modal-step"><i class="fa-solid ${delProyecto ? TIPO_PROYECTO.icono : "fa-calendar-plus"}"></i></div>
         <div class="mesas-modal-header-text">
-          <h2>${existente ? (editable ? "Editar evento" : "Evento") : "Agendar evento"}</h2>
-          <p>${escapeHTML(ETIQUETAS_AGENDA[agenda] || "")}</p>
+          <h2>${
+            delProyecto
+              ? "Agenda de Proyectos"
+              : existente
+                ? editable
+                  ? "Editar evento"
+                  : "Evento"
+                : "Agendar evento"
+          }</h2>
+          <p>${escapeHTML(delProyecto ? "Solo consulta · se administra en el módulo de Proyectos" : ETIQUETAS_AGENDA[agenda] || "")}</p>
         </div>
       </header>
       <div class="mesas-modal-body">
         <div class="mesas-fase6-form">
+          ${
+            tipos.length && !delProyecto
+              ? `<label class="mesas-fase6-field">
+                  <span>Tipo</span>
+                  <select id="agendaPresTipo" ${editable ? "" : "disabled"}>
+                    ${tipos
+                      .map(
+                        (t) =>
+                          `<option value="${t.clave}" ${tipoActual === t.clave ? "selected" : ""}>${escapeHTML(t.etiqueta)}</option>`,
+                      )
+                      .join("")}
+                  </select>
+                </label>`
+              : ""
+          }
+          ${
+            agenda === "personal" && !delProyecto
+              ? `<label class="mesas-fase6-field" id="agendaPresPersonaCampo" ${tipoActual === "visita" ? "" : "hidden"}>
+                  <span>Persona(s) a recibir</span>
+                  <input id="agendaPresPersona" type="text" value="${escapeHTML(evento.persona || "")}" ${editable ? "" : "readonly"}>
+                </label>`
+              : ""
+          }
           <label class="mesas-fase6-field">
             <span>Título</span>
             <input id="agendaPresTitulo" type="text" value="${escapeHTML(evento.titulo || "")}" ${editable ? "" : "readonly"}>
@@ -283,7 +488,7 @@ function abrirFormulario(agenda, evento, alTerminar) {
             <input id="agendaPresHora" type="time" value="${escapeHTML(evento.hora || "")}" ${editable ? "" : "readonly"}>
           </label>
           ${
-            agenda === "interna"
+            agenda === "interna" && !delProyecto
               ? `<label class="mesas-fase6-field">
                   <span>Para</span>
                   <select id="agendaPresPara" ${editable ? "" : "disabled"}>
@@ -299,7 +504,7 @@ function abrirFormulario(agenda, evento, alTerminar) {
             <span>Descripción</span>
             <textarea id="agendaPresDescripcion" rows="3" ${editable ? "" : "readonly"}>${escapeHTML(evento.descripcion || "")}</textarea>
           </label>
-          ${existente ? `<p class="mesas-fase6-help">Agendado por ${escapeHTML(evento.creadoPor || "—")}</p>` : ""}
+          ${existente ? `<p class="mesas-fase6-help">${delProyecto ? "Origen" : "Agendado por"}: ${escapeHTML(evento.creadoPor || "—")}</p>` : ""}
           <p class="mesas-fase6-error" id="agendaPresError" hidden></p>
         </div>
       </div>
@@ -323,6 +528,13 @@ function abrirFormulario(agenda, evento, alTerminar) {
 
   document.getElementById("agendaPresCerrar").onclick = closeForm;
 
+  // El campo "Persona(s) a recibir" solo aplica al tipo "visita".
+  document.getElementById("agendaPresTipo")?.addEventListener("change", (e) => {
+    const campo = document.getElementById("agendaPresPersonaCampo");
+
+    if (campo) campo.hidden = e.target.value !== "visita";
+  });
+
   document.getElementById("agendaPresBorrar")?.addEventListener("click", () => {
     saveData(KEY, getEventos().filter((e) => e.id !== evento.id));
     closeForm();
@@ -332,10 +544,19 @@ function abrirFormulario(agenda, evento, alTerminar) {
   document.getElementById("agendaPresGuardar")?.addEventListener("click", () => {
     const titulo = document.getElementById("agendaPresTitulo").value.trim();
     const fecha = document.getElementById("agendaPresFecha").value;
+    const tipo = document.getElementById("agendaPresTipo")?.value || "";
+    const persona = document.getElementById("agendaPresPersona")?.value.trim() || "";
     const error = document.getElementById("agendaPresError");
 
     if (!titulo || !fecha) {
       error.textContent = "Escribe el título y la fecha.";
+      error.hidden = false;
+
+      return;
+    }
+
+    if (tipo === "visita" && !persona) {
+      error.textContent = "Escribe el nombre de la persona que será recibida.";
       error.hidden = false;
 
       return;
@@ -350,6 +571,11 @@ function abrirFormulario(agenda, evento, alTerminar) {
       descripcion: document.getElementById("agendaPresDescripcion").value.trim(),
       para: document.getElementById("agendaPresPara")?.value || "todos",
     };
+
+    if (tipos.length) {
+      datos.tipo = tipo;
+      datos.persona = tipo === "visita" ? persona : "";
+    }
 
     const eventos = getEventos();
 

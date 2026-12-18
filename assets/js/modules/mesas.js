@@ -100,6 +100,12 @@ import {
   etiquetaDestinatarioAgenda,
 } from "./mesas/catalogos.js";
 
+import { renderInformesPorFirmar } from "./amparosIndirectos/firmaPresidencia.js";
+
+import { renderPorRevisar } from "./mesas/presidenciaPorRevisar.js";
+
+import { renderRegistralesMesa } from "./mesas/registralesMesa.js";
+
 // ============================================================
 // CONFIGURACIÓN
 // ============================================================
@@ -117,6 +123,7 @@ registrarSeccion("promociones", renderPromociones);
 registrarSeccion("calificacion", renderCalificacion);
 registrarSeccion("consultas", renderConsultas);
 registrarSeccion("intersindicales", renderRegistrales);
+registrarSeccion("registrales-mesa", renderRegistralesMesa);
 registrarSeccion("proyectos", renderProyectos);
 registrarSeccion("incidentes", renderIncidentes);
 registrarSeccion("amparos", renderAmparosPresidencia);
@@ -184,6 +191,12 @@ export function renderMesas() {
 
   // Amparos directos enviados a firma (solo la Magistrada los ve)
   renderAmparosPorFirmar();
+
+  renderInformesPorFirmar();
+
+  // Registrales, proyectos e interlocutorias que la Asistente envió a la
+  // Magistrada (solo ella los ve)
+  renderPorRevisar();
 
   renderSeccionActiva();
 }
@@ -273,60 +286,62 @@ function getRegistros() {
 
   const mesa = mesaUsuario();
 
-  return expedientes
-    .filter((expediente) => expediente.recibidoMesa !== false)
-    .filter(
-      (expediente) =>
-        !mesa ||
-        mesaDeExpediente(expediente) === mesa ||
-        asignadoPorExcusa(getNumero(expediente)),
-    )
-    // Excusa: candado para la persona excusada.
-    .filter((expediente) => !bloqueadoPorExcusa(getNumero(expediente)))
-    .map((expediente) => {
-      const numero = getNumero(expediente);
+  return (
+    expedientes
+      .filter((expediente) => expediente.recibidoMesa !== false)
+      .filter(
+        (expediente) =>
+          !mesa ||
+          mesaDeExpediente(expediente) === mesa ||
+          asignadoPorExcusa(getNumero(expediente)),
+      )
+      // Excusa: candado para la persona excusada.
+      .filter((expediente) => !bloqueadoPorExcusa(getNumero(expediente)))
+      .map((expediente) => {
+        const numero = getNumero(expediente);
 
-      const estado = seguimiento[numero] || {
-        estado: ESTADO_INICIAL,
-      };
+        const estado = seguimiento[numero] || {
+          estado: ESTADO_INICIAL,
+        };
 
-      const promocionesExp = promociones.filter(
-        (promo) =>
-          promo.recibidaMesa === true &&
-          String(promo.expediente || promo.numero || "") === String(numero),
-      );
+        const promocionesExp = promociones.filter(
+          (promo) =>
+            promo.recibidaMesa === true &&
+            String(promo.expediente || promo.numero || "") === String(numero),
+        );
 
-      return {
-        expediente,
+        return {
+          expediente,
 
-        mesa: mesaDeExpediente(expediente),
+          mesa: mesaDeExpediente(expediente),
 
-        numero,
+          numero,
 
-        promovente: expediente.actor || expediente.promovente || "—",
+          promovente: expediente.actor || expediente.promovente || "—",
 
-        demandado: expediente.demandado || "—",
+          demandado: expediente.demandado || "—",
 
-        ubicacion: expediente.ubicacion || "—",
+          ubicacion: expediente.ubicacion || "—",
 
-        asunto:
-          expediente.actoDemandado ||
-          expediente.asunto ||
-          expediente.accion ||
-          expediente.clasificacion ||
-          "Asunto pendiente",
+          asunto:
+            expediente.actoDemandado ||
+            expediente.asunto ||
+            expediente.accion ||
+            expediente.clasificacion ||
+            "Asunto pendiente",
 
-        fecha:
-          expediente.fechaRecepcion ||
-          expediente.fecha ||
-          expediente.creadoEn ||
-          "",
+          fecha:
+            expediente.fechaRecepcion ||
+            expediente.fecha ||
+            expediente.creadoEn ||
+            "",
 
-        promociones: promocionesExp,
+          promociones: promocionesExp,
 
-        seguimiento: estado,
-      };
-    });
+          seguimiento: estado,
+        };
+      })
+  );
 }
 
 // ============================================================
@@ -409,9 +424,7 @@ function setupEvents() {
 
         // Atajo: abre el formulario de agenda del evento del aviso.
         if (action === "agendar" && agendaButton.dataset.eventoId) {
-          agendarDesdeAviso(agendaButton.dataset.eventoId, () =>
-            renderMesas(),
-          );
+          agendarDesdeAviso(agendaButton.dataset.eventoId, () => renderMesas());
         }
 
         return;

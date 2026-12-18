@@ -1,0 +1,398 @@
+/* ============================================================
+   ASISTENTE DE MAGISTRADA
+   ============================================================ */
+
+.asist-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 18px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.asist-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.asist-tab:hover {
+  opacity: 1;
+}
+
+.asist-tab.active {
+  opacity: 1;
+  border-bottom-color: currentColor;
+}
+
+.asist-tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.2);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.asist-panel {
+  min-height: 200px;
+}
+
+.asist-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 16px;
+  text-align: center;
+  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border-radius: 12px;
+}
+
+.asist-empty i {
+  font-size: 2rem;
+  opacity: 0.6;
+}
+
+.asist-empty p {
+  max-width: 520px;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.asist-empty small {
+  opacity: 0.6;
+}
+
+.asist-subtitulo {
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+}
+
+.asist-vacio {
+  margin: 4px 0;
+  opacity: 0.65;
+  font-size: 0.9rem;
+}
+
+.asist-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.asist-lista,
+.asist-bitacora {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.asist-lista li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.asist-lista li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.asist-lista small,
+.asist-bitacora small {
+  opacity: 0.7;
+}
+
+.asist-bitacora li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 0 7px 12px;
+  border-left: 3px solid rgba(128, 128, 128, 0.35);
+  margin-bottom: 6px;
+}
+
+.asist-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.asist-badge.activo {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+.asist-badge.pendiente {
+  background: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+
+.asist-badge.baja {
+  background: rgba(185, 28, 28, 0.14);
+  color: #b91c1c;
+}
+
+.asist-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.asist-filtro {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.asist-filtro.active {
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+.asist-tabla-wrap {
+  overflow-x: auto;
+}
+
+.asist-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.asist-table th,
+.asist-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.asist-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.asist-badge.en-asistente {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+.asist-badge.observado {
+  background: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+
+.asist-badge.por-recibir,
+.asist-badge.por-acordar,
+.asist-badge.en-firma {
+  background: rgba(124, 58, 237, 0.14);
+  color: #6d28d9;
+}
+
+.asist-badge.acordada {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+.asist-btn-devolver {
+  border-color: #b45309;
+  color: #b45309;
+}
+
+.asist-subtabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.asist-subtab {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.asist-subtab.active {
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+.asist-filtros-accion {
+  margin-left: auto;
+}
+
+.asist-paso {
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.asist-paso.hecho {
+  border-color: rgba(22, 163, 74, 0.55);
+}
+
+.asist-paso-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.asist-paso-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.22);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.asist-paso.hecho .asist-paso-num {
+  background: rgba(22, 163, 74, 0.2);
+  color: #15803d;
+}
+
+.asist-badge.etapa-acuerdo,
+.asist-badge.etapa-comision,
+.asist-badge.etapa-actuaciones {
+  background: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+
+.asist-badge.etapa-listo {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+.asist-badge.etapa-concluida {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+/* ============================================================
+   NUEVO SINDICATO · pasos del trámite y carga de documentos
+   ============================================================ */
+
+/* ---------- Indicador del paso: más pequeño y discreto ---------- */
+.asist-paso {
+  background: #ffffff;
+  transition: border-color 0.15s ease;
+}
+
+.asist-paso-head {
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.asist-paso-head > strong {
+  color: #102b45;
+  font-size: 11px;
+}
+
+.asist-paso-num {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.asist-paso.hecho .asist-paso-num {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+}
+
+.asist-paso-num > i {
+  font-size: 8px;
+}
+
+/* ---------- Campo de archivo ---------- */
+.asist-paso .mesas-fase6-field input[type="file"] {
+  height: auto;
+  min-height: 40px;
+  padding: 7px 8px;
+  border: 1px dashed #b9c9d9;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #60758a;
+  font-size: 10px;
+  line-height: 24px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.asist-paso .mesas-fase6-field input[type="file"]:hover {
+  border-color: #8eb4e5;
+  background: #f3f8ff;
+}
+
+.asist-paso .mesas-fase6-field input[type="file"]::file-selector-button {
+  margin: 0 10px 0 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #e8f0fc;
+  color: #1768cf;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.asist-paso .mesas-fase6-field input[type="file"]::file-selector-button:hover {
+  background: #d7e6fa;
+}
+
+/* ---------- Botones de acción del formulario ---------- */
+.asist-paso .mesas-fase6-form > button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.asist-paso .mesas-fase6-form {
+  margin-top: 6px;
+}
